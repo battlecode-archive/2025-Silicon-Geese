@@ -12,12 +12,9 @@ public class Tower {
 
         double robotType = Parameters.rng.nextDouble();
 
-        if (robotType > .5 && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)){
+        if (robotType > .0 && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)){
             // assign random initial direction
-
             rc.buildRobot(UnitType.SOLDIER, nextLoc);
-
-
             System.out.println("BUILT A SOLDIER");
             spawnCounter += 1;
         }

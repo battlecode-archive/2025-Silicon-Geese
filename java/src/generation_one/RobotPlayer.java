@@ -39,6 +39,9 @@ public class RobotPlayer {
         // You can also use indicators to save debug notes in replays.
         rc.setIndicatorString("Hello world!");
 
+        Navigation.spawnLocation = rc.getLocation();
+        Navigation.wanderTarget = Navigation.spawnLocation;
+
         while (true) {
             // This code runs during the entire lifespan of the robot, which is why it is in an infinite
             // loop. If we ever leave this loop and return from run(), the robot dies! At the end of the
@@ -49,6 +52,7 @@ public class RobotPlayer {
             // Try/catch blocks stop unhandled exceptions, which cause your robot to explode.
             try {
                 switch (rc.getType()){
+
                     case SOLDIER: Soldier.runSoldier(rc); break;
                     case MOPPER: Mopper.runMopper(rc); break;
                     case SPLASHER: Splasher.runSplasher(rc); break;

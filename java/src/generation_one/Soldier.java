@@ -1,37 +1,31 @@
 package generation_one;
 
 import battlecode.common.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class Soldier {
     public static void runSoldier(RobotController rc) throws GameActionException {
 
-        if (Navigation.spawnLocation == null) {
-            Navigation.spawnLocation = rc.getLocation();
-        }
-
         MapInfo[] nearbyTiles = rc.senseNearbyMapInfos();
+
         // Search for a nearby ruin to complete.
         MapInfo curRuin = null;
 
-        if (rc.getRoundNum() < 100) {
 
-        }
-
-        for (MapInfo tile : nearbyTiles){
-            if (tile.hasRuin()){
-                curRuin = tile;
+        if (rc.getTeam() == Team.B){
+            for(int i = nearbyTiles.length; --i >= 0;) {
+                if (nearbyTiles[i].hasRuin()){
+                    curRuin = nearbyTiles[i];
+                }
+            }
+        }else {
+            for (MapInfo tile : nearbyTiles){
+                if (tile.hasRuin()){
+                    curRuin = tile;
+                }
             }
         }
 
-//        for(int i = nearbyTiles.length; --i >= 0;) {
-//            if (nearbyTiles[i].hasRuin()){
-//                curRuin = nearbyTiles[i];
-//            }
-//        }
-
-        if (curRuin != null){
+        if (curRuin != null && rc.getRoundNum() > 50){
             MapLocation targetLoc = curRuin.getMapLocation();
             Direction dir = rc.getLocation().directionTo(targetLoc);
             if (rc.canMove(dir))
@@ -56,12 +50,22 @@ public class Soldier {
             }
         }
 
-        // Move and attack randomly if no objective.
-        Direction dir = Parameters.directions[Parameters.rng.nextInt(Parameters.directions.length)];
-        MapLocation nextLoc = rc.getLocation().add(dir);
-        if (rc.canMove(dir)){
+        // maybe only check every few turns?
+        Navigation.wander(rc);
+        Direction dir = rc.getLocation().directionTo(Navigation.wanderTarget);
+        if (rc.canMove(dir)) {
             rc.move(dir);
+        }else{
+            Navigation.wanderTarget = null;
         }
+
+
+        // Move and attack randomly if no objective.
+//        Direction dir = Parameters.directions[Parameters.rng.nextInt(Parameters.directions.length)];
+//        MapLocation nextLoc = rc.getLocation().add(dir);
+//        if (rc.canMove(dir)){
+//            rc.move(dir);
+//        }
         // Try to paint beneath us as we walk to avoid paint penalties.
         // Avoiding wasting paint by re-painting our own tiles.
         MapInfo currentTile = rc.senseMapInfo(rc.getLocation());
