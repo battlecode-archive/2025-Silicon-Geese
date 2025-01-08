@@ -1,4 +1,4 @@
-package generation_two;
+package generation_3;
 
 import battlecode.common.MapLocation;
 

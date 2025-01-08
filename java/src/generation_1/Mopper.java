@@ -1,8 +1,6 @@
-package generation_one;
+package generation_1;
 
 import battlecode.common.*;
-
-import java.awt.*;
 
 public class Mopper {
     public static void runMopper(RobotController rc) throws GameActionException {

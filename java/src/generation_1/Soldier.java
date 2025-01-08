@@ -1,4 +1,4 @@
-package generation_one;
+package generation_1;
 
 import battlecode.common.*;
 

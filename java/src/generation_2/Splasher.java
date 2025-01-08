@@ -1,7 +1,6 @@
-package generation_two;
+package generation_2;
 
 import battlecode.common.GameActionException;
-import battlecode.common.MapInfo;
 import battlecode.common.RobotController;
 
 public class Splasher {

@@ -1,4 +1,4 @@
-package generation_one;
+package generation_2;
 
 import battlecode.common.Direction;
 

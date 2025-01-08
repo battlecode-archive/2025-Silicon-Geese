@@ -1,8 +1,7 @@
-package generation_two;
+package generation_3;
 
 import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
-import battlecode.common.PaintType;
 
 public class Util {
 

@@ -1,7 +1,6 @@
-package generation_one;
+package generation_3;
 
 import battlecode.common.GameActionException;
-import battlecode.common.GameConstants;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 
@@ -18,4 +17,10 @@ public class Navigation {
           wanderTarget = new MapLocation(Parameters.rng.nextInt(rc.getMapWidth()), Parameters.rng.nextInt(rc.getMapHeight()));
        }
     }
+
+    public static void bugNav(RobotController rc) throws GameActionException {
+
+    }
+
+
 }

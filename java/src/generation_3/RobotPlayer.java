@@ -1,8 +1,6 @@
-package generation_two;
+package generation_3;
 
 import battlecode.common.*;
-
-import java.util.*;
 
 public class RobotPlayer {
 

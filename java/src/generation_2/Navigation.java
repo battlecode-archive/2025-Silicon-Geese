@@ -1,7 +1,6 @@
-package generation_two;
+package generation_2;
 
 import battlecode.common.GameActionException;
-import battlecode.common.GameConstants;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 

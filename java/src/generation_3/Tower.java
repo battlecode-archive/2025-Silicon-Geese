@@ -1,4 +1,4 @@
-package generation_one;
+package generation_3;
 
 import battlecode.common.*;
 
@@ -10,20 +10,20 @@ public class Tower {
         MapLocation nextLoc = rc.getLocation().add(dir);
         // Pick a random robot type to build.
 
-        double robotType = Parameters.rng.nextDouble();
+        int robotType = spawnCounter % 5;
 
-        if (robotType > .0 && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)){
+        if ((robotType == 0 || robotType == 2) && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)){
             // assign random initial direction
             rc.buildRobot(UnitType.SOLDIER, nextLoc);
             System.out.println("BUILT A SOLDIER");
             spawnCounter += 1;
         }
-        else if (rc.canBuildRobot(UnitType.MOPPER, nextLoc)){
+        else if ((robotType == 1 || robotType == 3) && rc.canBuildRobot(UnitType.MOPPER, nextLoc)){
             rc.buildRobot(UnitType.MOPPER, nextLoc);
             System.out.println("BUILT A MOPPER");
             spawnCounter += 1;
         }
-        else if (rc.canBuildRobot(UnitType.SPLASHER, nextLoc)){
+        else if ((robotType == 4) && rc.canBuildRobot(UnitType.SPLASHER, nextLoc)){
             rc.buildRobot(UnitType.SPLASHER, nextLoc);
             System.out.println("BUILT A SPLASHER");
             spawnCounter += 1;
