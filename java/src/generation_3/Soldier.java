@@ -92,13 +92,7 @@ public class Soldier {
                         rc.attack(patternTile.getMapLocation(), useSecondaryColor);
                         // check if it was the last tile
                         if (Util.checkIfLastTileInPattern(patternTile, assignedTile)) {
-                            // mark spot so that we dont come back?
-
                             attemptTowerBuild(rc);
-//                            if (rc.canCompleteTowerPattern(UnitType.LEVEL_ONE_MONEY_TOWER, targetLoc)){
-//                                rc.completeTowerPattern(UnitType.LEVEL_ONE_MONEY_TOWER, targetLoc);
-//                                rc.setTimelineMarker("Tower built", 0, 255, 0);
-//                            }
 
                             assignedTile = null;
                             rc.setIndicatorString("looking for target");
