@@ -24,7 +24,7 @@ public class Navigation {
         int halfSize = Math.max(rc.getMapHeight(), rc.getMapWidth()) / 2;
         int maxDistance = halfSize * halfSize;
 
-        while (wanderTarget == null || rc.canSenseLocation(wanderTarget) || spawnLocation.distanceSquaredTo(wanderTarget) > maxDistance) {
+        while (wanderTarget == null || rc.canSenseLocation(wanderTarget) || spawnLocation.distanceSquaredTo(wanderTarget) > maxDistance || wanderTarget.equals(rc.getLocation())) {
             int x = (int) Parameters.rng.nextGaussian(target.x, xDeviation);
             int y = (int) Parameters.rng.nextGaussian(target.y, yDeviation);
             x = Math.clamp(x, 0, rc.getMapWidth()-1);
@@ -43,13 +43,21 @@ public class Navigation {
             rc.move(dir);
             return true;
         } else {
-            if(rc.canMove(dir.rotateRight())){
-                rc.move(dir.rotateRight());
-                return true;
-            } else if (rc.canMove(dir.rotateRight().rotateRight())) {
-                rc.move(dir.rotateRight().rotateRight());
-                return true;
+            Direction rotating = dir;
+            for (int i = 4; --i >= 0;) {
+                rotating = rotating.rotateRight();
+                if(rc.canMove(rotating)) {
+                    rc.move(rotating);
+                    return true;
+                }
             }
+//            if(rc.canMove(dir.rotateRight())){
+//                rc.move(dir.rotateRight());
+//                return true;
+//            } else if (rc.canMove(dir.rotateRight().rotateRight())) {
+//                rc.move(dir.rotateRight().rotateRight());
+//                return true;
+//            }
         }
 
         return false;

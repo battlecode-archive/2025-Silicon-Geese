@@ -52,10 +52,12 @@ public class RobotPlayer {
     public static boolean attemptRefill(RobotController rc) throws GameActionException {
         if (nearbyRefillTower != null) {
             System.out.println("I KNOW A TOWERR");
+            int distance = rc.getLocation().distanceSquaredTo(nearbyRefillTower.getLocation());
+//            int minimumCapacity = distance > 50 ?
             if (rc.getPaint() < rc.getType().paintCapacity / 4) {
 //                System.out.println(nearbyRefillTower.getID() + " " + nearbyRefillTower.);
                 if (!rc.canTransferPaint(nearbyRefillTower.getLocation(), -1)) {
-                    if (rc.isMovementReady() && rc.getLocation().distanceSquaredTo(nearbyRefillTower.getLocation()) > 2) {
+                    if (rc.isMovementReady() && distance > 2) {
                         if (Navigation.bugNav(rc, nearbyRefillTower.getLocation())) {
                             return true;
                         }

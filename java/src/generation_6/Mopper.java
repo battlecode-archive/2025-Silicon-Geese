@@ -14,6 +14,7 @@ public class Mopper {
 
         if (rc.isMovementReady()) {
 
+
             RobotPlayer.attemptRefill(rc);
 
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
@@ -43,67 +44,138 @@ public class Mopper {
 
             int actionCounter = 0;
             boolean hasAttacked = false;
-            if (rc.getTeam() == Team.B) {
-                for (int i = mapInfos.length; --i >= 0;) {
-                   MapInfo mapInfo = mapInfos[i];
-                    if (mapInfo.getPaint().isAlly()) {
-                        if (safeTile!= null && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(safeTile.getMapLocation())) {
-                            safeTile = mapInfo;
-                        } else if (safeTile == null) {
-                            safeTile = mapInfo;
-                        }
+
+            MapInfo tempTile = null;
+
+            // resense the safetile
+            if (safeTile != null && rc.canSenseLocation(safeTile.getMapLocation())) {
+                MapInfo tempSafeTile = rc.senseMapInfo(safeTile.getMapLocation());
+                if (tempSafeTile.getPaint().isAlly()) {
+                   safeTile = tempSafeTile;
+                } else {
+                    safeTile = null;
+                }
+            } else if (safeTile == null){
+                safeTile = null;
+            }
+
+
+            for (MapInfo mapInfo : mapInfos) {
+                if (mapInfo.getPaint().isAlly()) {
+                    if (safeTile != null && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(safeTile.getMapLocation())) {
+                        safeTile = mapInfo;
+                    } else if (safeTile == null) {
+                        safeTile = mapInfo;
                     }
 
-                    if (!hasAttacked && mapInfo == enemyTile) {
-                        if(rc.canAttack(mapInfo.getMapLocation())) {
-                            rc.attack(mapInfo.getMapLocation());
-                            enemyTile = null;
-                            hasAttacked = true;
-                        }
-                    }
+                }
 
-                    if (!mapInfo.getPaint().isAlly() && mapInfo.getPaint() != PaintType.EMPTY) {
-                        // keep trying to look for enemy tiles
-                        enemyTile = mapInfo;
-                        if (hasAttacked) return;
-                        if(rc.canAttack(mapInfo.getMapLocation())) {
-                            rc.attack(mapInfo.getMapLocation());
-                            enemyTile = null;
-                            hasAttacked = true;
-                        }
+                if (enemyTile == null && mapInfo.getPaint() != PaintType.EMPTY && mapInfo.getPaint().isEnemy() && !mapInfo.hasRuin() && mapInfo.isPassable()) {
+                    if (tempTile != null && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(tempTile.getMapLocation())){
+                        tempTile = mapInfo;
+                    } else if (tempTile == null) {
+                        tempTile = mapInfo;
                     }
                 }
+//                if (!hasAttacked && mapInfo == enemyTile) {
+//                    if(rc.canAttack(mapInfo.getMapLocation())) {
+//                        rc.attack(mapInfo.getMapLocation());
+//                        enemyTile = null;
+//                        hasAttacked = true;
+//                    }
+//                }
+
+//                if (!mapInfo.getPaint().isAlly() && mapInfo.getPaint() != PaintType.EMPTY) {
+//                    // keep trying to look for enemy tiles
+//                    enemyTile = mapInfo;
+//                    if (hasAttacked) return;
+//                    if(rc.canAttack(mapInfo.getMapLocation())) {
+//                        rc.attack(mapInfo.getMapLocation());
+//                        enemyTile = null;
+//                        hasAttacked = true;
+//                    }
+//                }
             }
-            else {
-                for (MapInfo mapInfo : mapInfos) {
-                    if (mapInfo.getPaint().isAlly()) {
-                        if (safeTile != null && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(safeTile.getMapLocation())) {
-                            safeTile = mapInfo;
-                        } else if (safeTile == null) {
-                            safeTile = mapInfo;
-                        }
-                    }
 
-                    if (!hasAttacked && mapInfo == enemyTile) {
-                        if (rc.canAttack(mapInfo.getMapLocation())) {
-                            rc.attack(mapInfo.getMapLocation());
-                            enemyTile = null;
-                            hasAttacked = true;
-                        }
-                    }
+            if (tempTile != null) {
+                enemyTile = tempTile;
+            }
 
-                    if (!mapInfo.getPaint().isAlly() && mapInfo.getPaint() != PaintType.EMPTY) {
-                        // keep trying to look for enemy tiles
-                        enemyTile = mapInfo;
-                        if (hasAttacked) return;
-                        if (rc.canAttack(mapInfo.getMapLocation())) {
-                            rc.attack(mapInfo.getMapLocation());
-                            enemyTile = null;
-                            hasAttacked = true;
-                        }
-                    }
+            if (enemyTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) < 1) {
+                if (rc.canAttack(enemyTile.getMapLocation())){
+                    rc.attack(enemyTile.getMapLocation());
+                    enemyTile = null;
+                }
+                else if (!Navigation.bugNav(rc, enemyTile.getMapLocation())) {
+                    enemyTile = null;
+                }
+            } else if (enemyTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) >= 1) {
+                if (!Navigation.bugNav(rc, safeTile.getMapLocation())) {
+                    safeTile = null;
                 }
             }
+
+//            if (rc.getTeam() == Team.B) {
+//                for (int i = mapInfos.length; --i >= 0;) {
+//                   MapInfo mapInfo = mapInfos[i];
+//                    if (mapInfo.getPaint().isAlly()) {
+//                        if (safeTile!= null && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(safeTile.getMapLocation())) {
+//                            safeTile = mapInfo;
+//                        } else if (safeTile == null) {
+//                            safeTile = mapInfo;
+//                        }
+//                    }
+//
+//                    if (!hasAttacked && mapInfo == enemyTile) {
+//                        if(rc.canAttack(mapInfo.getMapLocation())) {
+//                            rc.attack(mapInfo.getMapLocation());
+//                            enemyTile = null;
+//                            hasAttacked = true;
+//                        }
+//                    }
+//
+//                    if (!mapInfo.getPaint().isAlly() && mapInfo.getPaint() != PaintType.EMPTY) {
+//                        // keep trying to look for enemy tiles
+//                        enemyTile = mapInfo;
+//                        if (hasAttacked) return;
+//                        if(rc.canAttack(mapInfo.getMapLocation())) {
+//                            rc.attack(mapInfo.getMapLocation());
+//                            enemyTile = null;
+//                            hasAttacked = true;
+//                        }
+//                    }
+//                }
+//            }
+//            else {
+//                for (MapInfo mapInfo : mapInfos) {
+//                    if (mapInfo.getPaint().isAlly()) {
+//                        if (safeTile != null && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(safeTile.getMapLocation())) {
+//                            safeTile = mapInfo;
+//                        } else if (safeTile == null) {
+//                            safeTile = mapInfo;
+//                        }
+//                    }
+//
+//                    if (!hasAttacked && mapInfo == enemyTile) {
+//                        if (rc.canAttack(mapInfo.getMapLocation())) {
+//                            rc.attack(mapInfo.getMapLocation());
+//                            enemyTile = null;
+//                            hasAttacked = true;
+//                        }
+//                    }
+//
+//                    if (!mapInfo.getPaint().isAlly() && mapInfo.getPaint() != PaintType.EMPTY) {
+//                        // keep trying to look for enemy tiles
+//                        enemyTile = mapInfo;
+//                        if (hasAttacked) return;
+//                        if (rc.canAttack(mapInfo.getMapLocation())) {
+//                            rc.attack(mapInfo.getMapLocation());
+//                            enemyTile = null;
+//                            hasAttacked = true;
+//                        }
+//                    }
+//                }
+//            }
 
 
             // instead of following solder maybe have center bias navigation?
@@ -112,19 +184,15 @@ public class Mopper {
             if (enemyTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) < Parameters.mopperPenetrateDistance) {
                 Direction dir = rc.getLocation().directionTo(enemyTile.getMapLocation());
 
-
                 if (rc.canSenseLocation(enemyTile.getMapLocation()) && rc.canSenseLocation(rc.getLocation().add(dir))){
                     if(rc.senseMapInfo(rc.getLocation().add(dir)).getPaint().isAlly()) {
                         if(!Navigation.bugNav(rc, enemyTile.getMapLocation())){
                             enemyTile = null;
                         }
-
                     }
-
                 } else {
                     enemyTile = null;
                 }
-
             }
 
 
@@ -150,7 +218,6 @@ public class Mopper {
                     Navigation.wanderTarget = null;
                 }
             }
-
 
             RobotPlayer.scanRefillTower(rc, mapInfos);
         }
