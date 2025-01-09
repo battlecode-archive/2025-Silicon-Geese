@@ -10,17 +10,17 @@ public class Tower {
         MapLocation nextLoc = rc.getLocation().add(dir);
         // Pick a random robot type to build.
 
-        int robotType = spawnCounter % 3;
+        int robotType = spawnCounter % 2;
 
 
         // spawn order
-        if ((robotType == 0 || robotType == 2) && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)){
+        if ((robotType == 0 || robotType == 2) && rc.getChips() > UnitType.SOLDIER.moneyCost + 100 && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)){
             // assign random initial direction
             rc.buildRobot(UnitType.SOLDIER, nextLoc);
             System.out.println("BUILT A SOLDIER");
             spawnCounter += 1;
         }
-        else if ((robotType == 1) && rc.canBuildRobot(UnitType.MOPPER, nextLoc)){
+        else if ((robotType == 1) && rc.getChips() > UnitType.MOPPER.moneyCost + 100 && rc.canBuildRobot(UnitType.MOPPER, nextLoc)){
             rc.buildRobot(UnitType.MOPPER, nextLoc);
             System.out.println("BUILT A MOPPER");
             spawnCounter += 1;

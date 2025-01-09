@@ -18,6 +18,18 @@ public class Navigation {
        }
     }
 
+    public static void biasedWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
+
+        int halfSize = Math.max(rc.getMapHeight(), rc.getMapWidth()) / 2;
+        int maxDistance = halfSize * halfSize;
+
+        while (wanderTarget == null || rc.canSenseLocation(wanderTarget) || spawnLocation.distanceSquaredTo(wanderTarget) > maxDistance) {
+            int x = (int) Parameters.rng.nextGaussian(target.x, xDeviation);
+            int y = (int) Parameters.rng.nextGaussian(target.y, yDeviation);
+            wanderTarget = new MapLocation(x, y);
+        }
+    }
+
     public static void bugNav(RobotController rc) throws GameActionException {
 
     }

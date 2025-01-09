@@ -1,0 +1,63 @@
+package generation_6;
+
+import battlecode.common.Direction;
+import battlecode.common.GameActionException;
+import battlecode.common.MapLocation;
+import battlecode.common.RobotController;
+
+public class Navigation {
+    static MapLocation wanderTarget;
+    static MapLocation spawnLocation;
+
+    public static void wander(RobotController rc) throws GameActionException {
+
+       int halfSize = Math.max(rc.getMapHeight(), rc.getMapWidth()) / 2;
+       int maxDistance = halfSize * halfSize;
+
+       while (wanderTarget == null || rc.canSenseLocation(wanderTarget) || spawnLocation.distanceSquaredTo(wanderTarget) > maxDistance) {
+          wanderTarget = new MapLocation(Parameters.rng.nextInt(rc.getMapWidth()), Parameters.rng.nextInt(rc.getMapHeight()));
+       }
+    }
+
+    public static void biasedWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
+
+        int halfSize = Math.max(rc.getMapHeight(), rc.getMapWidth()) / 2;
+        int maxDistance = halfSize * halfSize;
+
+        while (wanderTarget == null || rc.canSenseLocation(wanderTarget) || spawnLocation.distanceSquaredTo(wanderTarget) > maxDistance) {
+            int x = (int) Parameters.rng.nextGaussian(target.x, xDeviation);
+            int y = (int) Parameters.rng.nextGaussian(target.y, yDeviation);
+            x = Math.clamp(x, 0, rc.getMapWidth()-1);
+            y = Math.clamp(y, 0, rc.getMapHeight()-1);
+            wanderTarget = new MapLocation(x, y);
+        }
+    }
+
+    public static boolean bugNav(RobotController rc, MapLocation target) throws GameActionException {
+        //future
+        // keep turning right whenever colliding
+        // keep track of previous tiles just in case so that you don't try to go back to bad palce
+
+        Direction dir = rc.getLocation().directionTo(target);
+        if (rc.canMove(dir)) {
+            rc.move(dir);
+            return true;
+        } else {
+            if(rc.canMove(dir.rotateRight())){
+                rc.move(dir.rotateRight());
+                return true;
+            } else if (rc.canMove(dir.rotateRight().rotateRight())) {
+                rc.move(dir.rotateRight().rotateRight());
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static void mopperNavigate(RobotController rc, MapLocation target) {
+
+    }
+
+
+}

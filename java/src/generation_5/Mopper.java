@@ -4,16 +4,24 @@ import battlecode.common.*;
 
 public class Mopper {
     static MapInfo assignedRuin;
+    static MapInfo assignedTile;
     static int assignedSoldierToFollow;
+
+    static MapInfo enemyTile;
+    static MapInfo safeTile;
+
     public static void runMopper(RobotController rc) throws GameActionException {
 
         if (rc.isMovementReady()) {
+
+            RobotPlayer.attemptRefill(rc);
+
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
-            for (MapInfo mapInfo : mapInfos) {
-                if (mapInfo.hasRuin() && !rc.canSenseRobotAtLocation(mapInfo.getMapLocation())) {
-                    assignedRuin = mapInfo;
-                }
-            }
+//            for (MapInfo mapInfo : mapInfos) {
+//                if (mapInfo.hasRuin() && !rc.canSenseRobotAtLocation(mapInfo.getMapLocation())) {
+//                    assignedRuin = mapInfo;
+//                }
+//            }
 //            if (assignedRuin == null) {
 //                for (MapInfo mapInfo : mapInfos) {
 //                    if (mapInfo.hasRuin() && !rc.canSenseRobotAtLocation(mapInfo.getMapLocation())) {
@@ -27,49 +35,74 @@ public class Mopper {
 //                }
 //            }
 
-            if (assignedRuin != null && rc.canSenseLocation(assignedRuin.getMapLocation())) {
-                mapInfos = rc.senseNearbyMapInfos(assignedRuin.getMapLocation(),8);
-                rc.setIndicatorString("assigned ruin " + assignedRuin.getMapLocation().x + " " + assignedRuin.getMapLocation().y + " " + mapInfos.length);
-            }
+//            if (assignedRuin != null && rc.canSenseLocation(assignedRuin.getMapLocation())) {
+//                mapInfos = rc.senseNearbyMapInfos(assignedRuin.getMapLocation(),8);
+//                rc.setIndicatorString("assigned ruin " + assignedRuin.getMapLocation().x + " " + assignedRuin.getMapLocation().y + " " + mapInfos.length);
+//            }
+
 
             int actionCounter = 0;
+            boolean hasAttacked = false;
             for(MapInfo mapInfo : mapInfos) {
-                if (!mapInfo.getPaint().isAlly() && mapInfo.getPaint() != PaintType.EMPTY) {
+
+                if (mapInfo.getPaint().isAlly()) {
+                    if (safeTile!= null && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(safeTile.getMapLocation())) {
+                        safeTile = mapInfo;
+                    } else if (safeTile == null) {
+                        safeTile = mapInfo;
+                    }
+                }
+
+                if (!hasAttacked && mapInfo == enemyTile) {
                     if(rc.canAttack(mapInfo.getMapLocation())) {
                         rc.attack(mapInfo.getMapLocation());
-                        actionCounter++;
+                        enemyTile = null;
+                        hasAttacked = true;
                     }
-                    Direction dir = rc.getLocation().directionTo(mapInfo.getMapLocation());
-                    if(rc.canMove(dir)){
-                        rc.move(dir);
-                        actionCounter++;
-                    }
+                }
 
-                    if (actionCounter >= 2) {
-                        return;
+                if (!mapInfo.getPaint().isAlly() && mapInfo.getPaint() != PaintType.EMPTY) {
+                    // keep trying to look for enemy tiles
+                    enemyTile = mapInfo;
+                    if (hasAttacked) return;
+                    if(rc.canAttack(mapInfo.getMapLocation())) {
+                        rc.attack(mapInfo.getMapLocation());
+                        enemyTile = null;
+                        hasAttacked = true;
                     }
                 }
             }
 
 
+//            followSoldier(rc);
 
-            for(MapInfo mapInfo : mapInfos) {
-                if (!mapInfo.getPaint().isAlly() && mapInfo.getPaint() != PaintType.EMPTY) {
-                    if(rc.canAttack(mapInfo.getMapLocation())) {
-                        rc.attack(mapInfo.getMapLocation());
-                        return;
-                    }
+            // instead of following solder maybe have center bias navigation?
+            // and check if its navigating on ally tiles?
+
+            if (enemyTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) < 30) {
+                Direction dir = rc.getLocation().directionTo(enemyTile.getMapLocation());
+                if(rc.canMove(dir)){
+                    rc.move(dir);
+                } else {
+                    enemyTile = null;
+                }
+            }
+            else if (rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) >= 30) {
+
+            }
+
+            else {
+                Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()<30 ? 3 : 7, rc.getMapHeight()<30 ? 3 : 7);
+                Direction dir = rc.getLocation().directionTo(Navigation.wanderTarget);
+                if (rc.canMove(dir)){
+                    rc.move(dir);
+                }else {
+                    Navigation.wanderTarget = null;
                 }
             }
 
 
-            followSoldier(rc);
-
-            Navigation.wander(rc);
-            Direction dir = rc.getLocation().directionTo(Navigation.wanderTarget);
-            if (rc.canMove(dir)){
-                rc.move(dir);
-            }
+            RobotPlayer.scanRefillTower(rc, mapInfos);
         }
     }
 

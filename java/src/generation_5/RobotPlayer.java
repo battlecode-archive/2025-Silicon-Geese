@@ -49,13 +49,39 @@ public class RobotPlayer {
 
     }
 
-
-    public static void attemptRefill(RobotController rc) throws GameActionException {
-
+    public static boolean attemptRefill(RobotController rc) throws GameActionException {
+        if (nearbyRefillTower != null) {
+            if (rc.getPaint() < rc.getType().paintCapacity / 4) {
+                int transferAmount = Math.min(rc.getType().paintCapacity - rc.getPaint(), nearbyRefillTower.getPaintAmount());
+                if (!rc.canSenseRobotAtLocation(nearbyRefillTower.getLocation()) || !rc.canTransferPaint(nearbyRefillTower.getLocation(), -transferAmount)) {
+                    if (rc.isMovementReady()) {
+                        Direction dir = rc.getLocation().directionTo(nearbyRefillTower.getLocation());
+                        if (rc.canMove(dir)) {
+                            rc.move(dir);
+                        }
+                    }
+                } else {
+                    rc.transferPaint(nearbyRefillTower.getLocation(), -transferAmount);
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
-    public static void scanRefillTower(RobotController rc) throws GameActionException {
-
+    public static void scanRefillTower(RobotController rc, MapInfo[] nearbyTiles) throws GameActionException {
+        if (turnCount % 1 == 0) {
+            for (MapInfo mapInfo : nearbyTiles) {
+                if (mapInfo.hasRuin() && rc.canSenseRobotAtLocation(mapInfo.getMapLocation())) {
+                    RobotInfo ri = rc.senseRobotAtLocation(mapInfo.getMapLocation());
+                    if (ri.getTeam() == rc.getTeam() && ri.getType() == UnitType.LEVEL_ONE_PAINT_TOWER) {
+                        nearbyRefillTower = ri;
+                    } else if (nearbyRefillTower == null && ri.getTeam() == rc.getTeam()) {
+                        nearbyRefillTower = ri;
+                    }
+                }
+            }
+        }
     }
 
 
