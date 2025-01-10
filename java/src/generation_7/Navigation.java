@@ -9,6 +9,8 @@ public class Navigation {
     static MapLocation wanderTarget;
     static MapLocation spawnLocation;
 
+    static MapLocation lastLeftInBugNav;
+
     public static void wander(RobotController rc) throws GameActionException {
 
        int halfSize = Math.max(rc.getMapHeight(), rc.getMapWidth()) / 2;
@@ -39,7 +41,9 @@ public class Navigation {
         // keep track of previous tiles just in case so that you don't try to go back to bad palce
 
         Direction dir = rc.getLocation().directionTo(target);
-        if (rc.canMove(dir)) {
+        MapLocation endPoint = rc.getLocation().add(dir);
+        if (rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav)) {
+            lastLeftInBugNav = rc.getLocation();
             rc.move(dir);
             return true;
         } else {
@@ -47,6 +51,41 @@ public class Navigation {
             for (int i = 4; --i >= 0;) {
                 rotating = rotating.rotateRight();
                 if(rc.canMove(rotating)) {
+                    lastLeftInBugNav = rc.getLocation();
+                    rc.move(rotating);
+                    return true;
+                }
+            }
+//            if(rc.canMove(dir.rotateRight())){
+//                rc.move(dir.rotateRight());
+//                return true;
+//            } else if (rc.canMove(dir.rotateRight().rotateRight())) {
+//                rc.move(dir.rotateRight().rotateRight());
+//                return true;
+//            }
+        }
+
+        return false;
+    }
+
+    public static boolean bugNavMopper(RobotController rc, MapLocation target) throws GameActionException {
+        //future
+        // keep turning right whenever colliding
+        // keep track of previous tiles just in case so that you don't try to go back to bad palce
+
+        Direction dir = rc.getLocation().directionTo(target);
+        MapLocation endPoint = rc.getLocation().add(dir);
+        if (rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav) && rc.senseMapInfo(endPoint).getPaint().isAlly()) {
+            lastLeftInBugNav = rc.getLocation();
+            rc.move(dir);
+            return true;
+        } else {
+            Direction rotating = dir;
+            for (int i = 4; --i >= 0;) {
+                rotating = rotating.rotateRight();
+                endPoint = rc.getLocation().add(rotating);
+                if(rc.canMove(rotating) && rc.senseMapInfo(endPoint).getPaint().isAlly()) {
+                    lastLeftInBugNav = rc.getLocation();
                     rc.move(rotating);
                     return true;
                 }

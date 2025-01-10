@@ -12,12 +12,11 @@ public class Mopper {
 
     public static void runMopper(RobotController rc) throws GameActionException {
 
-        if (rc.isMovementReady()) {
+        if (RobotPlayer.attemptRefill(rc)){
+            return;
+        }
 
-
-            RobotPlayer.attemptRefill(rc);
-
-            MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
+        MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
 //            for (MapInfo mapInfo : mapInfos) {
 //                if (mapInfo.hasRuin() && !rc.canSenseRobotAtLocation(mapInfo.getMapLocation())) {
 //                    assignedRuin = mapInfo;
@@ -42,41 +41,39 @@ public class Mopper {
 //            }
 
 
-            int actionCounter = 0;
-            boolean hasAttacked = false;
+        int actionCounter = 0;
+        boolean hasAttacked = false;
 
-            MapInfo tempTile = null;
+        MapInfo tempTile = null;
 
-            // resense the safetile
-            if (safeTile != null && rc.canSenseLocation(safeTile.getMapLocation())) {
-                MapInfo tempSafeTile = rc.senseMapInfo(safeTile.getMapLocation());
-                if (tempSafeTile.getPaint().isAlly()) {
-                   safeTile = tempSafeTile;
-                } else {
-                    safeTile = null;
-                }
-            } else if (safeTile == null){
+        // resense the safetile
+        if (safeTile != null && rc.canSenseLocation(safeTile.getMapLocation())) {
+            MapInfo tempSafeTile = rc.senseMapInfo(safeTile.getMapLocation());
+            if (tempSafeTile.getPaint().isAlly()) {
+               safeTile = tempSafeTile;
+            } else {
                 safeTile = null;
             }
+        }
 
 
-            for (MapInfo mapInfo : mapInfos) {
-                if (mapInfo.getPaint().isAlly()) {
-                    if (safeTile != null && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(safeTile.getMapLocation())) {
-                        safeTile = mapInfo;
-                    } else if (safeTile == null) {
-                        safeTile = mapInfo;
-                    }
-
+        for (MapInfo mapInfo : mapInfos) {
+            if (mapInfo.getPaint().isAlly()) {
+                if (safeTile != null && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(safeTile.getMapLocation())) {
+                    safeTile = mapInfo;
+                } else if (safeTile == null) {
+                    safeTile = mapInfo;
                 }
 
-                if (enemyTile == null && mapInfo.getPaint() != PaintType.EMPTY && mapInfo.getPaint().isEnemy() && !mapInfo.hasRuin() && mapInfo.isPassable()) {
-                    if (tempTile != null && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(tempTile.getMapLocation())){
-                        tempTile = mapInfo;
-                    } else if (tempTile == null) {
-                        tempTile = mapInfo;
-                    }
+            }
+
+            if (enemyTile == null && mapInfo.getPaint() != PaintType.EMPTY && mapInfo.getPaint().isEnemy() && !mapInfo.hasRuin() && mapInfo.isPassable()) {
+                if (tempTile != null && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(tempTile.getMapLocation())){
+                    tempTile = mapInfo;
+                } else if (tempTile == null) {
+                    tempTile = mapInfo;
                 }
+            }
 //                if (!hasAttacked && mapInfo == enemyTile) {
 //                    if(rc.canAttack(mapInfo.getMapLocation())) {
 //                        rc.attack(mapInfo.getMapLocation());
@@ -95,25 +92,25 @@ public class Mopper {
 //                        hasAttacked = true;
 //                    }
 //                }
-            }
+        }
 
-            if (tempTile != null) {
-                enemyTile = tempTile;
-            }
+        if (tempTile != null) {
+            enemyTile = tempTile;
+        }
 
-            if (enemyTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) < 1) {
-                if (rc.canAttack(enemyTile.getMapLocation())){
-                    rc.attack(enemyTile.getMapLocation());
-                    enemyTile = null;
-                }
-                else if (!Navigation.bugNav(rc, enemyTile.getMapLocation())) {
-                    enemyTile = null;
-                }
-            } else if (enemyTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) >= 1) {
-                if (!Navigation.bugNav(rc, safeTile.getMapLocation())) {
-                    safeTile = null;
-                }
+        if (enemyTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) < 1) {
+            if (rc.canAttack(enemyTile.getMapLocation())){
+                rc.attack(enemyTile.getMapLocation());
+                enemyTile = null;
             }
+            else if (!Navigation.bugNavMopper(rc, enemyTile.getMapLocation())) {
+                enemyTile = null;
+            }
+        } else if (enemyTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) >= 1) {
+            if (!Navigation.bugNav(rc, safeTile.getMapLocation())) {
+                safeTile = null;
+            }
+        }
 
 //            if (rc.getTeam() == Team.B) {
 //                for (int i = mapInfos.length; --i >= 0;) {
@@ -178,49 +175,48 @@ public class Mopper {
 //            }
 
 
-            // instead of following solder maybe have center bias navigation?
-            // and check if its navigating on ally tiles?
+        // instead of following solder maybe have center bias navigation?
+        // and check if its navigating on ally tiles?
 
-            if (enemyTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) < Parameters.mopperPenetrateDistance) {
-                Direction dir = rc.getLocation().directionTo(enemyTile.getMapLocation());
+        if (enemyTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) < Parameters.mopperPenetrateDistance) {
+            Direction dir = rc.getLocation().directionTo(enemyTile.getMapLocation());
 
-                if (rc.canSenseLocation(enemyTile.getMapLocation()) && rc.canSenseLocation(rc.getLocation().add(dir))){
-                    if(rc.senseMapInfo(rc.getLocation().add(dir)).getPaint().isAlly()) {
-                        if(!Navigation.bugNav(rc, enemyTile.getMapLocation())){
-                            enemyTile = null;
-                        }
+            if (rc.canSenseLocation(enemyTile.getMapLocation()) && rc.canSenseLocation(rc.getLocation().add(dir))){
+                if(rc.senseMapInfo(rc.getLocation().add(dir)).getPaint().isAlly()) {
+                    if(!Navigation.bugNav(rc, enemyTile.getMapLocation())){
+                        enemyTile = null;
                     }
-                } else {
-                    enemyTile = null;
                 }
+            } else {
+                enemyTile = null;
             }
+        }
 
 
-            else {
-                Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()<30 ? 3 : 7, rc.getMapHeight()<30 ? 3 : 7);
-                Direction dir = rc.getLocation().directionTo(Navigation.wanderTarget);
-                if (rc.canSenseLocation(rc.getLocation().add(dir))) {
-                    if (true || rc.senseMapInfo(rc.getLocation().add(dir)).getPaint().isAlly()) {
-                        if (!Navigation.bugNav(rc, Navigation.wanderTarget)){
-                            Navigation.wanderTarget = null;
-                        }
-                    } else {
+        else {
+            Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()<30 ? 3 : 7, rc.getMapHeight()<30 ? 3 : 7);
+            Direction dir = rc.getLocation().directionTo(Navigation.wanderTarget);
+            if (rc.canSenseLocation(rc.getLocation().add(dir))) {
+                if (true || rc.senseMapInfo(rc.getLocation().add(dir)).getPaint().isAlly()) {
+                    if (!Navigation.bugNav(rc, Navigation.wanderTarget)){
                         Navigation.wanderTarget = null;
                     }
+                } else {
+                    Navigation.wanderTarget = null;
+                }
 //                    else{
 //                        Direction ranDir = Parameters.directions[Parameters.rng.nextInt(Parameters.directions.length)];
 //                        if (rc.canMove(ranDir)) {
 //                            rc.move(ranDir);
 //                        }
 //                    }
-                }
-                else {
-                    Navigation.wanderTarget = null;
-                }
             }
-
-            RobotPlayer.scanRefillTower(rc, mapInfos);
+            else {
+                Navigation.wanderTarget = null;
+            }
         }
+
+        RobotPlayer.scanRefillTower(rc, mapInfos);
     }
 
 
