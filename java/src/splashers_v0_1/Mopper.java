@@ -1,4 +1,4 @@
-package generation_6;
+package splashers_v0_1;
 
 import battlecode.common.*;
 

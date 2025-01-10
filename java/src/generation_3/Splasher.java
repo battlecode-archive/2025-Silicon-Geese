@@ -85,6 +85,7 @@ public class Splasher {
         MapInfo[] surr = rc.senseNearbyMapInfos();
 
         scanForRetreatTower(rc);
+        refillPaintIfRetreating(rc);
 
         // evaluate attack options
         Direction maxEvalDir = null;
