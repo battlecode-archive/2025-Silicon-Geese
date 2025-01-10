@@ -7,6 +7,8 @@ import java.util.Random;
 
 public class Splasher {
 
+    public static final Random rng = new Random();
+
     public static final int[] SPLASHER_OVERWRITEABLE_IDXS = {
             /*-18,*/
             -10,  -9,  -8,
@@ -53,7 +55,7 @@ public class Splasher {
      * [-4, -3, -2, -1, 0, +1, +2, +3]
      */
     public static final float[] RANDOM_MOVEMENT_PREFIXSUMS = {
-            0.01f, 0.03f, 0.08f, 0.18f, 0.83f, 0.93f, 0.98f, 1.0f
+            0.005f, 0.015f, 0.045f, 0.095f, 0.91f, 0.96f, 0.99f, 1.0f
     };
 
     // ^^ TUNABLE PARAMETERS ///////////////////////////////////////
@@ -85,7 +87,6 @@ public class Splasher {
             }
         }
 
-        Random rng = new Random();
         isAggressive = rng.nextFloat() < AGGRESSIVE_CHANCE; // set life goal randomly on birth
     }
 
@@ -113,7 +114,7 @@ public class Splasher {
                 MapLocation attackCenter = getCenterOfAttackInDirection(rc, maxEvalDir);
 
                 if (rc.canAttack(attackCenter)) {
-                    rc.attack(attackCenter);
+                    rc.attack(attackCenter, Util.shouldSplasherUseSecondaryColor(attackCenter));
                 } else {
                     // System.out.println("too broke to attack sadge. RETREAT!");
                     retreating = true;
@@ -152,7 +153,9 @@ public class Splasher {
             wanderDirection = maxEvalDir;
         } else {
             wanderDirection = null;
-            wanderTarget = pickRandomWanderTarget(rc);
+            if (wanderTarget == null) {
+                wanderTarget = pickRandomWanderTarget(rc);
+            }
         }
     }
 
@@ -195,6 +198,12 @@ public class Splasher {
             rc.move(newDirection.rotateLeft().rotateLeft().rotateLeft());
         }
         // else: just give up lol. pretty sure this many is dumb tho ^^^
+
+        if (rc.getLocation().equals(wanderTarget)) {
+            System.out.println("abt to change off this wanderTarget: " + wanderTarget);
+            wanderTarget = pickRandomWanderTarget(rc);
+            System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
+        }
     }
 
     /**
@@ -206,10 +215,10 @@ public class Splasher {
      * going back to a tower to refill on paint
      * <br>
      * Hardcoded chances as of now:<br>
-     * 1 "rotation" left or right: 10% each<br>
-     * 2 "rotations" left or right: 5% each<br>
-     * 3 "rotations" left or right: 2% each<br>
-     * 4 rotations (complete opposite direction): 1%
+     * 1 "rotation" left or right: 5% each<br>
+     * 2 "rotations" left or right: 3% each<br>
+     * 3 "rotations" left or right: 1% each<br>
+     * 4 rotations (complete opposite direction): 0.5%
      * <br>
      * If mainDirection is Direction.CENTER or null, then picks a random direction (which could still be center)
      * @param mainDirection intended direction
@@ -217,14 +226,12 @@ public class Splasher {
      */
     private static Direction randomizeMovement(Direction mainDirection) {
 
-        Random rng = new Random();
-
         // center or null case - pick completely at random
         if (mainDirection == Direction.CENTER || mainDirection == null) {
             return Direction.DIRECTION_ORDER[rng.nextInt(0, Direction.DIRECTION_ORDER.length)];
         }
 
-        // actual direction - apply the 65-10-5-2-1 thingy
+        // actual direction - apply the weights thing
         float randF = rng.nextFloat();
         int len = RANDOM_MOVEMENT_PREFIXSUMS.length;
         int firstGreaterIndex = len - 1;
@@ -256,13 +263,21 @@ public class Splasher {
      */
     private static MapLocation pickRandomWanderTarget(RobotController rc) {
 
+        float xRand = rng.nextFloat();
+        float yRand = rng.nextFloat();
+
+        return new MapLocation(
+                (int) (xRand * rc.getMapWidth()),
+                (int) (yRand * rc.getMapHeight())
+        );
+
+        /* screw all this, were doing uniform distr around the entire map for all splashers
         final int halfMapWidth = rc.getMapWidth() / 2;
         final int halfMapHeight = rc.getMapHeight() / 2;
 
-        Random rng = new Random();
         float targetSelectRNG = rng.nextFloat();
 
-        // gives a slight chance for some aggressive robots to act exploratorily
+        // gives a slight chance for some a ggressive robots to act exploratorily
         // and vice versa (might help in endgame or smth)
         boolean aggressiveTarget = targetSelectRNG < (isAggressive? 0.75 : 0.25);
 
@@ -289,6 +304,7 @@ public class Splasher {
                     (int) (halfMapHeight + (yrand * halfMapHeight))
             );
         }
+         */
     }
 
     /**

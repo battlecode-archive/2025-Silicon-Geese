@@ -56,6 +56,22 @@ public class Util {
         return (tile.x + tile.y) % 2 == 0; // sum is odd (sum%2=1): return primary(false)
     }
 
+    /**
+     * returns true if a splasher whose attack is centered at `tile` should
+     * attack with secondary color instead of primary. Use secondary when
+     * x%4 and y%4 are one of these pairs: (1,1), (3,1), (3,3), (1,3)
+     */
+    public static boolean shouldSplasherUseSecondaryColor(MapLocation tile) {
+        int xMod4 = tile.x % 4;
+        int yMod4 = tile.y % 4;
+        return (
+            (xMod4 == 1 && yMod4 == 1) ||
+            (xMod4 == 3 && yMod4 == 1) ||
+            (xMod4 == 1 && yMod4 == 3) ||
+            (xMod4 == 3 && yMod4 == 3)
+        );
+    }
+
     public static MapLocation getSRPCenter(MapLocation tile) {
         return new MapLocation((tile.x/4)*4 + 2, (tile.y/4)*4 + 2);
     }
