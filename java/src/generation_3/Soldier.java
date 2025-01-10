@@ -74,28 +74,25 @@ public class Soldier {
             if (rc.canMove(dir))
                 rc.move(dir);
 
-            // Mark the pattern we need to draw to build a tower here if we haven't already.
-//            MapLocation shouldBeMarked = assignedTile.getMapLocation().subtract(dir);
-//            if (rc.senseMapInfo(shouldBeMarked).getMark() == PaintType.EMPTY && rc.canMarkTowerPattern(UnitType.LEVEL_ONE_PAINT_TOWER, targetLoc)){
-//                rc.markTowerPattern(UnitType.LEVEL_ONE_PAINT_TOWER, targetLoc);
-//            }
+
+            UnitType tower = Util.getTypeTowerToBuild();
+            MapLocation shouldBeMarked = assignedTile.getMapLocation().subtract(dir);
+            if (rc.senseMapInfo(shouldBeMarked).getMark() == PaintType.EMPTY && rc.canMarkTowerPattern(tower, targetLoc)){
+                rc.markTowerPattern(tower, targetLoc);
+            }
+
 
 
             // Fill in any spots in the pattern with the appropriate paint.
             for (MapInfo patternTile : rc.senseNearbyMapInfos(targetLoc, 8)) {
-                boolean useSecondaryColor = Util.getRuinPaintMarkNeeded(patternTile, assignedTile);
+//                boolean useSecondaryColor = Util.getRuinPaintMarkNeeded(patternTile, assignedTile);
+                boolean useSecondaryColor = patternTile.getMark().isSecondary();
                 if ((patternTile.getPaint() == PaintType.EMPTY || patternTile.getPaint().isSecondary() != useSecondaryColor) && !patternTile.hasRuin()) {
                     if (rc.canAttack(patternTile.getMapLocation())) {
                         rc.attack(patternTile.getMapLocation(), useSecondaryColor);
                         // check if it was the last tile
                         if (Util.checkIfLastTileInPattern(patternTile, assignedTile)) {
-                            // mark spot so that we dont come back?
-
                             attemptTowerBuild(rc);
-//                            if (rc.canCompleteTowerPattern(UnitType.LEVEL_ONE_MONEY_TOWER, targetLoc)){
-//                                rc.completeTowerPattern(UnitType.LEVEL_ONE_MONEY_TOWER, targetLoc);
-//                                rc.setTimelineMarker("Tower built", 0, 255, 0);
-//                            }
 
                             assignedTile = null;
                             rc.setIndicatorString("looking for target");
@@ -158,16 +155,17 @@ public class Soldier {
 
     static void attemptTowerBuild(RobotController rc) throws GameActionException {
 
-//        if (rc.getNumberTowers() < 25) {
-//
-//        }
-
-
-        if (rc.getNumberTowers() < 25 && rc.canCompleteTowerPattern(UnitType.LEVEL_ONE_PAINT_TOWER, assignedTile.getMapLocation())) {
-            rc.completeTowerPattern(UnitType.LEVEL_ONE_PAINT_TOWER, assignedTile.getMapLocation());
-            rc.setTimelineMarker("Tower Built", 0, 255, 0);
+        if (rc.getNumberTowers() < 25) {
+            if (rc.canCompleteTowerPattern(UnitType.LEVEL_ONE_MONEY_TOWER, assignedTile.getMapLocation())) {
+                rc.completeTowerPattern(UnitType.LEVEL_ONE_MONEY_TOWER, assignedTile.getMapLocation());
+                rc.setTimelineMarker("Tower Built", 0, 255, 0);
+            } else if (rc.canCompleteTowerPattern(UnitType.LEVEL_ONE_PAINT_TOWER, assignedTile.getMapLocation())) {
+                rc.completeTowerPattern(UnitType.LEVEL_ONE_PAINT_TOWER, assignedTile.getMapLocation());
+                rc.setTimelineMarker("Tower Built", 0, 255, 0);
+            }
 
         }
+
     }
 
 }

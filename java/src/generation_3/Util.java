@@ -4,6 +4,12 @@ import battlecode.common.*;
 
 public class Util {
 
+
+    // not working rn because patterns are different for each tower
+    // so if there is a way that we can tell soldiers which tower is being built
+    // then it could work otherwise
+
+    // maybe somehow hash the location of ruin as an id to the tower it would become
     public static boolean getRuinPaintMarkNeeded(MapInfo toBePainted, MapInfo ruin) {
         MapLocation relativeLoc = new MapLocation(toBePainted.getMapLocation().x - ruin.getMapLocation().x, toBePainted.getMapLocation().y - ruin.getMapLocation().y);
 
@@ -76,4 +82,13 @@ public class Util {
                         dir == Direction.EAST ||
                         dir == Direction.SOUTH;
     }
+
+    // its a function so that we can tune distribution later
+    // rn wont contain tuning
+    public static UnitType getTypeTowerToBuild() {
+        int towerType = Parameters.rng.nextInt(2);
+        if (towerType == 0) return UnitType.LEVEL_ONE_PAINT_TOWER;
+        else return UnitType.LEVEL_ONE_MONEY_TOWER;
+    }
+
 }
