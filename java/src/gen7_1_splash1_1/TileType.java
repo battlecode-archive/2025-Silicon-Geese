@@ -1,4 +1,4 @@
-package gen7_splash1_1;
+package gen7_splash1_2;
 
 public enum TileType {
     EMPTY(0b000),

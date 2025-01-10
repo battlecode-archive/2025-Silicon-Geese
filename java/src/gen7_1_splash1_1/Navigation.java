@@ -1,4 +1,4 @@
-package gen7_splash1_1;
+package gen7_splash1_2;
 
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;

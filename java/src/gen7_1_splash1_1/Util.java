@@ -1,4 +1,4 @@
-package gen7_splash1_1;
+package gen7_splash1_2;
 
 import battlecode.common.*;
 
@@ -34,7 +34,12 @@ public class Util {
 
     // its a function so that we can tune distribution later
     // rn wont contain tuning
-    public static UnitType getTypeTowerToBuild() {
+    public static UnitType getTypeTowerToBuild(RobotController rc) {
+
+        if (rc.getMoney() > 3000) {
+            return UnitType.LEVEL_ONE_PAINT_TOWER;
+        }
+
         double towerType = Parameters.rng.nextDouble();
         if (towerType < .4) return UnitType.LEVEL_ONE_PAINT_TOWER;
         else return UnitType.LEVEL_ONE_MONEY_TOWER;
