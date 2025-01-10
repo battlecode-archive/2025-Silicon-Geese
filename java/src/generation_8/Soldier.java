@@ -131,10 +131,14 @@ public class Soldier {
 //      maybe only check every few turns?
 
         if (assignedEnemyTile == null){
+            MapLocation centerBoard = new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2);
+            MapLocation flippedSpawn = new MapLocation (rc.getMapWidth() - RobotPlayer.spawnTile.x, rc.getMapHeight() - RobotPlayer.spawnTile.y);
+
+
             if (Navigation.wanderTarget == null) {
                 int spreadOutOrCenter = Parameters.rng.nextInt(2);
                 if (spreadOutOrCenter == 0 && rc.getRoundNum() > 20){
-                    Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()*2/3, rc.getMapHeight()*2/3);
+                    Navigation.biasedWander(rc, flippedSpawn, rc.getMapWidth()*2/3, rc.getMapHeight()*2/3);
                 } else {
                     Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
                 }
