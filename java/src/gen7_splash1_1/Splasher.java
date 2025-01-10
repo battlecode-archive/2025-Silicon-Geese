@@ -1,4 +1,4 @@
-package generation_7_w_splashers;
+package gen7_splash1_1;
 
 import battlecode.common.*;
 
@@ -93,6 +93,12 @@ public class Splasher {
     public static void runSplasher(RobotController rc) throws GameActionException {
         scanForRetreatTower(rc);
         refillPaintIfRetreating(rc);
+
+        if (retreating) {
+            moveIfPossible(rc);
+            return;
+        }
+
         updateCachedSurroundings(rc);
 
         // evaluate attack options
@@ -175,35 +181,43 @@ public class Splasher {
         // System.out.println("DAMPENED: supposed/actual: " + mainDirection + " / " + newDirection);
         rc.setIndicatorString("d/t/rt/M->N/twr: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + mainDirection + "->" + newDirection + "/" + retreatTower.x + "," + retreatTower.y);
 
-        if (rc.canMove(newDirection)) {
+        if (rc.canMove(newDirection) && !wouldBeEnemyPaint(rc, newDirection)) {
             rc.move(newDirection);
         }
         // fallbacks
-        else if (rc.canMove(newDirection.rotateRight())) {
+        else if (rc.canMove(newDirection.rotateRight()) && !wouldBeEnemyPaint(rc, newDirection.rotateRight())) {
             rc.move(newDirection.rotateRight());
         }
-        else if (rc.canMove(newDirection.rotateLeft())) {
+        else if (rc.canMove(newDirection.rotateLeft()) && !wouldBeEnemyPaint(rc, newDirection.rotateLeft())) {
             rc.move(newDirection.rotateLeft());
         }
-        else if (rc.canMove(newDirection.rotateRight().rotateRight())) {
+        else if (rc.canMove(newDirection.rotateRight().rotateRight()) && !wouldBeEnemyPaint(rc, newDirection.rotateRight().rotateRight())) {
             rc.move(newDirection.rotateRight().rotateRight());
         }
-        else if (rc.canMove(newDirection.rotateLeft().rotateLeft())) {
+        else if (rc.canMove(newDirection.rotateLeft().rotateLeft()) && !wouldBeEnemyPaint(rc, newDirection.rotateLeft().rotateLeft())) {
             rc.move(newDirection.rotateLeft().rotateLeft());
         }
-        else if (rc.canMove(newDirection.rotateRight().rotateRight().rotateRight())) {
+        else if (rc.canMove(newDirection.rotateRight().rotateRight().rotateRight()) && !wouldBeEnemyPaint(rc, newDirection.rotateRight().rotateRight().rotateRight())) {
             rc.move(newDirection.rotateRight().rotateRight().rotateRight());
         }
-        else if (rc.canMove(newDirection.rotateLeft().rotateLeft().rotateLeft())) {
+        else if (rc.canMove(newDirection.rotateLeft().rotateLeft().rotateLeft()) && !wouldBeEnemyPaint(rc, newDirection.rotateLeft().rotateLeft().rotateLeft())) {
             rc.move(newDirection.rotateLeft().rotateLeft().rotateLeft());
         }
         // else: just give up lol. pretty sure this many is dumb tho ^^^
 
         if (rc.getLocation().equals(wanderTarget)) {
-            System.out.println("abt to change off this wanderTarget: " + wanderTarget);
+            // System.out.println("abt to change off this wanderTarget: " + wanderTarget);
             wanderTarget = pickRandomWanderTarget(rc);
-            System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
+            // System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
         }
+    }
+
+    /**
+     * returns whether or not moving 1 unit in the direction of `dir` from rc's current location
+     * would make us land on a square that has STRICTLY enemy color (empty tiles dont count)
+     */
+    private static boolean wouldBeEnemyPaint(RobotController rc, Direction dir) throws GameActionException {
+        return !rc.senseMapInfo(rc.getLocation().add(dir)).getPaint().isAlly();
     }
 
     /**
@@ -387,9 +401,12 @@ public class Splasher {
         }
         */
 
+        /*
         return isAggressive?
                 2*numEnemyReplaceable + numEmpty - numNonPaintable :
                 numEnemyReplaceable + 2*numEmpty - numNonPaintable;
+        */
+        return 2*numEnemyReplaceable + numEmpty - numNonPaintable;
     }
 
     /**

@@ -1,4 +1,4 @@
-package generation_7_w_splashers;
+package gen7_splash1_1;
 
 import battlecode.common.Direction;
 

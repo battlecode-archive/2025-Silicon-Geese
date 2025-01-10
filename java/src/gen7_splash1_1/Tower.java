@@ -1,4 +1,4 @@
-package generation_7_w_splashers;
+package gen7_splash1_1;
 
 import battlecode.common.*;
 
@@ -10,7 +10,7 @@ public class Tower {
         MapLocation nextLoc = rc.getLocation().add(dir);
         // Pick a random robot type to build.
 
-        int robotType = spawnCounter % 5;
+        int robotType = spawnCounter % 3;
 
         // how to spend resources at a given time?
         // for now save until enough for tower
@@ -23,7 +23,7 @@ public class Tower {
                 spawnCounter += 1;
             }
         } else {
-            if ((robotType == 0 || robotType == 2) && (rc.getChips() > UnitType.LEVEL_ONE_PAINT_TOWER.moneyCost + 100) && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)) {
+            if ((robotType == 0) && (rc.getChips() > UnitType.LEVEL_ONE_PAINT_TOWER.moneyCost + 100) && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)) {
                 // assign random initial direction
                 rc.buildRobot(UnitType.SOLDIER, nextLoc);
                 System.out.println("BUILT A SOLDIER");
@@ -32,7 +32,7 @@ public class Tower {
                 rc.buildRobot(UnitType.MOPPER, nextLoc);
                 System.out.println("BUILT A MOPPER");
                 spawnCounter += 1;
-            } else if ((robotType == 3 || robotType == 4) && rc.canBuildRobot(UnitType.SPLASHER, nextLoc)) {
+            } else if ((robotType == 2) && rc.canBuildRobot(UnitType.SPLASHER, nextLoc)) {
                 rc.buildRobot(UnitType.SPLASHER, nextLoc);
                 System.out.println("BUILT A SPLASHER");
                 spawnCounter += 1;
