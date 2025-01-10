@@ -205,7 +205,7 @@ public class Soldier {
             }
 
 
-            UnitType tower = Util.getTypeTowerToBuild();
+            UnitType tower = Util.getTypeTowerToBuild(rc);
             MapLocation shouldBeMarked = assignedTile.getMapLocation().subtract(dir);
             if (rc.canSenseLocation(shouldBeMarked) && rc.senseMapInfo(shouldBeMarked).getMark() == PaintType.EMPTY && rc.canMarkTowerPattern(tower, targetLoc)){
                 rc.markTowerPattern(tower, targetLoc);
