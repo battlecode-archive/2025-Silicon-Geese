@@ -1,4 +1,4 @@
-package gen7_1_splash1_1;
+package gen7_2_splash1_1;
 
 import battlecode.common.*;
 
@@ -45,16 +45,14 @@ public class Util {
         else return UnitType.LEVEL_ONE_MONEY_TOWER;
     }
 
-    public static boolean getSRPPaintColor(MapLocation tile) {
-
-    /*
-    SRPs are checkerboard patterns with 0,0 being secondary, EXCEPT
-    the center tile (where both x%4 and y%4 are 2 is primary)
-    (we use 4 here cuz we can actually overlap SRPs)
+    /**
+     * Given some location on the map, returns the TRUE, CORRECT color that it should be.
+     * (in order to properly build perfectly optimal SRPs)
+     * This will always produce the same color given the same coordinates no matter what.
      */
-
-        // special center-square case
-        if (tile.x % 4 == 2 && tile.y % 4 == 2) {
+    public static boolean getSRPPaintColor(MapLocation tile) {
+        // special center-square case: return false (primary)
+        if (remEuclid(tile.x + 3 * tile.y, 10) == 6) {
             return false;
         }
 
@@ -77,8 +75,70 @@ public class Util {
         );
     }
 
+    /**
+     * Return an array of MapLocations of the centers of all the SRPs that `tile`
+     * belongs to. This is because almost every tile belongs to multiple SRPs (overlap)
+     * It is not guaranteed that all of these SRPs are fully complete, tho
+     */
     public static MapLocation getSRPCenter(MapLocation tile) {
         return new MapLocation((tile.x/4)*4 + 2, (tile.y/4)*4 + 2);
+
+        /*
+        // hardcoded. deal with it
+        return switch (remEuclid(tile.x - 3 * tile.y, 10)) {
+            case 0 -> new MapLocation[]{
+                    tile.add(Direction.NORTHWEST),
+                    tile.add(Direction.NORTHEAST).add(Direction.NORTHEAST),
+                    tile.add(Direction.SOUTH).add(Direction.SOUTH),
+            };
+            case 1 -> new MapLocation[]{
+                    tile.add(Direction.WEST).add(Direction.NORTHWEST),
+                    tile.add(Direction.NORTH).add(Direction.NORTHEAST),
+                    tile.add(Direction.EAST).add(Direction.SOUTHEAST),
+                    tile.add(Direction.SOUTH).add(Direction.SOUTHWEST),
+            };
+            case 2 -> new MapLocation[]{
+                    tile.add(Direction.SOUTHEAST),
+                    tile.add(Direction.SOUTHWEST).add(Direction.SOUTHWEST),
+                    tile.add(Direction.NORTH).add(Direction.NORTH),
+            };
+            case 3 -> new MapLocation[]{
+                    tile.add(Direction.SOUTH),
+                    tile.add(Direction.NORTH).add(Direction.NORTHWEST),
+            };
+            case 4 -> new MapLocation[]{
+                    tile.add(Direction.SOUTHWEST),
+                    tile.add(Direction.NORTHWEST).add(Direction.NORTHWEST),
+                    tile.add(Direction.EAST).add(Direction.EAST)
+            };
+            case 5 -> new MapLocation[]{
+                    tile.add(Direction.WEST).add(Direction.SOUTHWEST),
+                    tile.add(Direction.EAST),
+            };
+            case 6 -> new MapLocation[]{
+                    tile.add(Direction.CENTER)
+            };
+            case 7 -> new MapLocation[]{
+                    tile.add(Direction.WEST),
+                    tile.add(Direction.EAST).add(Direction.NORTHEAST),
+            };
+            case 8 -> new MapLocation[]{
+                    tile.add(Direction.WEST).add(Direction.WEST),
+                    tile.add(Direction.NORTHEAST),
+                    tile.add(Direction.SOUTHEAST).add(Direction.SOUTHEAST)
+            };
+            default -> // 9
+                    new MapLocation[]{
+                            tile.add(Direction.NORTH),
+                            tile.add(Direction.SOUTH).add(Direction.SOUTHEAST),
+                    };
+        };
+        */
+    }
+
+    /** returns positive remainder */
+    public static int remEuclid(int num, int mod) {
+        return num >= 0? num % mod : num % mod + mod;
     }
 
     public static TileType getTileType(RobotController rc, MapInfo mi) throws GameActionException {
