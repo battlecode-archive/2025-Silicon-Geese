@@ -7,32 +7,61 @@ import static gen_10.Global.GenericTowerType.*;
 public class Tower {
     static int spawnCounter = 0; // number of times this tower has spawned something
 
+    static boolean rightSide = false;
+    static boolean topSide = false;
+
     public static void initTower(RobotController rc){
-//        if (rc.getType() == UnitType.LEVEL_ONE_MONEY_TOWER){
-//            spawnCounter=1;
-//        }
+
+        if (rc.getLocation().x > rc.getMapWidth()/2){
+            rightSide = true;
+        }
+
+        if (rc.getLocation().y > rc.getMapHeight()/2){
+            topSide = true;
+        }
     }
 
     public static void runTower(RobotController rc) throws GameActionException{
         // pick open place
+
+
+        // COW POWER SPAWN PLACEMENT?
         MapLocation nextLoc = null;
-        MapInfo[] mis = rc.senseNearbyMapInfos(2);
-        for (MapInfo mi : mis){
-            if (mi.isPassable()){
-                nextLoc = mi.getMapLocation();
-                break;
+        if (spawnCounter % 2 == 0){
+            if (rightSide){
+                nextLoc = rc.getLocation().translate(-2, 0);
+            } else {
+                nextLoc = rc.getLocation().translate(2, 0);
+            }
+        } else {
+            if (topSide){
+                nextLoc = rc.getLocation().translate(0, -2);
+            } else {
+                nextLoc = rc.getLocation().translate(0, 2);
+            }
+        }
+
+        if (!rc.senseMapInfo(nextLoc).isPassable() || rc.canSenseRobotAtLocation(nextLoc)){
+            MapInfo[] mis = rc.senseNearbyMapInfos(2);
+            for (MapInfo mi : mis){
+                if (mi.isPassable() && !rc.canSenseRobotAtLocation(mi.getMapLocation())){
+                    nextLoc = mi.getMapLocation();
+                    break;
+                }
             }
         }
 
 
+
+        if (nextLoc == null)
+            System.out.println("No build robot location");
+
+
         // Pick a random robot type to build.
-
-
-
         if (rc.getRoundNum() < 5) {
-            int nextRobotType = spawnCounter% 3;
+            int nextRobotType = spawnCounter % 3;
             // change based on map size
-            if ((nextRobotType == 0 || nextRobotType == 1) && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)){
+            if (rc.canBuildRobot(UnitType.SOLDIER, nextLoc)){
                 rc.buildRobot(UnitType.SOLDIER, nextLoc);
                 System.out.println("BUILT A SOLDIER");
                 spawnCounter += 1;
@@ -60,30 +89,9 @@ public class Tower {
             }
         }
 
-//        if (spawnCounter < 2) {
-//            if (rc.canBuildRobot(UnitType.SOLDIER, nextLoc)){
-//                rc.buildRobot(UnitType.SOLDIER, nextLoc);
-//                System.out.println("BUILT A SOLDIER");
-//                spawnCounter += 1;
-//            }
-//        } else {
-//            if ((nextRobotType == 0 || nextRobotType == 2) && (rc.getChips() > UnitType.LEVEL_ONE_PAINT_TOWER.moneyCost + 100) && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)) {
-//                // assign random initial direction
-//                rc.buildRobot(UnitType.SOLDIER, nextLoc);
-//                System.out.println("BUILT A SOLDIER");
-//                spawnCounter += 1;
-//            } else if ((nextRobotType == 1) && (rc.getChips() > UnitType.LEVEL_ONE_PAINT_TOWER.moneyCost + 100) && rc.canBuildRobot(UnitType.MOPPER, nextLoc)) {
-//                rc.buildRobot(UnitType.MOPPER, nextLoc);
-//                System.out.println("BUILT A MOPPER");
-//                spawnCounter += 1;
-//            } else if ((nextRobotType == 3 || nextRobotType == 4) && rc.canBuildRobot(UnitType.SPLASHER, nextLoc)) {
-//                rc.buildRobot(UnitType.SPLASHER, nextLoc);
-//                System.out.println("BUILT A SPLASHER");
-//                spawnCounter += 1;
-//            }
-//        }
 
 
+        upgradeTower(rc);
 
         // Basic Area of Effect attack each turn
         rc.attack(null);
@@ -93,6 +101,14 @@ public class Tower {
         if (rc.getChips() > 5000 && Util.getGenericTowerType(rc) == MONEY && rc.getPaint() < 50){
             rc.disintegrate();
             return;
+        }
+    }
+
+    static void upgradeTower(RobotController rc) throws GameActionException{
+        if (rc.getChips() > 5000){
+            if (rc.canUpgradeTower(rc.getLocation())){
+                rc.upgradeTower(rc.getLocation());
+            }
         }
     }
 
