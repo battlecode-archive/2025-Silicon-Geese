@@ -91,7 +91,7 @@ public class Soldier {
                 assignedEnemyTile = null;
                 Navigation.wanderTarget = null;
             }
-            else if (!Navigation.bugNavMopper(rc, assignedEnemyTile.getMapLocation())) {
+            else if (!Navigation.bugNav(rc, assignedEnemyTile.getMapLocation())) {
                 assignedEnemyTile = null;
                 Navigation.wanderTarget = null;
                 System.out.println("cant move towards empty tile");
@@ -100,7 +100,7 @@ public class Soldier {
         else if (assignedEnemyTile != null && !assignedEnemyTile.getMark().isAlly() && nearestSafeTile != null && rc.getLocation().distanceSquaredTo(nearestSafeTile.getMapLocation()) >= 20)
         {
             rc.setIndicatorString("Enemy Empty " + assignedEnemyTile.getMapLocation().toString());
-            if (!Navigation.bugNavMopper(rc, nearestSafeTile.getMapLocation())) {
+            if (!Navigation.bugNav(rc, nearestSafeTile.getMapLocation())) {
                 nearestSafeTile = null;
             }
         }
@@ -118,7 +118,7 @@ public class Soldier {
                 assignedEnemyTile = null;
                 Navigation.wanderTarget = null;
             }
-            else if (!Navigation.bugNavMopper(rc, assignedEnemyTile.getMapLocation())) {
+            else if (!Navigation.bugNav(rc, assignedEnemyTile.getMapLocation())) {
                 assignedEnemyTile = null;
                 Navigation.wanderTarget = null;
                 System.out.println("cant move towards empty tile");
@@ -131,14 +131,13 @@ public class Soldier {
 //      maybe only check every few turns?
 
         if (assignedEnemyTile == null){
-            MapLocation centerBoard = new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2);
-            MapLocation flippedSpawn = new MapLocation (rc.getMapWidth() - RobotPlayer.spawnTile.x, rc.getMapHeight() - RobotPlayer.spawnTile.y);
-
+//            MapLocation centerBoard = new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2);
+//            MapLocation flippedSpawn = new MapLocation (rc.getMapWidth() - RobotPlayer.spawnTile.x, rc.getMapHeight() - RobotPlayer.spawnTile.y);
 
             if (Navigation.wanderTarget == null) {
                 int spreadOutOrCenter = Parameters.rng.nextInt(2);
                 if (spreadOutOrCenter == 0 && rc.getRoundNum() > 20){
-                    Navigation.biasedWander(rc, flippedSpawn, rc.getMapWidth()*2/3, rc.getMapHeight()*2/3);
+                    Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()*2/3, rc.getMapHeight()*2/3);
                 } else {
                     Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
                 }
@@ -146,7 +145,7 @@ public class Soldier {
 
             if (rc.isMovementReady()) {
                 rc.setIndicatorString("Wander Target " + Navigation.wanderTarget.x + " " + Navigation.wanderTarget.y);
-                if (!Navigation.bugNavMopper(rc, Navigation.wanderTarget)) {
+                if (!Navigation.bugNav(rc, Navigation.wanderTarget)) {
                     Navigation.wanderTarget = null;
                     Navigation.lastLeftInBugNav = null;
                 }

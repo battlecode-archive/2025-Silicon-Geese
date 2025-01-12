@@ -196,15 +196,17 @@ public class Mopper {
 
 
         else {
-            MapLocation centerBoard = new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2);
+//            MapLocation centerBoard = new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2);
             // already near center and don't have enemy tile
-            if (rc.getLocation().distanceSquaredTo(centerBoard) < 49 && enemyTile == null && rc.getRoundNum() > 150){
-                MapLocation flippedSpawn = new MapLocation (rc.getMapWidth() - RobotPlayer.spawnTile.x, rc.getMapHeight() - RobotPlayer.spawnTile.y);
-                Navigation.biasedWander(rc, flippedSpawn,  rc.getMapWidth()<30 ? 3 : 7, rc.getMapHeight()<30 ? 3 : 7);
-            }
-            else {
-                Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()<30 ? 3 : 7, rc.getMapHeight()<30 ? 3 : 7);
-            }
+//            if (rc.getLocation().distanceSquaredTo(centerBoard) < 49 && enemyTile == null && rc.getRoundNum() > 150){
+//                MapLocation flippedSpawn = new MapLocation (rc.getMapWidth() - RobotPlayer.spawnTile.x, rc.getMapHeight() - RobotPlayer.spawnTile.y);
+//                Navigation.biasedWander(rc, flippedSpawn,  rc.getMapWidth()<30 ? 3 : 7, rc.getMapHeight()<30 ? 3 : 7);
+//            }
+//            else {
+//                Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()<30 ? 3 : 7, rc.getMapHeight()<30 ? 3 : 7);
+//            }
+
+            Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()<30 ? 3 : 7, rc.getMapHeight()<30 ? 3 : 7);
 
             Direction dir = rc.getLocation().directionTo(Navigation.wanderTarget);
             if (rc.canSenseLocation(rc.getLocation().add(dir))) {
