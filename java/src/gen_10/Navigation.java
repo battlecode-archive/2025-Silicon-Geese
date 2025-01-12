@@ -80,7 +80,7 @@ public class Navigation {
     }
 
 
-    public static boolean bugNavMopper(RobotController rc, MapLocation target) throws GameActionException {
+    public static boolean bugNavAvoidEnemy(RobotController rc, MapLocation target) throws GameActionException {
         Direction dir = rc.getLocation().directionTo(target);
         MapLocation endPoint = rc.getLocation().add(dir);
         if (rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav) && !rc.senseMapInfo(endPoint).getPaint().isEnemy()) {
@@ -93,6 +93,29 @@ public class Navigation {
                 rotating = rotating.rotateRight();
                 endPoint = rc.getLocation().add(rotating);
                 if(rc.canMove(rotating) && !rc.senseMapInfo(endPoint).getPaint().isEnemy()) {
+                    lastLeftInBugNav = rc.getLocation();
+                    rc.move(rotating);
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public static boolean bugNavOnlyAlly(RobotController rc, MapLocation target) throws GameActionException {
+        Direction dir = rc.getLocation().directionTo(target);
+        MapLocation endPoint = rc.getLocation().add(dir);
+        if (rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav) && rc.senseMapInfo(endPoint).getPaint().isAlly()) {
+            lastLeftInBugNav = rc.getLocation();
+            rc.move(dir);
+            return true;
+        } else {
+            Direction rotating = dir;
+            for (int i = 4; --i >= 0;) {
+                rotating = rotating.rotateRight();
+                endPoint = rc.getLocation().add(rotating);
+                if(rc.canMove(rotating) && rc.senseMapInfo(endPoint).getPaint().isAlly()) {
                     lastLeftInBugNav = rc.getLocation();
                     rc.move(rotating);
                     return true;

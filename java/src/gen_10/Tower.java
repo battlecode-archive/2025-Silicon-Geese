@@ -27,7 +27,7 @@ public class Tower {
 
         // COW POWER SPAWN PLACEMENT?
         MapLocation nextLoc = null;
-        if (spawnCounter % 2 == 0){
+        if (spawnCounter % 2 == 1){
             if (rightSide){
                 nextLoc = rc.getLocation().translate(-2, 0);
             } else {
@@ -58,7 +58,7 @@ public class Tower {
 
 
         // Pick a random robot type to build.
-        if (rc.getRoundNum() < 5) {
+        if (rc.getRoundNum() < 8 && nextLoc != null) {
             int nextRobotType = spawnCounter % 3;
             // change based on map size
             if (rc.canBuildRobot(UnitType.SOLDIER, nextLoc)){
@@ -66,12 +66,12 @@ public class Tower {
                 System.out.println("BUILT A SOLDIER");
                 spawnCounter += 1;
             }
-            else if ((nextRobotType == 2) && rc.canBuildRobot(UnitType.MOPPER, nextLoc)) {
-                rc.buildRobot(UnitType.MOPPER, nextLoc);
-                System.out.println("BUILT A SPLASHER");
-                spawnCounter += 1;
-            }
-        } else {
+//            else if (rc.canBuildRobot(UnitType.MOPPER, nextLoc )) {
+//                rc.buildRobot(UnitType.MOPPER, nextLoc);
+//                System.out.println("BUILT A SPLASHER");
+//                spawnCounter += 1;
+//            }
+        } else if (nextLoc != null){
             int nextRobotType = spawnCounter % 5;
             if ((nextRobotType == 0 || nextRobotType == 2) && (rc.getChips() > UnitType.LEVEL_ONE_PAINT_TOWER.moneyCost + 100) && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)) {
                 // assign random initial direction
@@ -95,6 +95,17 @@ public class Tower {
 
         // Basic Area of Effect attack each turn
         rc.attack(null);
+
+        // Also do single block attack
+        RobotInfo[] ris = rc.senseNearbyRobots(9);
+        for (RobotInfo ri : ris){
+            if (ri.getTeam() != rc.getTeam()){
+                if (rc.canAttack(ri.getLocation())){
+                    rc.attack(ri.getLocation());
+                    break;
+                }
+            }
+        }
     }
 
     static void disintegrateIfUseless(RobotController rc) {

@@ -75,12 +75,16 @@ public class RobotPlayer {
 
             if (rc.getPaint() < rc.getType().paintCapacity / 4 || (overrideRefill && rc.getPaint() < rc.getType().paintCapacity / 1.5)) {
                 if (rc.canSenseLocation(nearbyRefillTower.getLocation())){
-                    nearbyRefillTower = rc.senseRobotAtLocation(nearbyRefillTower.getLocation());
+                    if (rc.canSenseRobotAtLocation(nearbyRefillTower.getLocation())){
+                        nearbyRefillTower = rc.senseRobotAtLocation(nearbyRefillTower.getLocation());
+                    } else {
+                        nearbyRefillTower = null;
+                    }
                 }
                 if ((nearbyRefillTower.getPaintAmount() > 0 || nearbyRefillTower.getType() == UnitType.LEVEL_ONE_PAINT_TOWER) && !rc.canTransferPaint(nearbyRefillTower.getLocation(), -1)) {
                     if (rc.isMovementReady() && distance > 2) {
                         if (tryToSafelyMove){
-                            if (Navigation.bugNavMopper(rc, nearbyRefillTower.getLocation())){
+                            if (Navigation.bugNavAvoidEnemy(rc, nearbyRefillTower.getLocation())){
                                 rc.setIndicatorString("Moving to refill!");
                                 return true;
                             } else if (Navigation.bugNav(rc, nearbyRefillTower.getLocation())){

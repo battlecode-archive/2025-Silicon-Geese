@@ -188,7 +188,7 @@ public class Splasher {
 
 
         MapLocation target = rc.getLocation().add(newDirection);
-        if (!Navigation.bugNavMopper(rc, target)){
+        if (!Navigation.bugNavAvoidEnemy(rc, target)){
             pickRandomWanderTarget(rc);
         }
 

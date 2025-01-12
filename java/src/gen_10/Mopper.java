@@ -12,14 +12,25 @@ public class Mopper {
 
     public static void runMopper(RobotController rc) throws GameActionException {
 
-        if (rc.isMovementReady()) {
+        // shitty mopper refill?
+        RobotInfo[] ris = rc.senseNearbyRobots(2);
+        for (RobotInfo ri : ris){
+            if (ri.getType() == UnitType.SOLDIER){
+                int transferAmount = Math.min(rc.getPaint()-15, ri.getType().paintCapacity-ri.getPaintAmount());
+                if (transferAmount > 0){
+                    if (rc.canTransferPaint(ri.getLocation(), transferAmount)){
+                        rc.transferPaint(ri.getLocation(), transferAmount);
+                    }
+                }
 
+            }
+        }
+
+        if (rc.isMovementReady()) {
             RobotPlayer.attemptRefill(rc, false);
 
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
 
-
-            int actionCounter = 0;
             boolean hasAttacked = false;
 
             MapInfo tempTile = null;
@@ -55,7 +66,6 @@ public class Mopper {
                 // if so clear it dumass
 
 
-
                 if (assignedNonTowerTile == null && !overrideFoundTile) {
                     if (mapInfo.getPaint().isEnemy() && mapInfo.getMark().isAlly() && !mapInfo.isWall() && !mapInfo.hasRuin()){
                         tempTile = mapInfo;
@@ -89,7 +99,7 @@ public class Mopper {
                     rc.attack(assignedNonTowerTile.getMapLocation());
                     assignedNonTowerTile = null;
                 }
-                else if (!Navigation.bugNavMopper(rc, assignedNonTowerTile.getMapLocation())) {
+                else if (!Navigation.bugNavOnlyAlly(rc, assignedNonTowerTile.getMapLocation())) {
                     assignedNonTowerTile = null;
                 }
             } else if (assignedNonTowerTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) >= 1) {
@@ -107,7 +117,7 @@ public class Mopper {
 
                 if (rc.canSenseLocation(assignedNonTowerTile.getMapLocation()) && rc.canSenseLocation(rc.getLocation().add(dir))){
                     if(rc.senseMapInfo(rc.getLocation().add(dir)).getPaint().isAlly()) {
-                        if(!Navigation.bugNavMopper(rc, assignedNonTowerTile.getMapLocation())){
+                        if(!Navigation.bugNavOnlyAlly(rc, assignedNonTowerTile.getMapLocation())){
                             assignedNonTowerTile = null;
                         }
                     }
@@ -122,7 +132,7 @@ public class Mopper {
                 Direction dir = rc.getLocation().directionTo(Navigation.wanderTarget);
                 if (rc.canSenseLocation(rc.getLocation().add(dir))) {
 
-                    if (!Navigation.bugNavMopper(rc, Navigation.wanderTarget)){
+                    if (!Navigation.bugNavOnlyAlly(rc, Navigation.wanderTarget)){
                         Navigation.wanderTarget = null;
                     }
 
