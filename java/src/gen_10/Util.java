@@ -75,23 +75,8 @@ public class Util {
         return num >= 0? num % mod : num % mod + mod;
     }
 
-    /**
-     * Given some location on the map, returns the TRUE, CORRECT color that it should be.
-     * (in order to properly build perfectly optimal SRPs)
-     * This will always produce the same color given the same coordinates no matter what.
-     */
-    public static boolean getSRPPaintColor(MapLocation tile) {
-        // special center-square case: return false (primary)
-        if (remEuclid(tile.x + 3 * tile.y, 10) == 6) {
-            return false;
-        }
 
-        return (tile.x + tile.y) % 2 == 0; // sum is odd (sum%2=1): return primary(false)
-    }
 
-    public static MapLocation getSRPCenter(MapLocation tile) {
-        return new MapLocation((tile.x/4)*4 + 2, (tile.y/4)*4 + 2);
-    }
 
 
     /**
@@ -148,6 +133,30 @@ public class Util {
         return mi.isWall()? TileType.WALL : TileType.EMPTY;
     }
 
+    /**
+     * Given some location on the map, returns the TRUE, CORRECT color that it should be.
+     * (in order to properly build perfectly optimal SRPs)
+     * This will always produce the same color given the same coordinates no matter what.
+     */
+    public static boolean getSRPPaintColor(MapLocation tile) {
+        // special center-square case: return false (primary)
+        if (remEuclid(tile.x + 3 * tile.y, 10) == 6) {
+            return false;
+        }
+
+        return (tile.x + tile.y) % 2 == 0; // sum is odd (sum%2=1): return primary(false)
+    }
+
+    public static MapLocation getSRPCenter(MapLocation tile) {
+        return new MapLocation((tile.x/4)*4 + 2, (tile.y/4)*4 + 2);
+    }
+
+    /**
+     * Returns true if this `tile` is the center of an SRP pattern.
+     */
+    public static boolean isSRPCenter(MapLocation tile) {
+        return remEuclid(tile.x + 3 * tile.y, 10) == 6;
+    }
 
     /**
      * Return an array of MapLocations of the centers of all the SRPs that `tile`

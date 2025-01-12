@@ -66,10 +66,12 @@ public class Soldier {
             // attack if possible
             if (rc.canAttack(targetNonTowerTile.getMapLocation())){
                 rc.attack(targetNonTowerTile.getMapLocation(), Util.getSRPPaintColor(targetNonTowerTile.getMapLocation()));
-                MapLocation center = Util.getSRPCenter(targetNonTowerTile.getMapLocation());
-                if(rc.canCompleteResourcePattern(center)){
-                    System.out.println( "Center: " +  center.x  + " " + center.y);
-                    rc.completeResourcePattern(Util.getSRPCenter(targetNonTowerTile.getMapLocation()));
+                MapLocation[] centers = Util.getSRPCenters(targetNonTowerTile.getMapLocation());
+                for (MapLocation center : centers) {
+                    if (rc.canCompleteResourcePattern(center)) {
+                        System.out.println("Center: " + center.x + " " + center.y);
+                        rc.completeResourcePattern(center);
+                    }
                 }
                 targetNonTowerTile = null;
             }
@@ -212,18 +214,16 @@ public class Soldier {
 
         }
     }
-
-
-
+    
 
     static void scanForNonTowerAndSafetyTile(RobotController rc, MapInfo[] nearbyTiles) throws GameActionException{
         targetNonTowerTile = null;
         MapInfo tempTile = null;
 
         for (MapInfo patternTile : nearbyTiles) {
-            if (patternTile.getMapLocation().x % 4 == 2 && patternTile.getMapLocation().x % 4 == 2  ) {
+            if (Util.isSRPCenter(patternTile.getMapLocation())) {
                 if(rc.canCompleteResourcePattern(patternTile.getMapLocation())){
-                    rc.completeResourcePattern(Util.getSRPCenter(patternTile.getMapLocation()));
+                    rc.completeResourcePattern(patternTile.getMapLocation());
                 }
             }
 
