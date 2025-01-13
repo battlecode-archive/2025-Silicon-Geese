@@ -23,12 +23,22 @@ public class Util {
             {true, false, false, false, true}
     };
 
+    static boolean[][] defensePattern = {
+        {false, false, true, false, false},
+        {false, true, true, true, false},
+        {true, true, false, true, true},
+        {false, true, true, true, false},
+        {false, false, true, false, false},
+    };
+
     public static boolean getTowerPatternColor (RobotController rc, MapInfo ruin, MapInfo tile, Global.GenericTowerType towerType){
         MapLocation relLoc = tile.getMapLocation().translate(-ruin.getMapLocation().x, -ruin.getMapLocation().y);
         if (towerType == MONEY){
             return moneyPattern[2 - relLoc.y][relLoc.x + 2];
-        } else {
+        } else if (towerType == PAINT){
             return paintPattern[2 - relLoc.y][relLoc.x + 2];
+        } else {
+            return defensePattern[2 - relLoc.y][relLoc.x + 2];
         }
     }
 
@@ -38,6 +48,8 @@ public class Util {
                 return Global.GenericTowerType.MONEY;
             } else if (rc.getType() == UnitType.LEVEL_ONE_PAINT_TOWER || rc.getType() == UnitType.LEVEL_TWO_PAINT_TOWER || rc.getType() == UnitType.LEVEL_THREE_PAINT_TOWER){
                 return Global.GenericTowerType.PAINT;
+            } else if (rc.getType() == UnitType.LEVEL_ONE_DEFENSE_TOWER || rc.getType() == UnitType.LEVEL_TWO_DEFENSE_TOWER || rc.getType() == UnitType.LEVEL_THREE_DEFENSE_TOWER){
+                return Global.GenericTowerType.DEFENSE;
             }
         }
 
@@ -45,29 +57,38 @@ public class Util {
 
     }
 
+
+    // for team a cuz they suck
+
+
+
     /**
      * Returns the tower type to build. Tune distribution here.
      *
      * @param rc
      * @return
      */
-    public static Global.GenericTowerType getTypeTowerToBuild(RobotController rc) {
+    public static Global.GenericTowerType getTypeTowerToBuild(RobotController rc, MapInfo mapInfo) {
+
+//        if (mapInfo.getMapLocation().distanceSquaredTo(new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2))<36){
+//            return DEFENSE;
+//        }
 
         // first tower will be money
-        if (rc.getNumberTowers() < 4){
-            if (rc.getNumberTowers() % 2 == 0){
-                return MONEY;
-            } else {
+        if (rc.getNumberTowers() < 5){
+            if (rc.getNumberTowers() == 4){
                 return PAINT;
+            } else {
+                return MONEY;
             }
-        } else {
+        }
+        else {
             if (rc.getNumberTowers() < 15){
                 return MONEY;
             } else {
                 return PAINT;
             }
         }
-
     }
 
     /** returns positive remainder */

@@ -8,6 +8,8 @@ import static gen_11.Global.GenericTowerType.MONEY;
 public class Tower {
     static int spawnCounter = 0; // number of times this tower has spawned something
 
+    static Direction nextSpawnDir;
+    static MapLocation nextSpawnLoc;
     static boolean rightSide = false;
     static boolean topSide = false;
 
@@ -20,81 +22,102 @@ public class Tower {
         if (rc.getLocation().y > rc.getMapHeight()/2){
             topSide = true;
         }
+
+
+        if (Math.abs(rc.getMapWidth()/2-rc.getLocation().x)>Math.abs(rc.getMapHeight()/2-rc.getLocation().y)){
+            if (rightSide){
+                nextSpawnDir = Direction.WEST;
+            } else {
+                nextSpawnDir = Direction.EAST;
+            }
+        }
+        else {
+            if (topSide){
+                nextSpawnDir = Direction.SOUTH;
+            } else {
+                nextSpawnDir = Direction.NORTH;
+            }
+        }
+
     }
 
     public static void runTower(RobotController rc) throws GameActionException{
         // pick open place
 
-
         // COW POWER SPAWN PLACEMENT?
-        MapLocation nextLoc = null;
+        
+        nextSpawnDir = nextSpawnDir.rotateRight().rotateRight();
+        nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
+        
+//        MapLocation nextSpawnLoc = null;
 //        spawnCounter = rc.getRoundNum();
-        if (spawnCounter % 2 == 1){
-            if (rightSide){
-                nextLoc = rc.getLocation().translate(-2, 0);
-            } else {
-                nextLoc = rc.getLocation().translate(2, 0);
-            }
-        } else {
-            if (topSide){
-                nextLoc = rc.getLocation().translate(0, -2);
-            } else {
-                nextLoc = rc.getLocation().translate(0, 2);
-            }
-        }
+//        if (spawnCounter % 2 == 1){
+//            if (rightSide){
+//                nextSpawnLoc = rc.getLocation().translate(-2, 0);
+//            } else {
+//                nextSpawnLoc = rc.getLocation().translate(2, 0);
+//            }
+//        } else {
+//            if (topSide){
+//                nextSpawnLoc = rc.getLocation().translate(0, -2);
+//            } else {
+//                nextSpawnLoc = rc.getLocation().translate(0, 2);
+//            }
+//        }
 
-        if (!rc.senseMapInfo(nextLoc).isPassable() || rc.canSenseRobotAtLocation(nextLoc)){
+        if (!rc.senseMapInfo(nextSpawnLoc).isPassable() || rc.canSenseRobotAtLocation(nextSpawnLoc)){
             MapInfo[] mis = rc.senseNearbyMapInfos(2);
             for (MapInfo mi : mis){
                 if (mi.isPassable() && !rc.canSenseRobotAtLocation(mi.getMapLocation())){
-                    nextLoc = mi.getMapLocation();
+                    nextSpawnLoc = mi.getMapLocation();
                     break;
                 }
             }
         }
 
 
-
-        if (nextLoc == null)
+        if (nextSpawnLoc == null)
             System.out.println("No build robot location");
 
 
         // Pick a random robot type to build.
-        if (rc.getRoundNum() < 8 && nextLoc != null) {
+        if (rc.getRoundNum() < 8 && nextSpawnLoc != null) {
             int nextRobotType = spawnCounter % 3;
             // change based on map size
-            if ((nextRobotType == 1 || nextRobotType == 0) && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)){
-                rc.buildRobot(UnitType.SOLDIER, nextLoc);
+            if ((nextRobotType == 1 || nextRobotType == 0) && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)){
+                rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
                 System.out.println("BUILT A SOLDIER");
                 spawnCounter += 1;
             }
-            else if ((nextRobotType == 2) && rc.canBuildRobot(UnitType.MOPPER, nextLoc)) {
-                rc.buildRobot(UnitType.MOPPER, nextLoc);
+            else if ((nextRobotType == 2) && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
+                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
                 System.out.println("BUILT A SPLASHER");
                 spawnCounter += 1;
             }
-        } else if (nextLoc != null){
+        } else if (nextSpawnLoc != null){
             boolean checkForMoney = (rc.getChips() > UnitType.LEVEL_ONE_PAINT_TOWER.moneyCost + 100);
 //            boolean checkForMoney = true;
+
+
             int nextRobotType = spawnCounter % 5;
-            if ((nextRobotType == 0 || nextRobotType == 2) && checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)) {
+            if ((nextRobotType == 0 || nextRobotType == 2) && checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
                 // assign random initial direction
-                rc.buildRobot(UnitType.SOLDIER, nextLoc);
+                rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
                 System.out.println("BUILT A SOLDIER");
                 spawnCounter += 1;
-            } else if ((nextRobotType == 1) && checkForMoney && rc.canBuildRobot(UnitType.MOPPER, nextLoc)) {
-                rc.buildRobot(UnitType.MOPPER, nextLoc);
+            } else if ((nextRobotType == 1) && checkForMoney && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
+                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
                 System.out.println("BUILT A MOPPER");
                 spawnCounter += 1;
-            } else if ((nextRobotType == 3 || nextRobotType == 4) && rc.canBuildRobot(UnitType.SPLASHER, nextLoc)) {
-                rc.buildRobot(UnitType.SPLASHER, nextLoc);
+            } else if ((nextRobotType == 3 || nextRobotType == 4) && rc.canBuildRobot(UnitType.SPLASHER, nextSpawnLoc)) {
+                rc.buildRobot(UnitType.SPLASHER, nextSpawnLoc);
                 System.out.println("BUILT A SPLASHER");
                 spawnCounter += 1;
             }
         }
 
 
-//        disintegrateIfUseless(rc);
+        disintegrateIfUseless(rc);
         upgradeTower(rc);
 
         // Basic Area of Effect attack each turn
@@ -103,7 +126,7 @@ public class Tower {
         RobotInfo toAttack = null;
 
         // Also do single block attack
-        RobotInfo[] ris = rc.senseNearbyRobots(9);
+        RobotInfo[] ris = rc.senseNearbyRobots(rc.getType().actionRadiusSquared);
         for (RobotInfo ri : ris){
             if (ri.getTeam() != rc.getTeam()){
                 if (ri.getType() == UnitType.SPLASHER){
@@ -124,7 +147,7 @@ public class Tower {
     }
 
     static void disintegrateIfUseless(RobotController rc) {
-        if (rc.getChips() > 5000 && Util.getGenericTowerType(rc) == MONEY && rc.getPaint() < 50 && rc.getRoundNum() > 200 && rc.getNumberTowers() > 8){
+        if (rc.getChips() > 5000 && Util.getGenericTowerType(rc) == MONEY && rc.getPaint() < 50 && rc.getRoundNum() > 150 && rc.getNumberTowers() >= 8){
             rc.disintegrate();
             return;
         }

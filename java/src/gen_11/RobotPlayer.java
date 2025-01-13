@@ -7,7 +7,7 @@ public class RobotPlayer {
     static int turnCount = 0;
 
     static RobotInfo nearbyRefillTower;
-
+    static RobotInfo fallbackPaintRefillTower;
 
     // if soldier builds a tower, why not request a refill immediately?
     public static boolean overrideRefill;
@@ -19,7 +19,7 @@ public class RobotPlayer {
         Navigation.wanderTarget = Navigation.spawnLocation;
 
 
-        // for initializers
+        // for initializers (they run once only in the beginning)
         if (turnCount < 1){
             switch (rc.getType()){
                 case SPLASHER:
@@ -32,12 +32,7 @@ public class RobotPlayer {
             }
         }
 
-
         while (true) {
-              // We have now been alive for one more turn!
-
-
-            // Try/catch blocks stop unhandled exceptions, which cause your robot to explode.
             try {
                 switch (rc.getType()){
                     case SPLASHER:
@@ -61,11 +56,8 @@ public class RobotPlayer {
             } finally {
                 turnCount += 1;
                 Clock.yield();
-
             }
-
         }
-
     }
 
     public static boolean attemptRefill(RobotController rc, boolean tryToSafelyMove) throws GameActionException {
@@ -78,7 +70,8 @@ public class RobotPlayer {
                     if (rc.canSenseRobotAtLocation(nearbyRefillTower.getLocation())){
                         nearbyRefillTower = rc.senseRobotAtLocation(nearbyRefillTower.getLocation());
                     } else {
-                        nearbyRefillTower = null;
+                        nearbyRefillTower = fallbackPaintRefillTower == null ? null : fallbackPaintRefillTower;
+                        return false;
                     }
                 }
                 if ((nearbyRefillTower.getPaintAmount() > 0 || nearbyRefillTower.getType() == UnitType.LEVEL_ONE_PAINT_TOWER) && !rc.canTransferPaint(nearbyRefillTower.getLocation(), -1)) {
@@ -91,10 +84,12 @@ public class RobotPlayer {
                             else if (Navigation.bugNavAvoidEnemy(rc, nearbyRefillTower.getLocation())){
                                 rc.setIndicatorString("Moving to refill avoid enemy!");
                                 return true;
-                            } else if (Navigation.bugNav(rc, nearbyRefillTower.getLocation())){
+                            }
+                            else if (Navigation.bugNav(rc, nearbyRefillTower.getLocation())){
                                 rc.setIndicatorString("Moving to refill zero restrictions!");
                                 return true;
-                            } else {
+                            }
+                            else {
                                 rc.setIndicatorString("failed to move to refill!");
                             }
                         } else {
@@ -121,7 +116,7 @@ public class RobotPlayer {
                     if (rc.canTransferPaint(nearbyRefillTower.getLocation(), -transferAmount)) {
                         rc.transferPaint(nearbyRefillTower.getLocation(), -transferAmount);                    }
                     if (nearbyRefillTower.getPaintAmount() < 50 && nearbyRefillTower.getType() != UnitType.LEVEL_ONE_PAINT_TOWER) {
-                        nearbyRefillTower = null;
+                        nearbyRefillTower = fallbackPaintRefillTower == null ? null : fallbackPaintRefillTower;
                     }
                     overrideRefill = false;
                     return true;
@@ -135,20 +130,23 @@ public class RobotPlayer {
         return false;
     }
 
+
     /**
      * Scans for nearby towers and updates the current designated refill tower if it should. Meant to run last.
      * @param rc robot controller
      * @throws GameActionException
      */
-
     public static void scanRefillTower(RobotController rc) throws GameActionException {
         RobotInfo newTower = null;
         RobotInfo[] ris = rc.senseNearbyRobots();
         for (RobotInfo ri : ris) {
             if (ri.getType().isTowerType()) {
                 if (ri.getTeam() == rc.getTeam() && ri.getType() == UnitType.LEVEL_ONE_PAINT_TOWER /*&& ri.getPaintAmount() > 50   try to keep paint tower? */ ) {
+                    fallbackPaintRefillTower = ri;
                     newTower = ri;
-                } else if (newTower == null && ri.getTeam() == rc.getTeam()) {
+                }
+                else if (newTower == null && ri.getTeam() == rc.getTeam()) {
+                    // TODO: what if we only refill from money towers if there low enough that they cant contribute more units?
                     if (ri.getPaintAmount() > 50) {
                         newTower = ri;
                     }
@@ -159,7 +157,6 @@ public class RobotPlayer {
         if (newTower != null) {
             nearbyRefillTower = newTower;
         }
-
     }
 
     public static boolean canAttackSafely(RobotController rc, MapLocation loc) throws GameActionException {

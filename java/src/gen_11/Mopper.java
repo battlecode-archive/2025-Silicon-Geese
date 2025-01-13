@@ -26,7 +26,9 @@ public class Mopper {
             }
         }
 
-        RobotPlayer.attemptRefill(rc, true);
+        if(RobotPlayer.attemptRefill(rc, true)){
+            return;
+        };
 
         if (rc.isMovementReady()) {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
