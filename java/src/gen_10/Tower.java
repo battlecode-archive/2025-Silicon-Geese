@@ -61,16 +61,16 @@ public class Tower {
         if (rc.getRoundNum() < 8 && nextLoc != null) {
             int nextRobotType = spawnCounter % 3;
             // change based on map size
-            if (rc.canBuildRobot(UnitType.SOLDIER, nextLoc)){
+            if ((nextRobotType == 1 || nextRobotType == 0) && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)){
                 rc.buildRobot(UnitType.SOLDIER, nextLoc);
                 System.out.println("BUILT A SOLDIER");
                 spawnCounter += 1;
             }
-//            else if (rc.canBuildRobot(UnitType.MOPPER, nextLoc )) {
-//                rc.buildRobot(UnitType.MOPPER, nextLoc);
-//                System.out.println("BUILT A SPLASHER");
-//                spawnCounter += 1;
-//            }
+            else if ((nextRobotType == 2) && rc.canBuildRobot(UnitType.MOPPER, nextLoc)) {
+                rc.buildRobot(UnitType.MOPPER, nextLoc);
+                System.out.println("BUILT A SPLASHER");
+                spawnCounter += 1;
+            }
         } else if (nextLoc != null){
             int nextRobotType = spawnCounter % 5;
             if ((nextRobotType == 0 || nextRobotType == 2) && (rc.getChips() > UnitType.LEVEL_ONE_PAINT_TOWER.moneyCost + 100) && rc.canBuildRobot(UnitType.SOLDIER, nextLoc)) {
@@ -116,11 +116,26 @@ public class Tower {
     }
 
     static void upgradeTower(RobotController rc) throws GameActionException{
-        if (rc.getChips() > 5000){
-            if (rc.canUpgradeTower(rc.getLocation())){
+
+        if (rc.getType() == UnitType.LEVEL_ONE_PAINT_TOWER){ // try to favor upgrading paint first
+            if (rc.getChips() > 3000 && rc.canUpgradeTower(rc.getLocation())){
+                rc.upgradeTower(rc.getLocation());
+            }
+        } else if (rc.getType() == UnitType.LEVEL_ONE_MONEY_TOWER){
+            if (rc.getChips() > 5000 && rc.canUpgradeTower(rc.getLocation())){
+                rc.upgradeTower(rc.getLocation());
+            }
+        } else if (rc.getType() == UnitType.LEVEL_TWO_PAINT_TOWER){
+            if (rc.getChips() > 5500 && rc.canUpgradeTower(rc.getLocation())){
+                rc.upgradeTower(rc.getLocation());
+            }
+        } else if (rc.getType() == UnitType.LEVEL_TWO_MONEY_TOWER){
+            if (rc.getChips() > 7000 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
             }
         }
+
+
     }
 
 }
