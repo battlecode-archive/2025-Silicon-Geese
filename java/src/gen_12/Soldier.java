@@ -48,7 +48,11 @@ public class Soldier {
 
         // check if can complete tower
 
-        if(soldierRefill(rc)){
+//        if(soldierRefill(rc)){
+//            return;
+//        }
+
+        if (RobotPlayer.attemptRefill(rc, true)){
             return;
         }
 

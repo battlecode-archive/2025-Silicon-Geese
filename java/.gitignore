@@ -4,6 +4,8 @@
 **/build/
 !src/**/build/
 
+saved_submissions
+
 # Ignore Gradle GUI config
 gradle-app.setting
 
