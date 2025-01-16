@@ -91,6 +91,7 @@ public class Navigation {
             for (int i = maxRotations; --i >= 0;) {
                 rotating = rotating.rotateRight();
                 endPoint = rc.getLocation().add(rotating);
+
                 MapInfo sensedEndpoint = rc.senseMapInfo(endPoint);
                 if(rc.canMove(rotating) && !sensedEndpoint.getPaint().isEnemy()) {
                     if (sensedEndpoint.getPaint() != PaintType.EMPTY || rc.getPaint() > 5){
@@ -98,6 +99,7 @@ public class Navigation {
                         rc.move(rotating);
                         return true;
                     }
+
                 }
             }
         }

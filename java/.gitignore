@@ -1,5 +1,10 @@
 ###### GRADLE ######
 
+.idea/
+
+refactor_att1/
+refactor_att2/
+
 .gradle
 **/build/
 !src/**/build/

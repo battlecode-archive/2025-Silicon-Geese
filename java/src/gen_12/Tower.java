@@ -39,7 +39,9 @@ public class Tower {
             }
         }
 
+
         nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
+
 
     }
 
@@ -48,10 +50,12 @@ public class Tower {
 
         // COW POWER SPAWN PLACEMENT?
 
+
         if (rc.getRoundNum() % 2 == 0){
             nextSpawnDir = nextSpawnDir.rotateRight().rotateRight();
             nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
         }
+
         
 //        MapLocation nextSpawnLoc = null;
 //        spawnCounter = rc.getRoundNum();
@@ -69,10 +73,12 @@ public class Tower {
 //            }
 //        }
 
+
         if (!rc.senseMapInfo(nextSpawnLoc).isPassable() || rc.canSenseRobotAtLocation(nextSpawnLoc) || !rc.senseMapInfo(nextSpawnLoc).getPaint().isAlly()){
             MapInfo[] mis = rc.senseNearbyMapInfos(2);
             for (MapInfo mi : mis){
                 if (mi.isPassable() && !rc.canSenseRobotAtLocation(mi.getMapLocation()) && mi.getPaint().isAlly()){
+
                     nextSpawnLoc = mi.getMapLocation();
                     break;
                 }
@@ -86,12 +92,14 @@ public class Tower {
 
         // Pick a random robot type to build.
         if (rc.getRoundNum() < 8 && nextSpawnLoc != null) {
+
             int nextRobotType = 0;
             if (rc.getMapHeight()*rc.getMapWidth()<3000){
                 nextRobotType = spawnCounter % 3;
             } else {
                 nextRobotType = spawnCounter % 2;
             }
+
 
 
             if ((nextRobotType == 1 || nextRobotType == 0) && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)){
@@ -108,6 +116,7 @@ public class Tower {
             boolean checkForMoney = (rc.getChips() > UnitType.LEVEL_ONE_PAINT_TOWER.moneyCost + 100);
 //            boolean checkForMoney = true;
 
+
             if (rc.getMapWidth()*rc.getMapHeight()>=3000 && rc.getRoundNum() < 125){
                 if (checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
                     // assign random initial direction
@@ -116,6 +125,7 @@ public class Tower {
                     spawnCounter += 1;
                 }
             }
+
 
             int nextRobotType = spawnCounter % 5;
             if ((nextRobotType == 0 || nextRobotType == 2) && checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
@@ -135,7 +145,9 @@ public class Tower {
         }
 
 
+
 //        disintegrateIfUseless(rc);
+
         upgradeTower(rc);
 
         // Basic Area of Effect attack each turn
