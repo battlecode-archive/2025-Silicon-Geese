@@ -189,7 +189,7 @@ public class Splasher {
         MapLocation target = rc.getLocation().add(newDirection);
 
         if (wanderDirection == null){
-            if (!Navigation.bugNavMopperScaredyCat(rc, wanderTarget)){
+            if (!Navigation.bugNav(rc, wanderTarget)){
                 rc.setIndicatorString("CAN T MOVE");
                 wanderTarget = pickRandomWanderTarget(rc);
             }
@@ -198,7 +198,7 @@ public class Splasher {
             }
 
         } else {
-            if (!Navigation.bugNavMopperScaredyCat(rc, target)){
+            if (!Navigation.bugNav(rc, target)){
                 rc.setIndicatorString("CAN T MOVE");
                 pickRandomWanderTarget(rc);
             }

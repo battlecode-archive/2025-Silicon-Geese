@@ -9,6 +9,8 @@ refactor_att2/
 **/build/
 !src/**/build/
 
+*.7z
+
 saved_submissions
 
 # Ignore Gradle GUI config

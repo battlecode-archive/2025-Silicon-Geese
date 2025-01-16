@@ -62,7 +62,7 @@ public class RobotPlayer {
 
     public static boolean attemptRefill(RobotController rc, boolean tryToSafelyMove) throws GameActionException {
         if (nearbyRefillTower != null) {
-            rc.setIndicatorString(nearbyRefillTower.getLocation().toString());
+            rc.setIndicatorString("Trying refill " + nearbyRefillTower.getLocation().toString());
             int distance = rc.getLocation().distanceSquaredTo(nearbyRefillTower.getLocation());
 
             if (rc.getPaint() < rc.getType().paintCapacity / 4 || (overrideRefill && rc.getPaint() < rc.getType().paintCapacity / 2)) {
@@ -70,7 +70,8 @@ public class RobotPlayer {
                     if (rc.canSenseRobotAtLocation(nearbyRefillTower.getLocation())){
                         nearbyRefillTower = rc.senseRobotAtLocation(nearbyRefillTower.getLocation());
                     } else {
-                        nearbyRefillTower = fallbackPaintRefillTower == null ? null : fallbackPaintRefillTower;
+                        nearbyRefillTower = fallbackPaintRefillTower;
+                        rc.setIndicatorString("nearbyRefillTower gone!");
                         return false;
                     }
                 }
@@ -100,9 +101,6 @@ public class RobotPlayer {
                                 rc.setIndicatorString("failed to move to refill!");
                             }
                         }
-
-                    } else {
-                        return true;
                     }
                 } else {
                     nearbyRefillTower = rc.senseRobotAtLocation(nearbyRefillTower.getLocation());

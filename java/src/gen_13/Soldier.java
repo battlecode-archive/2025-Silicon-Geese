@@ -20,7 +20,7 @@ public class Soldier {
     static MapInfo tooFarRuinTile; // too far to attack
 
     // other goofy crap
-    static boolean rushInitially = false;
+    static boolean bullyMode = false;
     static boolean foundInitialEnemyTower;
     static int whenFlagged;
     static boolean isTeamA;
@@ -35,7 +35,7 @@ public class Soldier {
 //            Navigation.wanderTarget = new MapLocation(rc.getMapWidth()-1 - Navigation.spawnLocation.x, rc.getMapHeight()-1 - Navigation.spawnLocation.y);
 //        }
 
-        if (!rushInitially){
+        if (!bullyMode){
             RobotInfo[] ris = rc.senseNearbyRobots();
             for (RobotInfo ri : ris){
                 if (ri.getType().isTowerType()){
@@ -50,7 +50,7 @@ public class Soldier {
             }
         }
 
-        isTeamA = rc.getTeam() == Team.A; // activates sigma mode
+        isTeamA = rc.getTeam() == Team.A; // activates sigma mode - nvm not anymore
     }
 
     public static void runSoldier(RobotController rc) throws GameActionException {
@@ -75,22 +75,29 @@ public class Soldier {
             return;
         }
 
+//        if (rc.getPaint()<=5){
+//            rc.disintegrate();
+//        }
+
         MapInfo[] nearbyTiles = rc.senseNearbyMapInfos();
 
 
         towerTypeRn = Util.getTypeTowerToBuild(rc, assignedRuin);
         if (rc.getPaint()>5){
+            attackTowerIfPossible(rc);
+
             checkForWorkableRuin(rc, nearbyTiles);
 
             // check for srp
-
-
 //            int bytecodebefore = Clock.getBytecodeNum();
             understandSurroundings(rc, nearbyTiles, towerTypeRn);
 //            System.out.println(Clock.getBytecodeNum() - bytecodebefore);
             towerBuilding(rc);
 
         } else {
+            //  get tf out of the way
+//            Navigation.wanderTarget = Navigation.spawnLocation;
+
             assignedRuin = null;
             targetNonTowerTile = null;
         }
@@ -119,27 +126,20 @@ public class Soldier {
             // attack if possible
             if (RobotPlayer.canAttackSafely(rc, targetNonTowerTile.getMapLocation())){
                 rc.setIndicatorString("ack non tower "  + targetNonTowerTile.getMapLocation() + " asigned? " + (assignedRuin != null));
-                rc.attack(targetNonTowerTile.getMapLocation(), Util.getSRPPaintColor(targetNonTowerTile.getMapLocation()));
+                rc.attack(targetNonTowerTile.getMapLocation(), Util.getSRPPaintColor(targetNonTowerTile.getMapLocation(), assignedSRPCenter.getMapLocation()));
 
                 // try to complete possible pattern
-                MapLocation[] centers = Util.getSRPCenters(targetNonTowerTile.getMapLocation());
-                MapLocation closest = centers[0];
+//                MapLocation[] centers = Util.getSRPCenters(targetNonTowerTile.getMapLocation());
+//                MapLocation closest = centers[0];
                 boolean didComplete = false;
-                for (MapLocation center : centers) {
-                    if (rc.canCompleteResourcePattern(center)) {
-//                        System.out.println("Center: " + center.x + " " + center.y);
-                        rc.completeResourcePattern(center);
-                        didComplete = true;
-                    } else {
-                        if (rc.getLocation().distanceSquaredTo(center)<rc.getLocation().distanceSquaredTo(closest)){
-                            closest = center;
-                        }
-                    }
+                if (rc.canCompleteResourcePattern(assignedSRPCenter.getMapLocation())){
+                    rc.completeResourcePattern(assignedSRPCenter.getMapLocation());
+                    didComplete = true;
                 }
 
                 // if it didn't complete pattern, go to the center of it
                 if (!didComplete){
-                    Navigation.bugNav(rc, closest);
+                    Navigation.bugNavAvoidEnemy(rc, assignedSRPCenter.getMapLocation());
                 }
 
                 targetNonTowerTile = null;
@@ -148,7 +148,7 @@ public class Soldier {
 
             // other wise go to it  but check if attacked already, BECUZ THAT MEANS TOWERBUILDING ATTACKED ALREADY
             else if (rc.isActionReady()) {
-                if (!Navigation.bugNav(rc, targetNonTowerTile.getMapLocation())){
+                if (!Navigation.bugNavBalls(rc, targetNonTowerTile.getMapLocation())){
                     targetNonTowerTile = null;
                     Navigation.lastLeftInBugNav = null;
 //                System.out.println("cant move towards empty tile");
@@ -159,7 +159,7 @@ public class Soldier {
         }
 
         else if (targetNonTowerTile != null && !targetNonTowerTile.getMark().isAlly() && nearestSafeTile != null && rc.getLocation().distanceSquaredTo(nearestSafeTile.getMapLocation()) >= 20) {
-            if (!Navigation.bugNav(rc, nearestSafeTile.getMapLocation())) {
+            if (!Navigation.bugNavBalls(rc, nearestSafeTile.getMapLocation())) {
                 nearestSafeTile = null;
                 Navigation.lastLeftInBugNav = null;
             } else {
@@ -171,11 +171,13 @@ public class Soldier {
         // assign wander target
         if (Navigation.wanderTarget == null) {
             int spreadOutOrCenter = Global.rng.nextInt(2);
-            if (assignedRuin != null){
+            if (rc.getPaint() <= 5) spreadOutOrCenter = 1;
+            spreadOutOrCenter = 0;
+            if (assignedRuin != null && rc.getPaint() > 5){
                 Navigation.biasedWander(rc, assignedRuin.getMapLocation(), 5, 5);
             } else {
-                if (spreadOutOrCenter == 0 && rc.getRoundNum() > 40){
-                    Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
+                if (spreadOutOrCenter == 0){
+                    Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/5, rc.getMapHeight()/5);
                 } else {
                     Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth(), rc.getMapHeight());
                 }
@@ -191,7 +193,7 @@ public class Soldier {
                     Navigation.lastLeftInBugNav = null;
                 }
             } else {
-                if (!Navigation.bugNavAvoidEnemy(rc, Navigation.wanderTarget)) {
+                if (!Navigation.bugNavBalls(rc, Navigation.wanderTarget)) {
                     Navigation.wanderTarget = null;
                     Navigation.lastLeftInBugNav = null;
                 }
@@ -200,7 +202,7 @@ public class Soldier {
         }
         // try to reach assigned tile if not already
         else if (rc.isMovementReady() && assignedRuin != null && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation())>8){
-            if (!Navigation.bugNav(rc, assignedRuin.getMapLocation())){
+            if (!Navigation.bugNavBalls(rc, assignedRuin.getMapLocation())){
                 rc.setIndicatorString("cant reach assigned tile " + assignedRuin.getMapLocation().toString());
             }
         }
@@ -221,11 +223,10 @@ public class Soldier {
 
         // Try to paint beneath us as we walk to avoid paint penalties.
         // Avoiding wasting paint by re-painting our own tiles.
-        if (!rushInitially){
-            MapInfo currentTile = rc.senseMapInfo(rc.getLocation());
-            if (!currentTile.getPaint().isAlly() && RobotPlayer.canAttackSafely(rc, rc.getLocation())) {
-                rc.attack(rc.getLocation());
-            }
+
+        MapInfo currentTile = rc.senseMapInfo(rc.getLocation());
+        if (!currentTile.getPaint().isAlly() && RobotPlayer.canAttackSafely(rc, rc.getLocation())) {
+            rc.attack(rc.getLocation());
         }
 
 
@@ -244,8 +245,8 @@ public class Soldier {
         return false;
     }
 
-    static void zergRush(RobotController rc) throws GameActionException{
-        if (rushInitially){
+    static void bullyMode(RobotController rc) throws GameActionException{
+        if (bullyMode){
             rc.setIndicatorString("wander target " + Navigation.wanderTarget.toString());
             boolean foundOneRn = false;
 
@@ -274,10 +275,9 @@ public class Soldier {
                 foundInitialEnemyTower = true;
             } else if (foundInitialEnemyTower && !foundOneRn){
                 if (!rc.canSenseRobotAtLocation(Navigation.wanderTarget)){
-//                    zerg = false;
                     Navigation.wanderTarget = Navigation.spawnLocation;
                     if (rc.canSenseLocation(Navigation.spawnLocation)){
-                        rushInitially = false;
+                        bullyMode = false;
                     }
                 }
             }
@@ -565,6 +565,10 @@ public class Soldier {
             if (patternTile.hasRuin()) continue;
             // what else ^ is automatically undesirable?
 
+            if ((assignedSRPCenter == null || assignedSRPCenter.getMapLocation().distanceSquaredTo(rc.getLocation())>16) && Util.isSRPCenter(patternTile.getMapLocation())) {
+                assignedSRPCenter = patternTile;
+            }
+
             boolean isPatternAlly = patternTile.getPaint().isAlly();
             boolean isPatternSecondary = patternTile.getPaint().isSecondary();
 
@@ -579,16 +583,23 @@ public class Soldier {
                 }
             }
 
-            // find tile for srp (non tower tile)
-            boolean check = patternDistanceToAssigned>GameConstants.RESOURCE_PATTERN_RADIUS_SQUARED; // should be ignored if there is a robot tower built already?
-            boolean color = Util.getSRPPaintColor(patternTile.getMapLocation());
-            if (check && (patternTile.getPaint() == PaintType.EMPTY || (isPatternAlly && color != isPatternSecondary))) {
-                if (targetNonTowerTile != null && rcDistanceToTile < rc.getLocation().distanceSquaredTo(targetNonTowerTile.getMapLocation())){
-                    targetNonTowerTile = patternTile;
-                } else if (targetNonTowerTile == null) {
-                    targetNonTowerTile = patternTile;
+//             find tile for srp (non tower tile)
+             // should be ignored if there is a robot tower built already?
+            if (assignedSRPCenter != null && assignedRuin == null){
+                boolean check = patternDistanceToAssigned>GameConstants.RESOURCE_PATTERN_RADIUS_SQUARED;
+                boolean otherCheck = patternTile.getMapLocation().distanceSquaredTo(assignedSRPCenter.getMapLocation())<=8;
+                if (otherCheck) {
+                    boolean color = Util.getSRPPaintColor(patternTile.getMapLocation(), assignedSRPCenter.getMapLocation());
+                    if (check && (patternTile.getPaint() == PaintType.EMPTY || (isPatternAlly && color != isPatternSecondary))) {
+                        if (targetNonTowerTile != null && rcDistanceToTile < rc.getLocation().distanceSquaredTo(targetNonTowerTile.getMapLocation())){
+                            targetNonTowerTile = patternTile;
+                        } else if (targetNonTowerTile == null) {
+                            targetNonTowerTile = patternTile;
+                        }
+                    }
                 }
             }
+
 
 
             // check for tower tile
@@ -601,6 +612,9 @@ public class Soldier {
                     if (east.getMark()!=PaintType.EMPTY){
                         toweryType = east.getMark().isSecondary() ? MONEY : PAINT;
                     }
+                } else {
+                    // maybe move towards it?
+                    continue;
                 }
 
                 boolean useSecondaryColor  = Util.getTowerPatternColor(assignedRuin, patternTile, toweryType);;

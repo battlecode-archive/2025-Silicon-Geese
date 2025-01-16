@@ -106,7 +106,7 @@ public class Tower {
                 }
             }
 
-            int nextRobotType = spawnCounter % 5;
+            int nextRobotType = spawnCounter % 3;
             if ((nextRobotType == 0 || nextRobotType == 2) && checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
                 // assign random initial direction
                 rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
@@ -116,7 +116,7 @@ public class Tower {
                 rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
                 System.out.println("BUILT A MOPPER");
                 spawnCounter += 1;
-            } else if ((nextRobotType == 3 || nextRobotType == 4) && rc.canBuildRobot(UnitType.SPLASHER, nextSpawnLoc)) {
+            } else if ((nextRobotType == 100) && rc.canBuildRobot(UnitType.SPLASHER, nextSpawnLoc)) {
                 rc.buildRobot(UnitType.SPLASHER, nextSpawnLoc);
                 System.out.println("BUILT A SPLASHER");
                 spawnCounter += 1;
