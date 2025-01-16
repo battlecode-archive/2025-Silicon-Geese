@@ -6,6 +6,9 @@ import static gen_13.Global.GenericTowerType.*;
 
 public class Util {
 
+    static int prevNumberOfChips = 0;
+    static int chipRate = 0;
+
     // 0, 0 is topleft
     static boolean[][] moneyPattern = {
             {false, true, true, true, false},
@@ -79,8 +82,15 @@ public class Util {
 //            return DEFENSE;
 //        }
 
+        int chips = rc.getChips();
+
+        chipRate = Math.max(chips - prevNumberOfChips, 0);
+        System.out.println("ChipRateRatio " + chipRate/rc.getNumberTowers());
+
+        prevNumberOfChips = chips;
 
         if (rc.getNumberTowers() == 3) return PAINT;
+//        if (rc.getNumberTowers() == 4) return PAINT;
         if (rc.getNumberTowers() == 9) return PAINT;
         if (rc.getNumberTowers() == 15) return PAINT;
 
@@ -159,7 +169,7 @@ public class Util {
      */
     public static boolean getSRPPaintColor(MapLocation tile, MapLocation center) throws GameActionException{
         MapLocation relLoc = tile.translate(-center.x, -center.y);
-        if (relLoc.distanceSquaredTo(relLoc)>8) return false;
+        if (relLoc.x < -2 || relLoc.x > 2 || relLoc.y < -2 || relLoc.y > 2) return false;
         return resourcePattern[2 - relLoc.y][relLoc.x + 2];
     }
 

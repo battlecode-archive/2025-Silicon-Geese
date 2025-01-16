@@ -10,6 +10,23 @@ public class Navigation {
 
     public static final int maxRotations = 3;
 
+    // last 8 positions for epic gaming bugnav
+    static MapLocation[] prevPositions = new MapLocation[8];
+
+    public static void resetPrevPositions(){
+        for (int i = 8; --i >= 0;){
+            prevPositions[i] = null;
+        }
+    }
+
+    public static void pushPrevPositions(RobotController rc, MapLocation target) throws GameActionException{
+
+    }
+    // use this for all movement? so that prevPositions gets updated
+    public static void superCowBugNav(RobotController rc){
+
+    }
+
     public static void wander(RobotController rc) throws GameActionException {
 
         int halfSize = Math.max(rc.getMapHeight(), rc.getMapWidth()) / 2;
@@ -92,6 +109,7 @@ public class Navigation {
             return true;
         } else {
             Direction rotating = dir;
+            endPoint = rc.getLocation().add(rotating);
             enemy = false;
             for (int i = maxRotations; --i >= 0;) {
                 for (RobotInfo ri : ris){
@@ -103,6 +121,7 @@ public class Navigation {
                 }
 
                 rotating = rotating.rotateRight();
+                endPoint = rc.getLocation().add(rotating);
                 if(!enemy && rc.canMove(rotating)) {
                     lastLeftInBugNav = rc.getLocation();
                     rc.move(rotating);
@@ -119,17 +138,17 @@ public class Navigation {
         Direction dir = rc.getLocation().directionTo(target);
         MapLocation endPoint = rc.getLocation().add(dir);
 
-        RobotInfo[] ris = rc.senseNearbyRobots(-1);
-        boolean enemy = false;
-        for (RobotInfo ri : ris){
-            boolean enemyCheck = (ri.getTeam() == rc.getTeam() && ri.getType().isRobotType() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
-            if (enemyCheck){
-                enemy = true;
-                break;
-            }
-        }
+//        RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+//        boolean enemy = false;
+//        for (RobotInfo ri : ris){
+//            boolean enemyCheck = (ri.getTeam() == rc.getTeam() && ri.getType().isRobotType() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
+//            if (enemyCheck){
+//                enemy = true;
+//                break;
+//            }
+//        }
 
-        if (!enemy && rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav) && !rc.senseMapInfo(endPoint).getPaint().isEnemy()) {
+        if (rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav) && !rc.senseMapInfo(endPoint).getPaint().isEnemy()) {
             lastLeftInBugNav = rc.getLocation();
             rc.move(dir);
             return true;
@@ -141,17 +160,9 @@ public class Navigation {
                 if (endPoint.x < 0 || endPoint.x > rc.getMapWidth()-1) continue;
                 if (endPoint.y < 0 || endPoint.y > rc.getMapHeight()-1) continue;
 
-                enemy = false;
-                for (RobotInfo ri : ris){
-                    boolean enemyCheck = (ri.getTeam() == rc.getTeam() && ri.getType().isRobotType() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
-                    if (enemyCheck){
-                        enemy = true;
-                        break;
-                    }
-                }
 
                 MapInfo sensedEndpoint = rc.senseMapInfo(endPoint);
-                if(!enemy && rc.canMove(rotating) && !sensedEndpoint.getPaint().isEnemy()) {
+                if(!endPoint.equals(lastLeftInBugNav) && rc.canMove(rotating) && !sensedEndpoint.getPaint().isEnemy()) {
                     if (sensedEndpoint.getPaint() != PaintType.EMPTY || rc.getPaint() > 5){
                         lastLeftInBugNav = rc.getLocation();
                         rc.move(rotating);
@@ -199,7 +210,7 @@ public class Navigation {
         }
 
 
-        RobotInfo[] ris = rc.senseNearbyRobots(-1);
+        RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
         Direction dir = rc.getLocation().directionTo(target);
         boolean enemy = false;
         MapLocation endPoint = rc.getLocation().add(dir);
