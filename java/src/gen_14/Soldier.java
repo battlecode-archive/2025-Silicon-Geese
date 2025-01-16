@@ -340,7 +340,7 @@ public class Soldier {
                 MapInfo mi = rc.senseMapInfo(east);
                 if (mi.getMark() == PaintType.EMPTY){
                     if (rc.canMark(east)){
-                        rc.mark(east, towerTypeRn == MONEY ? true : false);
+                        rc.mark(east, towerTypeRn == MONEY);
                     }
                 }
             }
@@ -429,7 +429,7 @@ public class Soldier {
                     MapInfo mi = rc.senseMapInfo(east);
                     if (mi.getMark() == PaintType.EMPTY){
                         if (rc.canMark(east)){
-                            rc.mark(east, toweryType == MONEY ? true : false);
+                            rc.mark(east, toweryType == MONEY);
                         }
                     }
                 }
@@ -454,7 +454,7 @@ public class Soldier {
                     MapInfo mi = rc.senseMapInfo(east);
                     if (mi.getMark() == PaintType.EMPTY){
                         if (rc.canMark(east)){
-                            rc.mark(east, toweryType == MONEY ? true : false);
+                            rc.mark(east, toweryType == MONEY);
                         }
                     }
                 }
