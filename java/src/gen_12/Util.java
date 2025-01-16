@@ -158,6 +158,7 @@ public class Util {
      * (in order to properly build perfectly optimal SRPs)
      * This will always produce the same color given the same coordinates no matter what.
      */
+
     public static boolean getSRPPaintColor( MapLocation tile) throws GameActionException{
 //        if (tile.x <= 4 || tile.x >= rc.getMapWidth()-1-5){
 //
@@ -252,9 +253,6 @@ public class Util {
                 alreadyMarked = mi;
             }
         }
-
-
-        return null;
 
     }
 
