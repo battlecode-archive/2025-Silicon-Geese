@@ -10,6 +10,7 @@ public class Soldier {
 
     // important surrounding information
     static MapInfo assignedRuin;
+    static MapInfo assignedSRPCenter;
     static MapInfo nearestSafeTile;
     static MapInfo targetNonTowerTile;
     static MapInfo flaggedRuin;
@@ -19,31 +20,47 @@ public class Soldier {
     static MapInfo tooFarRuinTile; // too far to attack
 
     // other goofy crap
+    static boolean rushInitially = false;
+    static boolean foundInitialEnemyTower;
     static int whenFlagged;
+    static boolean isTeamA;
     static Global.GenericTowerType towerTypeRn;
 
 
 
-    public static void initSoldier(RobotController rc) throws GameActionException {
+    public static void initSoldier(RobotController rc, boolean _zurg) throws GameActionException {
+        // zerg rush?
+//        if (rc.getRoundNum() < 5) {
+//            zerg = true;
+//            Navigation.wanderTarget = new MapLocation(rc.getMapWidth()-1 - Navigation.spawnLocation.x, rc.getMapHeight()-1 - Navigation.spawnLocation.y);
+//        }
 
-        RobotInfo[] ris = rc.senseNearbyRobots();
-        for (RobotInfo ri : ris){
-            if (ri.getType().isTowerType()){
-                MapLocation relLoc = rc.getLocation().translate(ri.getLocation().x, ri.getLocation().y);
-                if (relLoc.x != 0){
-                    Navigation.wanderTarget = new MapLocation(rc.getMapWidth()/2, rc.getLocation().y);
-                } else if (relLoc.y != 0){
-                    Navigation.wanderTarget = new MapLocation(rc.getLocation().x, rc.getMapHeight()/2);
+        if (!rushInitially){
+            RobotInfo[] ris = rc.senseNearbyRobots();
+            for (RobotInfo ri : ris){
+                if (ri.getType().isTowerType()){
+                    MapLocation relLoc = rc.getLocation().translate(ri.getLocation().x, ri.getLocation().y);
+                    if (relLoc.x != 0){
+                        Navigation.wanderTarget = new MapLocation(rc.getMapWidth()/2, rc.getLocation().y);
+                    } else if (relLoc.y != 0){
+                        Navigation.wanderTarget = new MapLocation(rc.getLocation().x, rc.getMapHeight()/2);
+                    }
+
                 }
-
             }
         }
 
-
+        isTeamA = rc.getTeam() == Team.A; // activates sigma mode
     }
 
     public static void runSoldier(RobotController rc) throws GameActionException {
+        // advanced refill that checks if it can complete a tower before moving
+        // doesn't work well if the tower type changes mid build
+//        if(soldierRefill(rc)){
+//            return;
+//        }
 
+//        System.out.println("Soldier Start" + Clock.getBytecodeNum());
 
         // overall refactor logic?
         // step by step
@@ -204,17 +221,78 @@ public class Soldier {
 
         // Try to paint beneath us as we walk to avoid paint penalties.
         // Avoiding wasting paint by re-painting our own tiles.
-        MapInfo currentTile = rc.senseMapInfo(rc.getLocation());
-        if (!currentTile.getPaint().isAlly() && RobotPlayer.canAttackSafely(rc, rc.getLocation())) {
-            rc.attack(rc.getLocation());
+        if (!rushInitially){
+            MapInfo currentTile = rc.senseMapInfo(rc.getLocation());
+            if (!currentTile.getPaint().isAlly() && RobotPlayer.canAttackSafely(rc, rc.getLocation())) {
+                rc.attack(rc.getLocation());
+            }
         }
-
 
 
         RobotPlayer.scanRefillTower(rc);
     }
     // end of run soldier function - just a marker cuz i get lost
 
+    static boolean attackTowerIfPossible(RobotController rc) throws GameActionException {
+        RobotInfo[] ris = rc.senseNearbyRobots(9, rc.getTeam().opponent());
+        for (RobotInfo ri : ris){
+            if(ri.getType().isTowerType() && RobotPlayer.canAttackSafely(rc, ri.getLocation())){
+                rc.attack(ri.getLocation());
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static void zergRush(RobotController rc) throws GameActionException{
+        if (rushInitially){
+            rc.setIndicatorString("wander target " + Navigation.wanderTarget.toString());
+            boolean foundOneRn = false;
+
+            MapLocation closest = null;
+
+            if (!foundInitialEnemyTower && rc.getLocation().equals(Navigation.wanderTarget)){
+                RobotInfo[] ris = rc.senseNearbyRobots(9);
+                for (RobotInfo ri : ris){
+                    if (ri.getTeam() != rc.getTeam() && ri.getType().isTowerType()){
+                        if (closest != null && rc.getLocation().distanceSquaredTo(ri.getLocation())<rc.getLocation().distanceSquaredTo(closest)){
+                            closest = ri.getLocation();
+                        } else if (closest == null){
+                            closest = ri.getLocation();
+                        }
+                    }
+                }
+                if (closest != null){
+                    Navigation.wanderTarget = closest;
+                    foundOneRn = true;
+                }
+            }
+
+
+
+            if (foundOneRn){
+                foundInitialEnemyTower = true;
+            } else if (foundInitialEnemyTower && !foundOneRn){
+                if (!rc.canSenseRobotAtLocation(Navigation.wanderTarget)){
+//                    zerg = false;
+                    Navigation.wanderTarget = Navigation.spawnLocation;
+                    if (rc.canSenseLocation(Navigation.spawnLocation)){
+                        rushInitially = false;
+                    }
+                }
+            }
+
+            Navigation.bugNav(rc, Navigation.wanderTarget);
+
+            if (foundInitialEnemyTower){
+                if (RobotPlayer.canAttackSafely(rc, Navigation.wanderTarget)){
+                    rc.attack(Navigation.wanderTarget);
+                }
+            }
+
+            return;
+        }
+    }
 
     static boolean shouldWorkForTowerAtTarget(RobotController rc, MapInfo tile, MapInfo[] nearbyTiles) throws GameActionException {
         if (!tile.hasRuin()) return false;
@@ -262,7 +340,7 @@ public class Soldier {
                 MapInfo mi = rc.senseMapInfo(east);
                 if (mi.getMark() == PaintType.EMPTY){
                     if (rc.canMark(east)){
-                        rc.mark(east, towerTypeRn == MONEY);
+                        rc.mark(east, towerTypeRn == MONEY ? true : false);
                     }
                 }
             }
@@ -376,7 +454,7 @@ public class Soldier {
                     MapInfo mi = rc.senseMapInfo(east);
                     if (mi.getMark() == PaintType.EMPTY){
                         if (rc.canMark(east)){
-                            rc.mark(east, toweryType == MONEY);
+                            rc.mark(east, toweryType == MONEY ? true : false);
                         }
                     }
                 }
@@ -387,6 +465,65 @@ public class Soldier {
         }
         return false;
     }
+
+
+    public static boolean soldierRefill(RobotController rc) throws GameActionException{
+        if (assignedRuin != null){
+            MapInfo[] towerTiles = rc.senseNearbyMapInfos(assignedRuin.getMapLocation(), 8);
+            int toBePainted = 0;
+
+            if (towerTiles.length < 24){
+                if (RobotPlayer.attemptRefill(rc, true)){
+//                    rc.setIndicatorString("REFILLING RETURN TURE!");
+                    return true;
+                }
+                else if (rc.getPaint() <= 5){
+//                    attemptTowerBuild(rc);
+//                    return;
+                }
+            }
+
+            for (MapInfo mi : towerTiles){
+                boolean isSecondary = Util.getTowerPatternColor(assignedRuin, mi, Util.getTypeTowerToBuild(rc, mi));
+                if (mi.getPaint() == PaintType.EMPTY || (mi.getPaint().isSecondary() != isSecondary && mi.getPaint().isAlly())){
+                    toBePainted++;
+                }
+
+                // refill if there is enemy tile because can't complete
+                if (mi.getPaint().isEnemy()){
+                    if (RobotPlayer.attemptRefill(rc, true)){
+                        rc.setIndicatorString("REFILLING RETURN TURE!");
+                        return true;
+                    } else if (rc.getPaint() <= 5){
+//                        attemptTowerBuild(rc);
+//                        return;
+                    }
+                    break;
+                }
+            }
+
+            if (toBePainted*5 > rc.getPaint()){
+                // refill if there are too many empty tiles to complete
+                if (RobotPlayer.attemptRefill(rc, true)){
+                    rc.setIndicatorString("REFILLING RETURN TURE!");
+                    return true;
+                } else if (rc.getPaint() <= 5){
+//                    attemptTowerBuild(rc);
+//                    return;
+                }
+            }
+        } else {
+            // refill if no assigned ruin
+            if (RobotPlayer.attemptRefill(rc, true)){
+                rc.setIndicatorString("REFILLING RETURN TURE!");
+                return true;
+            } else if (rc.getPaint() < 5){
+//                return;
+            }
+        }
+        return false;
+    }
+
 
 
     public static boolean checkForWorkableRuin(RobotController rc, MapInfo[] nearbyTiles) throws GameActionException {

@@ -1,4 +1,4 @@
-package generation_7_w_splashers;
+package gen_7;
 
 import battlecode.common.MapLocation;
 

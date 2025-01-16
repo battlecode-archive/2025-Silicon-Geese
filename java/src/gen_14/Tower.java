@@ -6,12 +6,17 @@ import static gen_14.Global.GenericTowerType.MONEY;
 
 
 public class Tower {
+
     static int spawnCounter = 0; // number of times this tower has spawned something
 
     static Direction nextSpawnDir;
     static MapLocation nextSpawnLoc;
     static boolean rightSide = false;
     static boolean topSide = false;
+
+    // what if we just implement a custom hash function that just uses the id lmao
+    // too lazg to implement probing as of now tho
+    static SBSet recentMessageSenders = new SBSet();
 
     public static void initTower(RobotController rc){
 
@@ -48,10 +53,11 @@ public class Tower {
     }
 
     public static void runTower(RobotController rc) throws GameActionException{
+
+        handleComms(rc);
+
         // pick open place
-
         // COW POWER SPAWN PLACEMENT?
-
         if (rc.getRoundNum() % 2 == 0){
             nextSpawnDir = nextSpawnDir.rotateRight().rotateRight();
             nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
@@ -85,12 +91,12 @@ public class Tower {
 
             if ((nextRobotType == 1 || nextRobotType == 0) && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)){
                 rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
-                System.out.println("BUILT A SOLDIER");
+                // System.out.println("BUILT A SOLDIER");
                 spawnCounter += 1;
             }
             else if ((nextRobotType == 2) && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
                 rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
-                System.out.println("BUILT A SPLASHER");
+                // System.out.println("BUILT A SPLASHER");
                 spawnCounter += 1;
             }
         } else if (nextSpawnLoc != null){
@@ -101,7 +107,7 @@ public class Tower {
                 if (checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
                     // assign random initial direction
                     rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
-                    System.out.println("BUILT A SOLDIER");
+                    // System.out.println("BUILT A SOLDIER");
                     spawnCounter += 1;
                 }
             }
@@ -110,15 +116,15 @@ public class Tower {
             if ((nextRobotType == 0 || nextRobotType == 2) && checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
                 // assign random initial direction
                 rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
-                System.out.println("BUILT A SOLDIER");
+                // System.out.println("BUILT A SOLDIER");
                 spawnCounter += 1;
             } else if ((nextRobotType == 1) && checkForMoney && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
                 rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
-                System.out.println("BUILT A MOPPER");
+                // System.out.println("BUILT A MOPPER");
                 spawnCounter += 1;
             } else if ((nextRobotType == 3 || nextRobotType == 4) && rc.canBuildRobot(UnitType.SPLASHER, nextSpawnLoc)) {
                 rc.buildRobot(UnitType.SPLASHER, nextSpawnLoc);
-                System.out.println("BUILT A SPLASHER");
+                // System.out.println("BUILT A SPLASHER");
                 spawnCounter += 1;
             }
         }
@@ -150,6 +156,49 @@ public class Tower {
 
         if (toAttack != null){
             rc.attack(toAttack.getLocation());
+        }
+    }
+
+    public static void handleComms(RobotController rc) throws GameActionException {
+        if (rc.getRoundNum() % 15 == 0) {
+            recentMessageSenders.clear(); // very dumb way but idfc
+        }
+
+        RobotInfo[] nearbyRobots = rc.senseNearbyRobots(-1, rc.getTeam());
+
+        // check for msgs
+        // towers arent using much bytecode so idc yet
+        // note that message evals are checked before sending,
+        // so messages we recieve are guaranteed to be good.
+
+        FrontierSnapshot bestMessage = null;
+        int bestMessageEval = Integer.MIN_VALUE;
+
+        Message[] recentMsgs = rc.readMessages(-1);
+        for (Message msg : recentMsgs) {
+            // ignore ones weve already done
+            if (!recentMessageSenders.containsInt(msg.getSenderID())) {
+                recentMessageSenders.addInt(msg.getSenderID());
+                // only care abt valid, non-repeat (as far as we can tell) messages
+                FrontierSnapshot wrappedMsg = new FrontierSnapshot(msg, rc.getRoundNum());
+                // broadcast to all nearby robots IF the eval is high enough
+                int msgEval = wrappedMsg.getEvalForResponder(rc);
+                // System.out.println("^ message eval: " + Comms.evaluateWorth(rc, wrappedMsg));
+                if (msgEval > bestMessageEval) {
+                    bestMessageEval = msgEval;
+                    bestMessage = wrappedMsg;
+                }
+            }
+        }
+
+        // broadcast best message, only if its actually good
+        if (bestMessage != null) {
+            System.out.println("twr@" + rc.getLocation() + ": broadcast " + bestMessage + " (eval: " + bestMessageEval + ")");
+            for (RobotInfo ri : nearbyRobots) {
+                if (ri.getID() != bestMessage.getSenderID() && rc.canSendMessage(ri.getLocation())) {
+                    rc.sendMessage(ri.getLocation(), bestMessage.getRawContent());
+                }
+            }
         }
     }
 

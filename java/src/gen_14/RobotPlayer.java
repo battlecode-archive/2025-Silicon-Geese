@@ -25,7 +25,7 @@ public class RobotPlayer {
                 case SPLASHER:
                     Splasher.initSplasher(rc); break;
                 case SOLDIER:
-                    Soldier.initSoldier(rc); break;
+                    Soldier.initSoldier(rc, false); break;
                 case MOPPER:
                     break;
                 default: Tower.initTower(rc); break;
@@ -134,18 +134,16 @@ public class RobotPlayer {
     /**
      * Scans for nearby towers and updates the current designated refill tower if it should. Meant to run last.
      * @param rc robot controller
-     * @throws GameActionException
      */
     public static void scanRefillTower(RobotController rc) throws GameActionException {
         RobotInfo newTower = null;
-        RobotInfo[] ris = rc.senseNearbyRobots();
+        RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam());
         for (RobotInfo ri : ris) {
             if (ri.getType().isTowerType()) {
-                if (ri.getTeam() == rc.getTeam() && ri.getType() == UnitType.LEVEL_ONE_PAINT_TOWER /*&& ri.getPaintAmount() > 50   try to keep paint tower? */ ) {
+                if (ri.getType() == UnitType.LEVEL_ONE_PAINT_TOWER /*&& ri.getPaintAmount() > 50   try to keep paint tower? */ ) {
                     fallbackPaintRefillTower = ri;
                     newTower = ri;
-                }
-                else if (newTower == null && ri.getTeam() == rc.getTeam()) {
+                } else if (newTower == null) {
                     // TODO: what if we only refill from money towers if there low enough that they cant contribute more units?
                     if (ri.getPaintAmount() > 50) {
                         newTower = ri;
