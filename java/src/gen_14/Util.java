@@ -167,13 +167,7 @@ public class Util {
     public static MapLocation getSRPCenter(MapLocation tile) {
         return new MapLocation((tile.x/4)*4 + 2, (tile.y/4)*4 + 2);
     }
-
-    /**
-     * Returns true if this `tile` is the center of an SRP pattern.
-     */
-    public static boolean isSRPCenter(MapLocation tile) {
-        return remEuclid(tile.x + 3 * tile.y, 10) == 6;
-    }
+    
 
     /**
      * Return an array of MapLocations of the centers of all the SRPs that `tile`
@@ -235,18 +229,5 @@ public class Util {
     }
 
 
-    public static MapLocation srpFinder3000(RobotController rc, MapInfo[] mapInfos) throws GameActionException{
-        // not == 0 because we're cool and totally don't copy other teams :]
-        if ((rc.getLocation().x + rc.getLocation().y) % 2 == 1){
-            for (MapInfo mi : mapInfos){
-                if (mi.hasRuin() || mi.isWall() ) break;
-            }
-
-            // if you made it here i think ur gay - i mean there should be a valid center brutha
-            return rc.getLocation();
-        }
-
-        return null;
-    }
 
 }
