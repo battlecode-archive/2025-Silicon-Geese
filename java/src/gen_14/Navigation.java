@@ -2,6 +2,8 @@ package gen_14;
 
 import battlecode.common.*;
 
+import javax.xml.stream.Location;
+
 public class Navigation {
     static MapLocation wanderTarget;
     static MapLocation spawnLocation;
@@ -9,6 +11,25 @@ public class Navigation {
     static MapLocation lastLeftInBugNav;
 
     public static final int maxRotations = 3;
+
+    public static boolean isOccluded = false;
+    public static int minDistanceToGoal = 99999; //When going around obstacles, measure this value to determine when we are no longer occluded
+    public static boolean turnRight = true; //Turn right or left?
+    public static Location lastObsFound = null;
+    public static MapLocation prevTarget = null;
+
+
+
+    public static final Direction[] directions = {
+            Direction.NORTH,
+            Direction.NORTHEAST,
+            Direction.EAST,
+            Direction.SOUTHEAST,
+            Direction.SOUTH,
+            Direction.SOUTHWEST,
+            Direction.WEST,
+            Direction.NORTHWEST,
+    };
 
     public static void wander(RobotController rc) throws GameActionException {
 
@@ -77,6 +98,30 @@ public class Navigation {
 
         return false;
     }
+
+    public static boolean weightedBugNav(RobotController rc, MapLocation target) throws GameActionException{
+
+        int disFromGoal = rc.getLocation().distanceSquaredTo(target);
+
+        //if this is true when we are occluded, then we are free and can continue attempting to head towards goal
+        if (disFromGoal < minDistanceToGoal){
+            isOccluded = false;
+            minDistanceToGoal = disFromGoal;
+        }
+        MapLocation curLoc = rc.getLocation();
+        Direction targetDir = curLoc.directionTo(target);
+
+        if (isOccluded){
+            //Try to go around
+        }
+        else{
+
+        }
+
+
+    }
+
+
 
 
     public static boolean bugNavAvoidEnemy(RobotController rc, MapLocation target) throws GameActionException {
