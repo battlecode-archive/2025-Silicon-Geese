@@ -82,12 +82,12 @@ public class Util {
 //            return DEFENSE;
 //        }
 
-        int chips = rc.getChips();
-
-        chipRate = Math.max(chips - prevNumberOfChips, 0);
-        System.out.println("ChipRateRatio " + chipRate/rc.getNumberTowers());
-
-        prevNumberOfChips = chips;
+//        int chips = rc.getChips();
+//
+//        chipRate = Math.max(chips - prevNumberOfChips, 0);
+//        System.out.println("ChipRateRatio " + chipRate/rc.getNumberTowers());
+//
+//        prevNumberOfChips = chips;
 
         if (rc.getNumberTowers() == 3) return PAINT;
 //        if (rc.getNumberTowers() == 4) return PAINT;
@@ -137,6 +137,7 @@ public class Util {
             case ENEMY_PRIMARY, ENEMY_SECONDARY: return TileType.ENEMY_COLOR;
             default: break;
         }
+
 
         // should be an unpaintable tile here
         if (mi.hasRuin()) {

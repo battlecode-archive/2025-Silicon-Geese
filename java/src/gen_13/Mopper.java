@@ -34,15 +34,15 @@ public class Mopper {
             int swingableLength = swingables.length;
             for (int i = swingableLength; --i >= 0;){
                 if (swingables[i].getLocation().x > rc.getLocation().x){
-                    swingCheck[0]++; // right side
+                    swingCheck[1]++; // right side
                 } else if (swingables[i].getLocation().x < rc.getLocation().x){
-                    swingCheck[1]++; // left side
+                    swingCheck[3]++; // left side
                 }
 
                 if (swingables[i].getLocation().y > rc.getLocation().y){
-                    swingCheck[2]++; // above
+                    swingCheck[0]++; // above
                 } else if (swingables[i].getLocation().y < rc.getLocation().y){
-                    swingCheck[3]++; // below
+                    swingCheck[2]++; // below
                 }
             }
             int maxIndex = 3;
@@ -51,19 +51,21 @@ public class Mopper {
                     maxIndex = i;
                 }
             }
-            if (swingCheck[maxIndex] <= 0) maxIndex = 10; // make it out of bounds so that we don't try to attack
+//            if (swingCheck[maxIndex] <= 0) maxIndex = 10; // make it out of bounds so that we don't try to attack
 
-            switch (maxIndex) {
-                case 0:
-                    rc.attack(rc.getLocation().add(Direction.EAST)); break;
-                case 1:
-                    rc.attack(rc.getLocation().add(Direction.WEST)); break;
-                case 2:
-                    rc.attack(rc.getLocation().add(Direction.NORTH)); break;
-                case 3:
-                    rc.attack(rc.getLocation().add(Direction.SOUTH)); break;
-                default: break;
+            if (swingCheck[maxIndex]>0){
+                if (rc.canAttack(rc.getLocation().add(Global.directions[maxIndex*2]))){
+                    rc.attack(rc.getLocation().add(Global.directions[maxIndex*2]));
+                } else {
+                    for (int i = 4; --i>=0;){
+                        if (swingCheck[i] > 0 && rc.canAttack(rc.getLocation().add(Global.directions[i*2]))) {
+                            rc.attack(rc.getLocation().add(Global.directions[i*2]));
+                            break;
+                        }
+                    }
+                }
             }
+
             swingCheck[0] = 0; swingCheck[1] = 0; swingCheck[2] = 0; swingCheck[3] = 0;
         }
 

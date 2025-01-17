@@ -191,7 +191,7 @@ public class Soldier {
         }
 
         // Wandering - dont do it if there is an assigned tile
-        if (rc.isMovementReady() && assignedRuin == null) {
+        if (rc.isMovementReady()) {
             rc.setIndicatorString("Wander Target " + Navigation.wanderTarget + " " + Navigation.lastLeftInBugNav);
             if (rc.getPaint() <= 5){
                 if (!Navigation.bugNavMopperScaredyCat(rc, Navigation.wanderTarget)) {
@@ -396,7 +396,7 @@ public class Soldier {
 
     static boolean towerBuilding(RobotController rc) throws GameActionException {
         if (rc.getNumberTowers() < 25 && assignedRuin != null) {
-            rc.setIndicatorString("have ass ruin!  " + assignedRuin.getMapLocation() + " " + (targetNonTowerTile != null ? targetNonTowerTile.getMapLocation() : null) + " " + assignedSRPCenter.getMapLocation() + " " + nearestSafeTile.getMapLocation());
+//            rc.setIndicatorString("have ass ruin!  " + assignedRuin.getMapLocation() + " " + (targetNonTowerTile != null ? targetNonTowerTile.getMapLocation() : null) + " " + assignedSRPCenter.getMapLocation() + " " + nearestSafeTile.getMapLocation());
 
 //             means no more tower building left to do
             // so if we can't build it rn
