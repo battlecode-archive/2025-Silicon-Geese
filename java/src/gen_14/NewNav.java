@@ -24,9 +24,10 @@ public class NewNav {
             resetPathfinding();
         }
 
-        // If I'm at a minimum distance to the target, I'm free!
+
         MapLocation myLoc = rc.getLocation();
         int d = distance(myLoc, target);
+        // No longer occluded
         if (d < minDistToEnemy) {
             resetPathfinding();
             minDistToEnemy = d;

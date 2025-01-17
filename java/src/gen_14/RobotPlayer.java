@@ -85,7 +85,7 @@ public class RobotPlayer {
                                 rc.setIndicatorString("Moving to refill avoid enemy!");
                                 return true;
                             }
-                            else if (Navigation.bugNav(rc, nearbyRefillTower.getLocation())){
+                            else if (Navigation.weightedBugNav(rc, nearbyRefillTower.getLocation())){
                                 rc.setIndicatorString("Moving to refill zero restrictions!");
                                 return true;
                             }
@@ -93,7 +93,7 @@ public class RobotPlayer {
                                 rc.setIndicatorString("failed to move to refill!");
                             }
                         } else {
-                            if (Navigation.bugNav(rc, nearbyRefillTower.getLocation())){
+                            if (Navigation.weightedBugNav(rc, nearbyRefillTower.getLocation())){
                                 rc.setIndicatorString("Moving to refill!");
                                 return true;
                             } else {
