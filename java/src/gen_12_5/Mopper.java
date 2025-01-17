@@ -1,4 +1,4 @@
-package gen_12;
+package gen_12_5;
 
 import battlecode.common.*;
 
@@ -11,7 +11,6 @@ public class Mopper {
     static MapInfo safeTile;
 
     public static void runMopper(RobotController rc) throws GameActionException {
-
         // shitty mopper refill?
         RobotInfo[] ris = rc.senseNearbyRobots(2);
         for (RobotInfo ri : ris){
@@ -22,7 +21,6 @@ public class Mopper {
                         rc.transferPaint(ri.getLocation(), transferAmount);
                     }
                 }
-
             }
         }
 
@@ -32,8 +30,6 @@ public class Mopper {
 
         if (rc.isMovementReady()) {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
-
-            boolean hasAttacked = false;
 
             MapInfo tempTile = null;
 
@@ -172,7 +168,7 @@ public class Mopper {
                                 }
                             }
                         }
-                        rc.setIndicatorString("line 142");
+//                        rc.setIndicatorString("line 142");
                     }
                 }
                 else {

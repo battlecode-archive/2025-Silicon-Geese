@@ -88,7 +88,7 @@ public class Splasher {
     }
 
     public static void runSplasher(RobotController rc) throws GameActionException {
-        if(RobotPlayer.attemptRefill(rc, true)){
+        if(RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/3, true)){
             return;
         }
         RobotPlayer.scanRefillTower(rc);
@@ -189,7 +189,7 @@ public class Splasher {
         MapLocation target = rc.getLocation().add(newDirection);
 
         if (wanderDirection == null){
-            if (!Navigation.bugNavMopperScaredyCat(rc, wanderTarget)){
+            if (!Navigation.bugNavBalls(rc, wanderTarget)){
                 rc.setIndicatorString("CAN T MOVE");
                 wanderTarget = pickRandomWanderTarget(rc);
             }
@@ -198,7 +198,7 @@ public class Splasher {
             }
 
         } else {
-            if (!Navigation.bugNavMopperScaredyCat(rc, target)){
+            if (!Navigation.bugNavBalls(rc, target)){
                 rc.setIndicatorString("CAN T MOVE");
                 pickRandomWanderTarget(rc);
             }
@@ -272,7 +272,7 @@ public class Splasher {
     private static MapLocation pickRandomWanderTarget(RobotController rc) throws GameActionException {
 
 
-        return Navigation.returnGaussianWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
+        return Navigation.returnGaussianWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
     }
 
     /**

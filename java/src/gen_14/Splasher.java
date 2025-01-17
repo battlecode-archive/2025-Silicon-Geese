@@ -91,7 +91,7 @@ public class Splasher {
         Surroundings.updateCachedSurroundings(rc);
         Comms.checkMessagesAndUpdateBestOne(rc);
 
-        retreating = RobotPlayer.attemptRefill(rc, true);
+        retreating = RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/2, true);
         retreating |= (rc.getHealth() <= MAX_HEALTH * LOW_HEALTH_RETREAT_THRESHOLD);
 
         // TAKING SNAPSHOTS (preparing messages)
@@ -255,11 +255,12 @@ public class Splasher {
         // chance to go in diff direction (UNLESS RETREATING - BEELINE IF THIS IS THE CASE)
         Direction newDirection = randomizeMovement(mainDirection);
         // System.out.println("DAMPENED: supposed/actual: " + mainDirection + " / " + newDirection);
+        rc.setIndicatorString("d/t/rt/M->N/twr: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + mainDirection + "->" + newDirection + "/");
 
         MapLocation target = rc.getLocation().add(newDirection);
 
         if (wanderDirection == null){
-            if (!Navigation.bugNavMopperScaredyCat(rc, wanderTarget)){
+            if (!Navigation.bugNavBalls(rc, wanderTarget)){
                 rc.setIndicatorString("CAN T MOVE");
                 wanderTarget = pickRandomWanderTarget(rc);
             }
@@ -268,7 +269,7 @@ public class Splasher {
             }
 
         } else {
-            if (!Navigation.bugNavMopperScaredyCat(rc, target)){
+            if (!Navigation.bugNavBalls(rc, target)){
                 rc.setIndicatorString("CAN T MOVE");
                 pickRandomWanderTarget(rc);
             }
@@ -343,7 +344,7 @@ public class Splasher {
             return Comms.currentDuty.getTargetLocation();
         }
 
-        return Navigation.returnGaussianWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
+        return Navigation.returnGaussianWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
     }
 
     /**

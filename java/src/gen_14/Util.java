@@ -6,6 +6,9 @@ import static gen_14.Global.GenericTowerType.*;
 
 public class Util {
 
+    static int prevNumberOfChips = 0;
+    static int chipRate = 0;
+
     // 0, 0 is topleft
     static boolean[][] moneyPattern = {
             {false, true, true, true, false},
@@ -32,11 +35,11 @@ public class Util {
     };
 
     static boolean[][] resourcePattern = {
-            {true, false, true, false, true},
-            {false, true, false, true, false},
-            {true, false, false, true, false},
-            {false, true, false, true, false},
-            {true, false, true, false, true}
+            {true, true, false, true, true},
+            {true, false, false, false, true},
+            {false, false, true, false, false},
+            {true, false, false, false, true},
+            {true, true, false, true, true}
     };
 
     public static boolean getTowerPatternColor (MapInfo ruin, MapInfo tile, Global.GenericTowerType towerType){
@@ -79,9 +82,20 @@ public class Util {
 //            return DEFENSE;
 //        }
 
-        // top ten macro strategy
-        // well... at least in the US rn
+//        int chips = rc.getChips();
+//
+//        chipRate = Math.max(chips - prevNumberOfChips, 0);
+//        System.out.println("ChipRateRatio " + chipRate/rc.getNumberTowers());
+//
+//        prevNumberOfChips = chips;
+
         if (rc.getNumberTowers() == 3) return PAINT;
+//        if (rc.getNumberTowers() == 4) return PAINT;
+        if (rc.getNumberTowers() == 9) return PAINT;
+        if (rc.getNumberTowers() == 15) return PAINT;
+
+
+//        if (rc.getNumberTowers() > 6) return PAINT;
         else return MONEY;
 
     }
@@ -153,13 +167,10 @@ public class Util {
      * (in order to properly build perfectly optimal SRPs)
      * This will always produce the same color given the same coordinates no matter what.
      */
-    public static boolean getSRPPaintColor( MapLocation tile) throws GameActionException{
-        // special center-square case: return false (primary)
-        if (remEuclid(tile.x + 3 * tile.y, 10) == 6) {
-            return false;
-        }
-
-        return (tile.x + tile.y) % 2 == 0; // sum is odd (sum%2=1): return primary(false)
+    public static boolean getSRPPaintColor(MapLocation tile, MapLocation center) throws GameActionException{
+        MapLocation relLoc = tile.translate(-center.x, -center.y);
+        if (relLoc.x < -2 || relLoc.x > 2 || relLoc.y < -2 || relLoc.y > 2) return false;
+        return resourcePattern[2 - relLoc.y][relLoc.x + 2];
     }
 
 
@@ -172,7 +183,7 @@ public class Util {
      * Returns true if this `tile` is the center of an SRP pattern.
      */
     public static boolean isSRPCenter(MapLocation tile) {
-        return remEuclid(tile.x + 3 * tile.y, 10) == 6;
+        return remEuclid(tile.x, 4) == 2 && remEuclid(tile.y, 4) == 2;
     }
 
     /**
@@ -235,7 +246,7 @@ public class Util {
     }
 
 
-    public static MapLocation srpFinder3000(RobotController rc, MapInfo[] mapInfos) throws GameActionException{
+    public static MapLocation srp(RobotController rc, MapInfo[] mapInfos) throws GameActionException{
         // not == 0 because we're cool and totally don't copy other teams :]
         if ((rc.getLocation().x + rc.getLocation().y) % 2 == 1){
             for (MapInfo mi : mapInfos){

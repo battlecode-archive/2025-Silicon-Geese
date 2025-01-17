@@ -1,8 +1,8 @@
-package gen_12;
+package gen_12_5;
 
 import battlecode.common.*;
 
-import static gen_12.Global.GenericTowerType.MONEY;
+import static gen_12_5.Global.GenericTowerType.MONEY;
 
 
 public class Tower {
@@ -14,6 +14,10 @@ public class Tower {
     static boolean topSide = false;
 
     public static void initTower(RobotController rc){
+
+//        if (rc.getRoundNum() > 30){
+//            spawnCounter = Global.rng.nextInt(0, 5);
+//        }
 
         if (rc.getLocation().x > rc.getMapWidth()/2){
             rightSide = true;
@@ -39,9 +43,7 @@ public class Tower {
             }
         }
 
-
         nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
-
 
     }
 
@@ -50,35 +52,16 @@ public class Tower {
 
         // COW POWER SPAWN PLACEMENT?
 
-
         if (rc.getRoundNum() % 2 == 0){
             nextSpawnDir = nextSpawnDir.rotateRight().rotateRight();
             nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
         }
 
-        
-//        MapLocation nextSpawnLoc = null;
-//        spawnCounter = rc.getRoundNum();
-//        if (spawnCounter % 2 == 1){
-//            if (rightSide){
-//                nextSpawnLoc = rc.getLocation().translate(-2, 0);
-//            } else {
-//                nextSpawnLoc = rc.getLocation().translate(2, 0);
-//            }
-//        } else {
-//            if (topSide){
-//                nextSpawnLoc = rc.getLocation().translate(0, -2);
-//            } else {
-//                nextSpawnLoc = rc.getLocation().translate(0, 2);
-//            }
-//        }
 
-
-        if (!rc.senseMapInfo(nextSpawnLoc).isPassable() || rc.canSenseRobotAtLocation(nextSpawnLoc) || !rc.senseMapInfo(nextSpawnLoc).getPaint().isAlly()){
+        if (!rc.senseMapInfo(nextSpawnLoc).isPassable() || rc.canSenseRobotAtLocation(nextSpawnLoc)){
             MapInfo[] mis = rc.senseNearbyMapInfos(2);
             for (MapInfo mi : mis){
-                if (mi.isPassable() && !rc.canSenseRobotAtLocation(mi.getMapLocation()) && mi.getPaint().isAlly()){
-
+                if (mi.isPassable() && !rc.canSenseRobotAtLocation(mi.getMapLocation())){
                     nextSpawnLoc = mi.getMapLocation();
                     break;
                 }
@@ -92,14 +75,12 @@ public class Tower {
 
         // Pick a random robot type to build.
         if (rc.getRoundNum() < 8 && nextSpawnLoc != null) {
-
             int nextRobotType = 0;
             if (rc.getMapHeight()*rc.getMapWidth()<3000){
                 nextRobotType = spawnCounter % 3;
             } else {
                 nextRobotType = spawnCounter % 2;
             }
-
 
 
             if ((nextRobotType == 1 || nextRobotType == 0) && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)){
@@ -116,7 +97,6 @@ public class Tower {
             boolean checkForMoney = (rc.getChips() > UnitType.LEVEL_ONE_PAINT_TOWER.moneyCost + 100);
 //            boolean checkForMoney = true;
 
-
             if (rc.getMapWidth()*rc.getMapHeight()>=3000 && rc.getRoundNum() < 125){
                 if (checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
                     // assign random initial direction
@@ -125,7 +105,6 @@ public class Tower {
                     spawnCounter += 1;
                 }
             }
-
 
             int nextRobotType = spawnCounter % 5;
             if ((nextRobotType == 0 || nextRobotType == 2) && checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
@@ -145,9 +124,7 @@ public class Tower {
         }
 
 
-
 //        disintegrateIfUseless(rc);
-
         upgradeTower(rc);
 
         // Basic Area of Effect attack each turn

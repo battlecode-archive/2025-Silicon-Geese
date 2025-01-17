@@ -49,9 +49,6 @@ public class Tower {
 
     public static void runTower(RobotController rc) throws GameActionException{
         // pick open place
-
-        // COW POWER SPAWN PLACEMENT?
-
         if (rc.getRoundNum() % 2 == 0){
             nextSpawnDir = nextSpawnDir.rotateRight().rotateRight();
             nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
@@ -73,56 +70,7 @@ public class Tower {
             System.out.println("No build robot location");
 
 
-        // Pick a random robot type to build.
-        if (rc.getRoundNum() < 8 && nextSpawnLoc != null) {
-            int nextRobotType = 0;
-            if (rc.getMapHeight()*rc.getMapWidth()<3000){
-                nextRobotType = spawnCounter % 3;
-            } else {
-                nextRobotType = spawnCounter % 2;
-            }
-
-
-            if ((nextRobotType == 1 || nextRobotType == 0) && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)){
-                rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
-                // System.out.println("BUILT A SOLDIER");
-                spawnCounter += 1;
-            }
-            else if ((nextRobotType == 2) && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
-                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
-                // System.out.println("BUILT A SPLASHER");
-                spawnCounter += 1;
-            }
-        } else if (nextSpawnLoc != null){
-            boolean checkForMoney = (rc.getChips() > UnitType.LEVEL_ONE_PAINT_TOWER.moneyCost + 100);
-//            boolean checkForMoney = true;
-
-            if (rc.getMapWidth()*rc.getMapHeight()>=3000 && rc.getRoundNum() < 125){
-                if (checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
-                    // assign random initial direction
-                    rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
-                    // System.out.println("BUILT A SOLDIER");
-                    spawnCounter += 1;
-                }
-            }
-
-            int nextRobotType = spawnCounter % 5;
-            if ((nextRobotType == 0 || nextRobotType == 2) && checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
-                // assign random initial direction
-                rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
-                // System.out.println("BUILT A SOLDIER");
-                spawnCounter += 1;
-            } else if ((nextRobotType == 1) && checkForMoney && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
-                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
-                // System.out.println("BUILT A MOPPER");
-                spawnCounter += 1;
-            } else if ((nextRobotType == 3 || nextRobotType == 4) && rc.canBuildRobot(UnitType.SPLASHER, nextSpawnLoc)) {
-                rc.buildRobot(UnitType.SPLASHER, nextSpawnLoc);
-                // System.out.println("BUILT A SPLASHER");
-                spawnCounter += 1;
-            }
-        }
-
+       if (rc.getPaint() > 100) attemptBuild(rc);
 
 //        disintegrateIfUseless(rc);
         upgradeTower(rc);
@@ -160,22 +108,80 @@ public class Tower {
         }
     }
 
+    static void attemptBuild(RobotController rc) throws GameActionException {
+        // Pick a random robot type to build.
+        if (rc.getRoundNum() < 8 && nextSpawnLoc != null) {
+            int nextRobotType = 0;
+            if (rc.getMapHeight()*rc.getMapWidth()<3000){
+                nextRobotType = spawnCounter % 3;
+            } else {
+                nextRobotType = spawnCounter % 2;
+            }
+
+
+            if ((nextRobotType == 1 || nextRobotType == 0) && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)){
+                rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
+                System.out.println("BUILT A SOLDIER");
+                spawnCounter += 1;
+            }
+            else if ((nextRobotType == 2) && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
+                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
+                System.out.println("BUILT A SPLASHER");
+                spawnCounter += 1;
+            }
+        } else if (nextSpawnLoc != null){
+            boolean checkForMoney = (rc.getChips() > 950);
+//            boolean checkForMoney = true;
+
+            if (rc.getMapWidth()*rc.getMapHeight()>=3000 && rc.getRoundNum() < 125){
+                if (checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
+                    // assign random initial direction
+                    rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
+                    System.out.println("BUILT A SOLDIER");
+                    spawnCounter += 1;
+                }
+            }
+
+            int nextRobotType;
+            if (rc.getType() == UnitType.LEVEL_TWO_PAINT_TOWER || rc.getType() == UnitType.LEVEL_THREE_PAINT_TOWER){
+                nextRobotType = spawnCounter % 3;
+            } else {
+                nextRobotType = spawnCounter % 2;
+            }
+
+            if ((nextRobotType == 0) && checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
+                // assign random initial direction
+                rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
+                System.out.println("BUILT A SOLDIER");
+                spawnCounter += 1;
+            } else if ((nextRobotType == 1) && checkForMoney && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
+                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
+                System.out.println("BUILT A MOPPER");
+                spawnCounter += 1;
+            } else if ((nextRobotType == 2) && checkForMoney && rc.canBuildRobot(UnitType.SPLASHER, nextSpawnLoc)) {
+                rc.buildRobot(UnitType.SPLASHER, nextSpawnLoc);
+                System.out.println("BUILT A SPLASHER");
+                spawnCounter += 1;
+            }
+        }
+    }
+
     static void upgradeTower(RobotController rc) throws GameActionException{
 
         if (rc.getType() == UnitType.LEVEL_ONE_PAINT_TOWER){ // try to favor upgrading paint first
-            if (rc.getChips() > 3000 && rc.canUpgradeTower(rc.getLocation())){
+            if (rc.getChips() > 2500 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
             }
         } else if (rc.getType() == UnitType.LEVEL_ONE_MONEY_TOWER){
-            if (rc.getChips() > 5000 && rc.canUpgradeTower(rc.getLocation())){
+            if (rc.getChips() > 3000 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
             }
         } else if (rc.getType() == UnitType.LEVEL_TWO_PAINT_TOWER){
-            if (rc.getChips() > 10000 && rc.canUpgradeTower(rc.getLocation())){
+            if (rc.getChips() > 5000 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
             }
         } else if (rc.getType() == UnitType.LEVEL_TWO_MONEY_TOWER){
-            if (rc.getChips() > 10000 && rc.canUpgradeTower(rc.getLocation())){
+            if (rc.getChips() > 6000 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
             }
         }

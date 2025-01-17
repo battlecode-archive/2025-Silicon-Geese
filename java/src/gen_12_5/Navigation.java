@@ -1,4 +1,4 @@
-package gen_12;
+package gen_12_5;
 
 import battlecode.common.*;
 
@@ -91,7 +91,8 @@ public class Navigation {
             for (int i = maxRotations; --i >= 0;) {
                 rotating = rotating.rotateRight();
                 endPoint = rc.getLocation().add(rotating);
-
+                if (endPoint.x < 0 || endPoint.x > rc.getMapWidth()-1) continue;
+                if (endPoint.y < 0 || endPoint.y > rc.getMapHeight()-1) continue;
                 MapInfo sensedEndpoint = rc.senseMapInfo(endPoint);
                 if(rc.canMove(rotating) && !sensedEndpoint.getPaint().isEnemy()) {
                     if (sensedEndpoint.getPaint() != PaintType.EMPTY || rc.getPaint() > 5){
@@ -99,7 +100,6 @@ public class Navigation {
                         rc.move(rotating);
                         return true;
                     }
-
                 }
             }
         }
@@ -119,6 +119,8 @@ public class Navigation {
             for (int i = maxRotations; --i >= 0;) {
                 rotating = rotating.rotateRight();
                 endPoint = rc.getLocation().add(rotating);
+                if (endPoint.x < 0 || endPoint.x > rc.getMapWidth()-1) continue;
+                if (endPoint.y < 0 || endPoint.y > rc.getMapHeight()-1) continue;
                 if(rc.canMove(rotating) && rc.senseMapInfo(endPoint).getPaint().isAlly()) {
                     lastLeftInBugNav = rc.getLocation();
                     rc.move(rotating);
@@ -130,13 +132,13 @@ public class Navigation {
         return false;
     }
 
-
     public static boolean bugNavMopperScaredyCat(RobotController rc, MapLocation target) throws GameActionException {
         // if already within attack distance
         // return true?
         if (rc.getLocation().distanceSquaredTo(target) < 2) {
             return true;
         }
+
 
         RobotInfo[] ris = rc.senseNearbyRobots(-1,  rc.getTeam().opponent());
         Direction dir = rc.getLocation().directionTo(target);

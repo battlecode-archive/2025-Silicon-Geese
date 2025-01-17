@@ -1,4 +1,4 @@
-package gen_7;
+package gen_12_5;
 
 import battlecode.common.*;
 
@@ -79,20 +79,19 @@ public class Splasher {
      */
     public static void initSplasher(RobotController rc) {
 
-        // set first spotted tower as "home tower" (initial retreat)
-        for (RobotInfo ri : rc.senseNearbyRobots()) {
-            if (ri.getType().isTowerType() && ri.getTeam().equals(rc.getTeam())) {
-                retreatTower = ri.getLocation();
-                break;
-            }
+        if (rc.getRoundNum() < 20){
+            isAggressive = true;
+        } else {
+            isAggressive = rng.nextFloat() < AGGRESSIVE_CHANCE; // set life goal randomly on birth
         }
 
-        isAggressive = rng.nextFloat() < AGGRESSIVE_CHANCE; // set life goal randomly on birth
     }
 
     public static void runSplasher(RobotController rc) throws GameActionException {
-        scanForRetreatTower(rc);
-        refillPaintIfRetreating(rc);
+        if(RobotPlayer.attemptRefill(rc, true)){
+            return;
+        }
+        RobotPlayer.scanRefillTower(rc);
         updateCachedSurroundings(rc);
 
         // evaluate attack options
@@ -117,7 +116,7 @@ public class Splasher {
                     rc.attack(attackCenter, Util.shouldSplasherUseSecondaryColor(attackCenter));
                 } else {
                     // System.out.println("too broke to attack sadge. RETREAT!");
-                    retreating = true;
+//                    retreating = true;
                 }
             }
         }
@@ -135,15 +134,19 @@ public class Splasher {
      *                     (if all attacks were bad, e.g. if the splasher is stuck
      *                     in a large body of ally paint, then we just go randomly)
      */
-    private static void updateWanderTarget(RobotController rc, Direction maxEvalDir, boolean shouldSetNewWander) {
+    private static void updateWanderTarget(RobotController rc, Direction maxEvalDir, boolean shouldSetNewWander) throws GameActionException {
 
         // if paint is low: set wander target to memorized paint tower, set retreat = true
-        if (rc.getPaint() < RETREAT_PAINT_THRESHOLD * rc.getType().paintCapacity) {
-            wanderTarget = retreatTower;
-            retreating = true;
-        } else {
-            retreating = false;
-        }
+//        if (rc.getPaint() < RETREAT_PAINT_THRESHOLD * rc.getType().paintCapacity) {
+//            wanderTarget = retreatTower;
+//            retreating = true;
+//        } else {
+//            if (retreating){
+//                wanderTarget = pickRandomWanderTarget(rc);
+//            }
+//            retreating = false;
+//
+//        }
 
         // If no current wander target:
         // Set new target in the direction of the HIGHEST-EVALUATED non-centered-on-self attack region (since this likely corresponds with a direction that most matches what this splasher’s life goal is).
@@ -168,36 +171,41 @@ public class Splasher {
             return;
         }
 
+
+        // check if its possible to reach it
+        if (wanderTarget != null && rc.canSenseLocation(wanderTarget)){
+            if (!rc.senseMapInfo(wanderTarget).isPassable()){
+                pickRandomWanderTarget(rc);
+            }
+        }
+
         Direction mainDirection = wanderDirection != null? wanderDirection : rc.getLocation().directionTo(wanderTarget);
 
         // chance to go in diff direction (UNLESS RETREATING - BEELINE IF THIS IS THE CASE)
-        Direction newDirection = retreating? rc.getLocation().directionTo(retreatTower) : randomizeMovement(mainDirection);
+        Direction newDirection = randomizeMovement(mainDirection);
         // System.out.println("DAMPENED: supposed/actual: " + mainDirection + " / " + newDirection);
-        rc.setIndicatorString("d/t/rt/M->N/twr: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + mainDirection + "->" + newDirection + "/" + retreatTower.x + "," + retreatTower.y);
+        rc.setIndicatorString("d/t/rt/M->N/twr: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + mainDirection + "->" + newDirection + "/");
 
-        if (rc.canMove(newDirection)) {
-            rc.move(newDirection);
+        MapLocation target = rc.getLocation().add(newDirection);
+
+        if (wanderDirection == null){
+            if (!Navigation.bugNavMopperScaredyCat(rc, wanderTarget)){
+                rc.setIndicatorString("CAN T MOVE");
+                wanderTarget = pickRandomWanderTarget(rc);
+            }
+            else if (rc.getLocation().distanceSquaredTo(wanderTarget)<2){
+                wanderTarget = pickRandomWanderTarget(rc);
+            }
+
+        } else {
+            if (!Navigation.bugNavMopperScaredyCat(rc, target)){
+                rc.setIndicatorString("CAN T MOVE");
+                pickRandomWanderTarget(rc);
+            }
         }
-        // fallbacks
-        else if (rc.canMove(newDirection.rotateRight())) {
-            rc.move(newDirection.rotateRight());
-        }
-        else if (rc.canMove(newDirection.rotateLeft())) {
-            rc.move(newDirection.rotateLeft());
-        }
-        else if (rc.canMove(newDirection.rotateRight().rotateRight())) {
-            rc.move(newDirection.rotateRight().rotateRight());
-        }
-        else if (rc.canMove(newDirection.rotateLeft().rotateLeft())) {
-            rc.move(newDirection.rotateLeft().rotateLeft());
-        }
-        else if (rc.canMove(newDirection.rotateRight().rotateRight().rotateRight())) {
-            rc.move(newDirection.rotateRight().rotateRight().rotateRight());
-        }
-        else if (rc.canMove(newDirection.rotateLeft().rotateLeft().rotateLeft())) {
-            rc.move(newDirection.rotateLeft().rotateLeft().rotateLeft());
-        }
-        // else: just give up lol. pretty sure this many is dumb tho ^^^
+
+
+
 
         if (rc.getLocation().equals(wanderTarget)) {
             System.out.println("abt to change off this wanderTarget: " + wanderTarget);
@@ -261,50 +269,10 @@ public class Splasher {
      * - aggressive splashers select from a ring closer to the center
      * - exploratory splashers select from a ring closer to the edge
      */
-    private static MapLocation pickRandomWanderTarget(RobotController rc) {
+    private static MapLocation pickRandomWanderTarget(RobotController rc) throws GameActionException {
 
-        float xRand = rng.nextFloat();
-        float yRand = rng.nextFloat();
 
-        return new MapLocation(
-                (int) (xRand * rc.getMapWidth()),
-                (int) (yRand * rc.getMapHeight())
-        );
-
-        /* screw all this, were doing uniform distr around the entire map for all splashers
-        final int halfMapWidth = rc.getMapWidth() / 2;
-        final int halfMapHeight = rc.getMapHeight() / 2;
-
-        float targetSelectRNG = rng.nextFloat();
-
-        // gives a slight chance for some a ggressive robots to act exploratorily
-        // and vice versa (might help in endgame or smth)
-        boolean aggressiveTarget = targetSelectRNG < (isAggressive? 0.75 : 0.25);
-
-        float xrand = 2*rng.nextFloat() - 1.0f; // -1 to 1
-        float yrand = 2*rng.nextFloat() - 1.0f; // -1 to 1
-        if (aggressiveTarget) { // pick random tile within middle half of board
-            return new MapLocation(
-                    (int) (halfMapWidth + (xrand * halfMapWidth / 2)),
-                    (int) (halfMapHeight + (yrand * halfMapHeight / 2))
-            );
-        } else {
-            // not aggressive (exploratory) - prioritize edges
-            // im too lazy to figure out a clever func to picking a random
-            // square around the edges, so we just repick *once* if the first
-            // try is within the middle half of both mapWidth and mapHeight
-            if (xrand > -0.5 && xrand < 0.5 && yrand > -0.5 && yrand < 0.5) {
-                // reroll
-                xrand = 2*rng.nextFloat() - 1.0f;
-                yrand = 2*rng.nextFloat() - 1.0f;
-            }
-
-            return new MapLocation(
-                    (int) (halfMapWidth + (xrand * halfMapWidth)),
-                    (int) (halfMapHeight + (yrand * halfMapHeight))
-            );
-        }
-         */
+        return Navigation.returnGaussianWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
     }
 
     /**
@@ -321,7 +289,6 @@ public class Splasher {
      * numNonPaintable: total number of walls/towers/ruins within attack range (useless to attack)
      */
     private static int evaluateAttackInDirection(RobotController rc, Direction dir) throws GameActionException {
-
         MapLocation attackCenter = getCenterOfAttackInDirection(rc, dir);
 
         int idxOfAttackCenter = 40 + (attackCenter.x - rc.getLocation().x) + 9 * (rc.getLocation().y - attackCenter.y);
@@ -372,24 +339,12 @@ public class Splasher {
             }
         }
 
-        /*
-        if (rc.getRoundNum() == 448) {
-            System.out.println("^^ EVAL @ " + rc.getLocation() + ", dir: " + dir + ", idxCenter: " + idxOfAttackCenter + ", replc/empty/nonpaint = " + numEnemyReplaceable + "/" + numEmpty + "/" + numNonPaintable);
-            for (int i = 0; i < 9; i++) {
-                System.out.print("[ ");
-                for (int j = 0; j < 9; j++) {
-                    TileType _t = Util.getTileType(rc, cachedSurroundings[9*i + j]);
-                    System.out.print((_t == null? "(NULL)" : _t.name().length() > 6? _t.name().substring(0, 6) : _t.name() + " ".repeat(6 - _t.name().length())) + " ");
-                }
-                System.out.print("]\n");
-            }
-            System.out.print("---------------------------------\n");
-        }
-        */
 
-        return isAggressive?
-                2*numEnemyReplaceable + numEmpty - numNonPaintable :
-                numEnemyReplaceable + 2*numEmpty - numNonPaintable;
+        return 2 * numEnemyReplaceable - numNonPaintable;
+
+//        return isAggressive?
+//                2*numEnemyReplaceable + numEmpty - numNonPaintable :
+//                numEnemyReplaceable + 2*numEmpty - numNonPaintable;
     }
 
     /**
@@ -416,60 +371,8 @@ public class Splasher {
         };
     }
 
-    /**
-     * Sets new retreatTower if we find one.
-     * Also withdraws paint if we are `retreating` and the tower has paint.
-     * <br>
-     * If the tower has no paint and is not a paint tower,
-     * adds these coords to a blacklist, then starts wandering again
-     */
-    private static void scanForRetreatTower(RobotController rc) {
-        for (RobotInfo ri : rc.senseNearbyRobots()) {
-            if (ri.getType().isTowerType() && ri.getTeam().equals(rc.getTeam())) {
 
-                if (retreating && blacklistedRetreatTowers.contains(ri.getLocation()))
-                    continue;
 
-                // set first spotted eligible tower as retreat
-                retreatTower = ri.getLocation();
-                return;
-            }
-        }
-    }
-
-    private static void refillPaintIfRetreating(RobotController rc) throws GameActionException {
-
-        if (!retreating) return;
-
-        if (rc.canSenseRobotAtLocation(retreatTower)) {
-            RobotInfo ri = rc.senseRobotAtLocation(retreatTower);
-            int maxPaintNeeded = rc.getType().paintCapacity - rc.getPaint();
-            int paintToTake = Math.min(ri.getPaintAmount(), maxPaintNeeded);
-
-            // idk if checking this is necessary, but just in case yknow
-            if (rc.canTransferPaint(retreatTower, -paintToTake)) {
-                rc.transferPaint(retreatTower, -paintToTake);
-            }
-
-            if (rc.getPaint() >= RETREAT_PAINT_THRESHOLD * rc.getType().paintCapacity) {
-                // we're good to go
-                retreating = false;
-            }
-            /*else {
-                // still need more paint. if curr tower is a paint tower, stay and wait.
-                // if not paint tower, we have problems...
-                if (ri.getType().paintPerTurn == 0) {
-                    blacklistedRetreatTowers.add(retreatTower);
-                    retreatTower = null;
-
-                    // TODO = here, maybe make it so that the settingWanderTarget func
-                    // instead goes for the LEAST-EVALUATED attack since it hopefully leads back
-                    // to allied territory where we can get more paint...
-                }
-            }
-            */
-        }
-    }
 
     /**
      * updates the static field `cachedSurroundings`. try to run once per round.
@@ -489,20 +392,5 @@ public class Splasher {
                 // else: not in map bounds, dont care (stay null loser)
             }
         }
-
-        /*
-        if (rc.getRoundNum() == 1500) {
-            System.out.println("ROUND 1500: PRINTING SURROUNDINGS this round; @ " + rc.getLocation());
-            for (int i = 0; i < 9; i++) {
-                System.out.print("[ ");
-                for (int j = 0; j < 9; j++) {
-                    TileType _t = Util.getType(rc, cachedSurroundings[9*i + j]);
-                    System.out.print((_t == null? "(NULL)" : _t.name()) + " ");
-                }
-                System.out.print("]\n");
-            }
-            System.out.print("^^^\n");
-        }
-        */
     }
 }

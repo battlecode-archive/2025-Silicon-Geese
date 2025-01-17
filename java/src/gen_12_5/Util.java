@@ -1,8 +1,8 @@
-package gen_12;
+package gen_12_5;
 
 import battlecode.common.*;
 
-import static gen_12.Global.GenericTowerType.*;
+import static gen_12_5.Global.GenericTowerType.*;
 
 public class Util {
 
@@ -31,14 +31,24 @@ public class Util {
         {false, false, true, false, false},
     };
 
-    public static boolean getTowerPatternColor (RobotController rc, MapInfo ruin, MapInfo tile, Global.GenericTowerType towerType){
+    static boolean[][] resourcePattern = {
+            {true, false, true, false, true},
+            {false, true, false, true, false},
+            {true, false, false, true, false},
+            {false, true, false, true, false},
+            {true, false, true, false, true}
+    };
+
+    public static boolean getTowerPatternColor (MapInfo ruin, MapInfo tile, Global.GenericTowerType towerType){
         MapLocation relLoc = tile.getMapLocation().translate(-ruin.getMapLocation().x, -ruin.getMapLocation().y);
-        if (towerType == MONEY){
-            return moneyPattern[2 - relLoc.y][relLoc.x + 2];
-        } else if (towerType == PAINT){
-            return paintPattern[2 - relLoc.y][relLoc.x + 2];
-        } else {
-            return defensePattern[2 - relLoc.y][relLoc.x + 2];
+
+        switch (towerType) {
+            case MONEY:
+                return moneyPattern[2 - relLoc.y][relLoc.x + 2];
+            case PAINT:
+                return paintPattern[2 - relLoc.y][relLoc.x + 2];
+            default:
+                return defensePattern[2 - relLoc.y][relLoc.x + 2];
         }
     }
 
@@ -54,12 +64,7 @@ public class Util {
         }
 
         return NONE;
-
     }
-
-
-    // for team a cuz they suck
-
 
 
     /**
@@ -69,34 +74,24 @@ public class Util {
      * @return
      */
     public static Global.GenericTowerType getTypeTowerToBuild(RobotController rc, MapInfo mapInfo) {
+        // uncomment if you want defense towers near the middle for small map?
+//        if (rc.getMapHeight() * rc.getMapWidth() < 500 && mapInfo.getMapLocation().distanceSquaredTo(new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2))<36){
+//            return DEFENSE;
+//        }
 
-        if (rc.getMapHeight() * rc.getMapWidth() < 500 && mapInfo.getMapLocation().distanceSquaredTo(new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2))<36){
-            return DEFENSE;
-        }
+        // top ten macro strategy
+        // well... at least in the US rn
+        if (rc.getNumberTowers() == 3) return PAINT;
+        else return MONEY;
 
-        // first tower will be money
-        if (rc.getNumberTowers() < 5){
-            if (rc.getNumberTowers() == 4){
-                return PAINT;
-            } else {
-                return MONEY;
-            }
-        }
-        else {
-            if (rc.getNumberTowers() < 15){
-                return MONEY;
-            } else {
-                return PAINT;
-            }
-        }
     }
+
+
 
     /** returns positive remainder */
     public static int remEuclid(int num, int mod) {
         return num >= 0? num % mod : num % mod + mod;
     }
-
-
 
 
 
@@ -158,15 +153,7 @@ public class Util {
      * (in order to properly build perfectly optimal SRPs)
      * This will always produce the same color given the same coordinates no matter what.
      */
-
     public static boolean getSRPPaintColor( MapLocation tile) throws GameActionException{
-//        if (tile.x <= 4 || tile.x >= rc.getMapWidth()-1-5){
-//
-//        }
-//
-//        if (tile.x )
-
-
         // special center-square case: return false (primary)
         if (remEuclid(tile.x + 3 * tile.y, 10) == 6) {
             return false;
@@ -175,6 +162,8 @@ public class Util {
         return (tile.x + tile.y) % 2 == 0; // sum is odd (sum%2=1): return primary(false)
     }
 
+
+    // out of use - keeping the function as i dont see a point in removing functionality (trying to keep as modular as possible)
     public static MapLocation getSRPCenter(MapLocation tile) {
         return new MapLocation((tile.x/4)*4 + 2, (tile.y/4)*4 + 2);
     }
@@ -246,5 +235,18 @@ public class Util {
     }
 
 
+    public static MapLocation srpFinder3000(RobotController rc, MapInfo[] mapInfos) throws GameActionException{
+        // not == 0 because we're cool and totally don't copy other teams :]
+        if ((rc.getLocation().x + rc.getLocation().y) % 2 == 1){
+            for (MapInfo mi : mapInfos){
+                if (mi.hasRuin() || mi.isWall() ) break;
+            }
+
+            // if you made it here i think ur gay - i mean there should be a valid center brutha
+            return rc.getLocation();
+        }
+
+        return null;
+    }
 
 }
