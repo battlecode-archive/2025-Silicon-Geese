@@ -246,14 +246,5 @@ public class Util {
     }
 
 
-    public static MapLocation srpFinder3000(RobotController rc, MapInfo[] mapInfos) throws GameActionException{
-        MapInfo alreadyMarked = null;
-        for (MapInfo mi : mapInfos){
-            if (mi.getMark() == PaintType.ALLY_PRIMARY){
-                alreadyMarked = mi;
-            }
-        }
-
-    }
 
 }

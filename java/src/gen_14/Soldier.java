@@ -139,7 +139,7 @@ public class Soldier {
 
                 // if it didn't complete pattern, go to the center of it
                 if (!didComplete){
-                    Navigation.bugNav(rc, closest);
+                    Navigation.weightedBugNav(rc, closest);
                 }
 
                 targetNonTowerTile = null;
@@ -148,7 +148,7 @@ public class Soldier {
 
             // other wise go to it  but check if attacked already, BECUZ THAT MEANS TOWERBUILDING ATTACKED ALREADY
             else if (rc.isActionReady()) {
-                if (!Navigation.bugNav(rc, targetNonTowerTile.getMapLocation())){
+                if (!Navigation.weightedBugNav(rc, targetNonTowerTile.getMapLocation())){
                     targetNonTowerTile = null;
                     Navigation.lastLeftInBugNav = null;
 //                System.out.println("cant move towards empty tile");
@@ -159,7 +159,7 @@ public class Soldier {
         }
 
         else if (targetNonTowerTile != null && !targetNonTowerTile.getMark().isAlly() && nearestSafeTile != null && rc.getLocation().distanceSquaredTo(nearestSafeTile.getMapLocation()) >= 20) {
-            if (!Navigation.bugNav(rc, nearestSafeTile.getMapLocation())) {
+            if (!Navigation.weightedBugNav(rc, nearestSafeTile.getMapLocation())) {
                 nearestSafeTile = null;
                 Navigation.lastLeftInBugNav = null;
             } else {
@@ -200,7 +200,7 @@ public class Soldier {
         }
         // try to reach assigned tile if not already
         else if (rc.isMovementReady() && assignedRuin != null && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation())>8){
-            if (!Navigation.bugNav(rc, assignedRuin.getMapLocation())){
+            if (!Navigation.weightedBugNav(rc, assignedRuin.getMapLocation())){
                 rc.setIndicatorString("cant reach assigned tile " + assignedRuin.getMapLocation().toString());
             }
         }
@@ -282,7 +282,7 @@ public class Soldier {
                 }
             }
 
-            Navigation.bugNav(rc, Navigation.wanderTarget);
+            Navigation.weightedBugNav(rc, Navigation.wanderTarget);
 
             if (foundInitialEnemyTower){
                 if (RobotPlayer.canAttackSafely(rc, Navigation.wanderTarget)){
@@ -340,7 +340,7 @@ public class Soldier {
                 MapInfo mi = rc.senseMapInfo(east);
                 if (mi.getMark() == PaintType.EMPTY){
                     if (rc.canMark(east)){
-                        rc.mark(east, towerTypeRn == MONEY ? true : false);
+                        rc.mark(east, towerTypeRn == MONEY);
                     }
                 }
             }
@@ -406,7 +406,7 @@ public class Soldier {
             }
 
 
-            if (farthestRuinTile == null && tooFarRuinTile != null && Navigation.bugNav(rc, tooFarRuinTile.getMapLocation())){
+            if (farthestRuinTile == null && tooFarRuinTile != null && Navigation.weightedBugNav(rc, tooFarRuinTile.getMapLocation())){
                 // toofartowertile we can't attack yet so try to move there
                 Global.GenericTowerType toweryType = towerTypeRn;
                 MapLocation colorMark = assignedRuin.getMapLocation().add(Direction.EAST);
@@ -429,7 +429,7 @@ public class Soldier {
                     MapInfo mi = rc.senseMapInfo(east);
                     if (mi.getMark() == PaintType.EMPTY){
                         if (rc.canMark(east)){
-                            rc.mark(east, toweryType == MONEY ? true : false);
+                            rc.mark(east, toweryType == MONEY);
                         }
                     }
                 }
@@ -454,7 +454,7 @@ public class Soldier {
                     MapInfo mi = rc.senseMapInfo(east);
                     if (mi.getMark() == PaintType.EMPTY){
                         if (rc.canMark(east)){
-                            rc.mark(east, toweryType == MONEY ? true : false);
+                            rc.mark(east, toweryType == MONEY);
                         }
                     }
                 }
