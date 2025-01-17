@@ -48,7 +48,6 @@ public class Soldier {
                     } else if (relLoc.y != 0){
                         Navigation.wanderTarget = new MapLocation(rc.getLocation().x, rc.getMapHeight()/2);
                     }
-
                 }
             }
         }
@@ -63,7 +62,6 @@ public class Soldier {
 //            return;
 //        }
 
-//        System.out.println("Soldier Start" + Clock.getBytecodeNum());
 
         // overall refactor logic?
         // step by step
@@ -94,6 +92,8 @@ public class Soldier {
             checkForWorkableRuin(rc, mapInfos);
 
             // check for srp
+
+
 //            int bytecodebefore = Clock.getBytecodeNum();
             understandSurroundings(rc, mapInfos, robotInfos, towerTypeRn);
 //            System.out.println(Clock.getBytecodeNum() - bytecodebefore);
@@ -194,23 +194,16 @@ public class Soldier {
         if (rc.isMovementReady()) {
             rc.setIndicatorString("Wander Target " + Navigation.wanderTarget + " " + Navigation.lastLeftInBugNav);
             if (rc.getPaint() <= 5){
-//                if (!Navigation.bugNavMopperScaredyCat(rc, Navigation.wanderTarget)) {
-//                    Navigation.wanderTarget = null;
-//                    Navigation.lastLeftInBugNav = null;
-//                }
-                if (!NewNav.weightedBugNav(rc, Navigation.wanderTarget)){
-                    NewNav.resetPathfinding();
+                if (!Navigation.bugNavMopperScaredyCat(rc, Navigation.wanderTarget)) {
+                    Navigation.wanderTarget = null;
+                    Navigation.lastLeftInBugNav = null;
                 }
             } else {
-//                if (!Navigation.bugNavAvoidEnemy(rc, Navigation.wanderTarget)) {
-//                    Navigation.wanderTarget = null;
-//                    Navigation.lastLeftInBugNav = null;
-//                }
-                if (!NewNav.weightedBugNav(rc, Navigation.wanderTarget)){
-                    NewNav.resetPathfinding();
+                if (!Navigation.bugNavAvoidEnemy(rc, Navigation.wanderTarget)) {
+                    Navigation.wanderTarget = null;
+                    Navigation.lastLeftInBugNav = null;
                 }
             }
-
         }
         // try to reach assigned tile if not already
         else if (rc.isMovementReady() && assignedRuin != null && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation())>8){
@@ -235,14 +228,16 @@ public class Soldier {
 
         // Try to paint beneath us as we walk to avoid paint penalties.
         // Avoiding wasting paint by re-painting our own tiles.
-
-        MapInfo currentTile = rc.senseMapInfo(rc.getLocation());
-        if (!currentTile.getPaint().isAlly() && RobotPlayer.canAttackSafely(rc, rc.getLocation())) {
-            rc.attack(rc.getLocation());
+        if (!bullyMode){
+            MapInfo currentTile = rc.senseMapInfo(rc.getLocation());
+            if (!currentTile.getPaint().isAlly() && RobotPlayer.canAttackSafely(rc, rc.getLocation())) {
+                rc.attack(rc.getLocation());
+            }
         }
 
 
 
+        RobotPlayer.scanRefillTower(rc);
     }
     // end of run soldier function - just a marker cuz i get lost
 

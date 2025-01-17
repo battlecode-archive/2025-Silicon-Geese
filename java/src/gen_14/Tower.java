@@ -6,12 +6,17 @@ import static gen_14.Global.GenericTowerType.MONEY;
 
 
 public class Tower {
+
     static int spawnCounter = 0; // number of times this tower has spawned something
 
     static Direction nextSpawnDir;
     static MapLocation nextSpawnLoc;
     static boolean rightSide = false;
     static boolean topSide = false;
+
+    // what if we just implement a custom hash function that just uses the id lmao
+    // too lazg to implement probing as of now tho
+    static SBSet recentMessageSenders = new SBSet();
 
     public static void initTower(RobotController rc){
 
@@ -48,7 +53,11 @@ public class Tower {
     }
 
     public static void runTower(RobotController rc) throws GameActionException{
+
+        handleComms(rc);
+
         // pick open place
+        // COW POWER SPAWN PLACEMENT?
         if (rc.getRoundNum() % 2 == 0){
             nextSpawnDir = nextSpawnDir.rotateRight().rotateRight();
             nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
@@ -101,12 +110,6 @@ public class Tower {
         }
     }
 
-    static void disintegrateIfUseless(RobotController rc) throws GameActionException{
-        if (rc.getChips() > 5000 && rc.senseNearbyRobots(-1, rc.getTeam()).length > 0 && Util.getGenericTowerType(rc) == MONEY && rc.getPaint() < 50 && rc.getRoundNum() > 150 && rc.getNumberTowers() >= 8){
-            rc.disintegrate();
-            return;
-        }
-    }
 
     static void attemptBuild(RobotController rc) throws GameActionException {
         // Pick a random robot type to build.
@@ -130,7 +133,7 @@ public class Tower {
                 spawnCounter += 1;
             }
         } else if (nextSpawnLoc != null){
-            boolean checkForMoney = (rc.getChips() > 950);
+            boolean checkForMoney = (rc.getChips() > UnitType.LEVEL_ONE_PAINT_TOWER.moneyCost + 100);
 //            boolean checkForMoney = true;
 
             if (rc.getMapWidth()*rc.getMapHeight()>=3000 && rc.getRoundNum() < 125){
@@ -163,6 +166,85 @@ public class Tower {
                 System.out.println("BUILT A SPLASHER");
                 spawnCounter += 1;
             }
+        }
+
+
+//        disintegrateIfUseless(rc);
+        upgradeTower(rc);
+
+        // Basic Area of Effect attack each turn
+        rc.attack(null);
+
+        RobotInfo toAttack = null;
+
+        // Also do single block attack
+        RobotInfo[] ris = rc.senseNearbyRobots(rc.getType().actionRadiusSquared);
+        for (RobotInfo ri : ris){
+            if (ri.getTeam() != rc.getTeam()){
+                if (ri.getType() == UnitType.SPLASHER){
+                    if (toAttack != null && ri.getHealth() < toAttack.getHealth()){
+                        toAttack = ri;
+                    } else {
+                        toAttack = ri;
+                    }
+                } else if (toAttack == null && ri.getType() == UnitType.SOLDIER){
+                    toAttack = ri;
+                }
+            }
+        }
+
+        if (toAttack != null){
+            rc.attack(toAttack.getLocation());
+        }
+    }
+
+    public static void handleComms(RobotController rc) throws GameActionException {
+        if (rc.getRoundNum() % 15 == 0) {
+            recentMessageSenders.clear(); // very dumb way but idfc
+        }
+
+        RobotInfo[] nearbyRobots = rc.senseNearbyRobots(-1, rc.getTeam());
+
+        // check for msgs
+        // towers arent using much bytecode so idc yet
+        // note that message evals are checked before sending,
+        // so messages we recieve are guaranteed to be good.
+
+        FrontierSnapshot bestMessage = null;
+        int bestMessageEval = Integer.MIN_VALUE;
+
+        Message[] recentMsgs = rc.readMessages(-1);
+        for (Message msg : recentMsgs) {
+            // ignore ones weve already done
+            if (!recentMessageSenders.containsInt(msg.getSenderID())) {
+                recentMessageSenders.addInt(msg.getSenderID());
+                // only care abt valid, non-repeat (as far as we can tell) messages
+                FrontierSnapshot wrappedMsg = new FrontierSnapshot(msg, rc.getRoundNum());
+                // broadcast to all nearby robots IF the eval is high enough
+                int msgEval = wrappedMsg.getEvalForResponder(rc);
+                // System.out.println("^ message eval: " + Comms.evaluateWorth(rc, wrappedMsg));
+                if (msgEval > bestMessageEval) {
+                    bestMessageEval = msgEval;
+                    bestMessage = wrappedMsg;
+                }
+            }
+        }
+
+        // broadcast best message, only if its actually good
+        if (bestMessage != null) {
+            System.out.println("twr@" + rc.getLocation() + ": broadcast " + bestMessage + " (eval: " + bestMessageEval + ")");
+            for (RobotInfo ri : nearbyRobots) {
+                if (ri.getID() != bestMessage.getSenderID() && rc.canSendMessage(ri.getLocation())) {
+                    rc.sendMessage(ri.getLocation(), bestMessage.getRawContent());
+                }
+            }
+        }
+    }
+
+    static void disintegrateIfUseless(RobotController rc) throws GameActionException{
+        if (rc.getChips() > 5000 && rc.senseNearbyRobots(-1, rc.getTeam()).length > 0 && Util.getGenericTowerType(rc) == MONEY && rc.getPaint() < 50 && rc.getRoundNum() > 150 && rc.getNumberTowers() >= 8){
+            rc.disintegrate();
+            return;
         }
     }
 

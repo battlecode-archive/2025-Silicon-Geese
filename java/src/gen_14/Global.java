@@ -6,6 +6,7 @@ import java.util.Random;
 
 public class Global {
     public static final Random rng = new Random();
+
     public static final Direction[] directions = {
             Direction.NORTH,
             Direction.NORTHEAST,
@@ -16,7 +17,6 @@ public class Global {
             Direction.WEST,
             Direction.NORTHWEST,
     };
-
     public enum GenericTowerType {
         NONE,
         PAINT,

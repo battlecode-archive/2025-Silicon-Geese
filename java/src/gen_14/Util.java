@@ -138,7 +138,6 @@ public class Util {
             default: break;
         }
 
-
         // should be an unpaintable tile here
         if (mi.hasRuin()) {
             RobotInfo ri = rc.senseRobotAtLocation(ml);
