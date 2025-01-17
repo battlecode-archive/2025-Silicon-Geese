@@ -91,7 +91,7 @@ public class Splasher {
         Surroundings.updateCachedSurroundings(rc);
         Comms.checkMessagesAndUpdateBestOne(rc);
 
-        retreating = RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/2, true);
+        retreating = RobotPlayer.attemptRefill(rc, true);
         retreating |= (rc.getHealth() <= MAX_HEALTH * LOW_HEALTH_RETREAT_THRESHOLD);
 
         // TAKING SNAPSHOTS (preparing messages)
@@ -111,11 +111,8 @@ public class Splasher {
 
         handleSendingMessages(rc);
 
-        if (retreating) {
-            wanderDirection = null;
-            rc.setIndicatorString(getIndicatorString(rc));
-            return;
-        }
+        rc.setIndicatorString(getIndicatorString(rc));
+        if (retreating) return;
 
         RobotPlayer.scanRefillTower(rc);
 
@@ -126,13 +123,6 @@ public class Splasher {
 
         // MOVING N STUFF
         updateWanderTarget(rc, maxEvalDir, maxEval >= ATTACK_EVAL_THRESHOLD);
-
-        /*
-        if (wanderTarget == null) {
-            System.out.println("DSFJKKASDFDSLAKFHDASFLKJHLAKDFLKFDASFLKDASHFDSAJFHLASDKJHFLASDKJFHLAKSJDHFLKASDJHFLASKDJHFLAKSDJFHALSKDJFHLASKDJFHASLDKJFHLSKDJHFLKAJDSFHLASKDJHFLKDASJFHLAKSJDHFLKASDJFHALSKDJHFLDSFKJH");
-        }
-         */
-
         moveIfPossible(rc);
 
         rc.setIndicatorString(getIndicatorString(rc));
@@ -220,6 +210,9 @@ public class Splasher {
      *                     in a large body of ally paint, then we just go randomly)
      */
     private static void updateWanderTarget(RobotController rc, Direction maxEvalDir, boolean shouldSetNewWander) throws GameActionException {
+
+
+
         // If no current wander target:
         // Set new target in the direction of the HIGHEST-EVALUATED non-centered-on-self attack region (since this likely corresponds with a direction that most matches what this splasher’s life goal is).
         // Then, move toward wander target
@@ -233,7 +226,7 @@ public class Splasher {
             // if we have a duty (received msg that we are responding to, go!!!)
             if (Comms.currentDuty != null) {
                 wanderTarget = Comms.currentDuty.getTargetLocation();
-                // System.out.println("[updateWanderTarget]: bad atk, but we have active duty!! responding to " + Comms.currentDuty);
+                System.out.println("[updateWanderTarget]: dir is null, but we have active duty!! responding to " + Comms.currentDuty);
             } else if (wanderTarget == null) {
                 wanderTarget = pickRandomWanderTarget(rc);
             }
@@ -262,20 +255,20 @@ public class Splasher {
         // chance to go in diff direction (UNLESS RETREATING - BEELINE IF THIS IS THE CASE)
         Direction newDirection = randomizeMovement(mainDirection);
         // System.out.println("DAMPENED: supposed/actual: " + mainDirection + " / " + newDirection);
-        rc.setIndicatorString("d/t/rt/M->N/twr: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + mainDirection + "->" + newDirection + "/");
 
         MapLocation target = rc.getLocation().add(newDirection);
 
         if (wanderDirection == null){
-            if (!Navigation.bugNavBalls(rc, wanderTarget)){
+            if (!Navigation.bugNavMopperScaredyCat(rc, wanderTarget)){
                 rc.setIndicatorString("CAN T MOVE");
                 wanderTarget = pickRandomWanderTarget(rc);
             }
             else if (rc.getLocation().distanceSquaredTo(wanderTarget)<2){
                 wanderTarget = pickRandomWanderTarget(rc);
             }
+
         } else {
-            if (!Navigation.bugNavBalls(rc, target)){
+            if (!Navigation.bugNavMopperScaredyCat(rc, target)){
                 rc.setIndicatorString("CAN T MOVE");
                 pickRandomWanderTarget(rc);
             }
@@ -346,11 +339,11 @@ public class Splasher {
      */
     private static MapLocation pickRandomWanderTarget(RobotController rc) throws GameActionException {
         if (Comms.currentDuty != null) {
-            // System.out.println("[pickRandomWanderTarget] -> responding to duty: " + Comms.currentDuty + " instead of generating new random loc");
+            System.out.println("[pickRandomWanderTarget] -> responding to duty: " + Comms.currentDuty + " instead of generating new random loc");
             return Comms.currentDuty.getTargetLocation();
         }
 
-        return Navigation.returnGaussianWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
+        return Navigation.returnGaussianWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
     }
 
     /**
@@ -416,7 +409,11 @@ public class Splasher {
                 }
             }
         }
-        return 2 * numEnemyReplaceable + numNonPaintable;
+
+
+        return 2 * numEnemyReplaceable - numNonPaintable;
+
+
     }
 
     /**

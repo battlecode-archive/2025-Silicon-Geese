@@ -1,9 +1,6 @@
 package gen_14;
 
-import battlecode.common.Direction;
-import battlecode.common.GameActionException;
-import battlecode.common.MapLocation;
-import battlecode.common.RobotController;
+import battlecode.common.*;
 
 public class NewNav {
 
@@ -12,7 +9,7 @@ public class NewNav {
     static MapLocation lastObstacleFound = null; // latest obstacle I've found in my way
     static int minDistToEnemy = 99999; // minimum distance I've been to the enemy while going around an obstacle
     static MapLocation prevTarget = null; // previous target
-    static FastIntSet visited = new FastIntSet();
+    static SBSet visited = new SBSet();
 
 
     static int distance(MapLocation A, MapLocation B) {
@@ -37,10 +34,10 @@ public class NewNav {
 
         int code = getCode(rc, target);
 
-        if (visited.contains(code)) {
+        if (visited.containsInt(code)) {
             resetPathfinding();
         }
-        visited.add(code);
+        visited.addInt(code);
 
         // Update data
         prevTarget = target;
