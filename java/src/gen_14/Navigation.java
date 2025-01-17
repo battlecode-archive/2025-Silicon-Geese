@@ -1,9 +1,6 @@
 package gen_14;
 
 import battlecode.common.*;
-import fast.FastIntSet;
-
-import javax.xml.stream.Location;
 
 public class Navigation {
     static MapLocation wanderTarget;
@@ -18,9 +15,7 @@ public class Navigation {
     static MapLocation lastObstacleFound = null; // latest obstacle I've found in my way
     static int minDistToEnemy = 99999; // minimum distance I've been to the enemy while going around an obstacle
     static MapLocation prevTarget = null; // previous target
-    static FastIntSet visited = new FastIntSet();
-
-
+    static SBSet visited = new SBSet();
 
     public static final Direction[] directions = {
             Direction.NORTH,
@@ -126,10 +121,10 @@ public class Navigation {
 
         int code = getCode(rc, target);
 
-        if (visited.contains(code)) {
+        if (visited.containsInt(code)) {
             resetPathfinding();
         }
-        visited.add(code);
+        visited.addInt(code);
 
         // Update data
         prevTarget = target;
