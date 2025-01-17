@@ -11,6 +11,9 @@ public class Mopper {
     static MapInfo safeTile;
 
     public static void runMopper(RobotController rc) throws GameActionException {
+
+        Comms.checkMessagesAndUpdateBestOne(rc);
+
         // shitty mopper refill?
         RobotInfo[] ris = rc.senseNearbyRobots(2);
         for (RobotInfo ri : ris){
@@ -146,9 +149,10 @@ public class Mopper {
                     Navigation.lastLeftInBugNav = null;
                 }
             }
-
-
-            else {
+            else if (Comms.currentDuty != null) {
+                Navigation.wanderTarget = Comms.currentDuty.getTargetLocation();
+                System.out.println("[runMopper] no assignedNonTowerTile or safeTile in range, but have active duty! resp. to " + Comms.currentDuty);
+            } else {
                 Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()<30 ? 3 : 7, rc.getMapHeight()<30 ? 3 : 7);
                 Direction dir = rc.getLocation().directionTo(Navigation.wanderTarget);
                 if (rc.canSenseLocation(rc.getLocation().add(dir))) {

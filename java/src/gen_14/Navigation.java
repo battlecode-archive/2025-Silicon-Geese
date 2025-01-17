@@ -34,7 +34,12 @@ public class Navigation {
         int maxDistance = halfSize * halfSize;
 
         while (wanderTarget == null || rc.canSenseLocation(wanderTarget) || spawnLocation.distanceSquaredTo(wanderTarget) > maxDistance) {
-            wanderTarget = new MapLocation(Global.rng.nextInt(rc.getMapWidth()), Global.rng.nextInt(rc.getMapHeight()));
+            if (Comms.currentDuty != null) {
+                wanderTarget = Comms.currentDuty.getTargetLocation();
+                System.out.println("[soldier wander]: wanderTarget WAS null, but we have active duty!! responding to " + Comms.currentDuty);
+            } else {
+                wanderTarget = new MapLocation(Global.rng.nextInt(rc.getMapWidth()), Global.rng.nextInt(rc.getMapHeight()));
+            }
         }
     }
 
@@ -283,7 +288,6 @@ public class Navigation {
         if (rc.getLocation().distanceSquaredTo(target) < 2) {
             return true;
         }
-
 
         RobotInfo[] ris = rc.senseNearbyRobots(-1,  rc.getTeam().opponent());
         Direction dir = rc.getLocation().directionTo(target);

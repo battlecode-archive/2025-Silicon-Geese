@@ -28,7 +28,7 @@ public class Soldier {
 
 
 
-    public static void initSoldier(RobotController rc, boolean _zurg) throws GameActionException {
+    public static void initSoldier(RobotController rc, boolean _zurg) {
         // zerg rush?
 //        if (rc.getRoundNum() < 5) {
 //            zerg = true;
@@ -75,8 +75,9 @@ public class Soldier {
             return;
         }
 
+        // comms
+        Comms.checkMessagesAndUpdateBestOne(rc);
         MapInfo[] nearbyTiles = rc.senseNearbyMapInfos();
-
 
         towerTypeRn = Util.getTypeTowerToBuild(rc, assignedRuin);
         if (rc.getPaint()>5){
@@ -169,12 +170,19 @@ public class Soldier {
 
 
         // assign wander target
+        // PRIORITIES:
+        // 1. ruins
+        // 2. frontier (if available)
+        // 3. boredom (wander aimlessly and stare into the abyss)
         if (Navigation.wanderTarget == null) {
             int spreadOutOrCenter = Global.rng.nextInt(2);
             if (assignedRuin != null){
                 Navigation.biasedWander(rc, assignedRuin.getMapLocation(), 5, 5);
             } else {
-                if (spreadOutOrCenter == 0 && rc.getRoundNum() > 40){
+                if (Comms.currentDuty != null) {
+                    Navigation.wanderTarget = Comms.currentDuty.getTargetLocation();
+                    System.out.println("[runSoldier]: no assigned ruin, but we have active duty!! responding to " + Comms.currentDuty);
+                } else if (spreadOutOrCenter == 0 && rc.getRoundNum() > 40){
                     Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
                 } else {
                     Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth(), rc.getMapHeight());
@@ -287,8 +295,6 @@ public class Soldier {
                     rc.attack(Navigation.wanderTarget);
                 }
             }
-
-            return;
         }
     }
 

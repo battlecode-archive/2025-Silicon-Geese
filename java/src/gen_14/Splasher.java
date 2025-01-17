@@ -111,8 +111,11 @@ public class Splasher {
 
         handleSendingMessages(rc);
 
-        rc.setIndicatorString(getIndicatorString(rc));
-        if (retreating) return;
+        if (retreating) {
+            wanderDirection = null;
+            rc.setIndicatorString(getIndicatorString(rc));
+            return;
+        }
 
         RobotPlayer.scanRefillTower(rc);
 
@@ -210,9 +213,6 @@ public class Splasher {
      *                     in a large body of ally paint, then we just go randomly)
      */
     private static void updateWanderTarget(RobotController rc, Direction maxEvalDir, boolean shouldSetNewWander) throws GameActionException {
-
-
-
         // If no current wander target:
         // Set new target in the direction of the HIGHEST-EVALUATED non-centered-on-self attack region (since this likely corresponds with a direction that most matches what this splasher’s life goal is).
         // Then, move toward wander target
@@ -226,7 +226,7 @@ public class Splasher {
             // if we have a duty (received msg that we are responding to, go!!!)
             if (Comms.currentDuty != null) {
                 wanderTarget = Comms.currentDuty.getTargetLocation();
-                System.out.println("[updateWanderTarget]: dir is null, but we have active duty!! responding to " + Comms.currentDuty);
+                // System.out.println("[updateWanderTarget]: bad atk, but we have active duty!! responding to " + Comms.currentDuty);
             } else if (wanderTarget == null) {
                 wanderTarget = pickRandomWanderTarget(rc);
             }
@@ -339,7 +339,7 @@ public class Splasher {
      */
     private static MapLocation pickRandomWanderTarget(RobotController rc) throws GameActionException {
         if (Comms.currentDuty != null) {
-            System.out.println("[pickRandomWanderTarget] -> responding to duty: " + Comms.currentDuty + " instead of generating new random loc");
+            // System.out.println("[pickRandomWanderTarget] -> responding to duty: " + Comms.currentDuty + " instead of generating new random loc");
             return Comms.currentDuty.getTargetLocation();
         }
 
@@ -409,11 +409,7 @@ public class Splasher {
                 }
             }
         }
-
-
-        return 2 * numEnemyReplaceable - numNonPaintable;
-
-
+        return 2 * numEnemyReplaceable + numNonPaintable;
     }
 
     /**
