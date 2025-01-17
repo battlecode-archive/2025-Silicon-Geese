@@ -94,6 +94,7 @@ public class Splasher {
         retreating = RobotPlayer.attemptRefill(rc, true);
         retreating |= (rc.getHealth() <= MAX_HEALTH * LOW_HEALTH_RETREAT_THRESHOLD);
 
+        // TAKING SNAPSHOTS (preparing messages)
         // taking snapshots of the farthest depths of enemy territory we have explored.
         // if we are not retreating/still pushing forward/exploring, dont take snapshots YET (we will eventually),
         // no point doing it every round, thats just a waste of bytecode.
@@ -101,11 +102,9 @@ public class Splasher {
         // also if the new snapshot is rlly bad (bad .getEvalForSelf()), then dont even save it
         if (retreating) {
             // if in here:
-            boolean gotBetterSnapshot = Comms.updateFrontierSnapshotIfGood(rc, RobotPlayer.nearbyRefillTower);
-
+            boolean gotBetterSnapshot = Comms.updateFrontierSnapshotIfBetter(rc, RobotPlayer.nearbyRefillTower);
             if (gotBetterSnapshot) {
-                rc.setIndicatorString("NEW:" + Comms.currentStoredSnapshot);
-                System.out.println("SPLASHER @ " + rc.getLocation() + "constructed NEW report: " + Comms.currentStoredSnapshot);
+                System.out.println("SPLASHER @ " + rc.getLocation() + " took snapshot: " + Comms.currentStoredSnapshot);
                 towersContacted.clear();
             }
         }
@@ -125,6 +124,7 @@ public class Splasher {
         // MOVING N STUFF
         updateWanderTarget(rc, maxEvalDir, maxEval >= ATTACK_EVAL_THRESHOLD);
         moveIfPossible(rc);
+
         rc.setIndicatorString(getIndicatorString(rc));
     }
 

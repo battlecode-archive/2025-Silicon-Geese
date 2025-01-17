@@ -82,7 +82,7 @@ public class Comms {
      * Protocol is on google doc
      * @return true if the curr snapshot was replaced w/ a better one, false if curr one stays
      */
-    public static boolean updateFrontierSnapshotIfGood(RobotController rc, RobotInfo intendedRetreatTower) {
+    public static boolean updateFrontierSnapshotIfBetter(RobotController rc, RobotInfo intendedRetreatTower) throws GameActionException {
         int msg = 0;
         msg |= 1 << 31;
 
@@ -122,10 +122,8 @@ public class Comms {
         msg |= farthestEnemyTile.y << 19;
 
         int numEnemyRobotsSpotted = 0;
-        for (RobotInfo ri : rc.senseNearbyRobots()) {
-            if (ri.getTeam() != rc.getTeam()) {
-                numEnemyRobotsSpotted++;
-            }
+        for (RobotInfo ri : rc.senseNearbyRobots(-1, rc.getTeam().opponent())) {
+            numEnemyRobotsSpotted++;
         }
 
         // max out at 6 bits so they dont corrupt location data
