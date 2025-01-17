@@ -1,4 +1,4 @@
-package gen_12_5;
+package gen_12;
 
 import battlecode.common.*;
 

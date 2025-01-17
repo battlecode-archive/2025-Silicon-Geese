@@ -1,4 +1,4 @@
-package gen_12_5;
+package gen_15;
 
 import battlecode.common.*;
 
@@ -10,13 +10,35 @@ public class Navigation {
 
     public static final int maxRotations = 3;
 
+    // last 8 positions for epic gaming bugnav
+    static MapLocation[] prevPositions = new MapLocation[8];
+
+    public static void resetPrevPositions(){
+        for (int i = 8; --i >= 0;){
+            prevPositions[i] = null;
+        }
+    }
+
+    public static void pushPrevPositions(RobotController rc, MapLocation target) throws GameActionException{
+
+    }
+    // use this for all movement? so that prevPositions gets updated
+    public static void superCowBugNav(RobotController rc){
+
+    }
+
     public static void wander(RobotController rc) throws GameActionException {
 
         int halfSize = Math.max(rc.getMapHeight(), rc.getMapWidth()) / 2;
         int maxDistance = halfSize * halfSize;
 
         while (wanderTarget == null || rc.canSenseLocation(wanderTarget) || spawnLocation.distanceSquaredTo(wanderTarget) > maxDistance) {
-            wanderTarget = new MapLocation(Global.rng.nextInt(rc.getMapWidth()), Global.rng.nextInt(rc.getMapHeight()));
+            if (Comms.currentDuty != null) {
+                wanderTarget = Comms.currentDuty.getTargetLocation();
+                System.out.println("[soldier wander]: wanderTarget WAS null, but we have active duty!! responding to " + Comms.currentDuty);
+            } else {
+                wanderTarget = new MapLocation(Global.rng.nextInt(rc.getMapWidth()), Global.rng.nextInt(rc.getMapHeight()));
+            }
         }
     }
 
@@ -43,22 +65,10 @@ public class Navigation {
 
     }
 
-
-
-    /**
-     * Surprisingly decent bugNav, prevents loops by checking if it's going back to the last position it was at.
-     * @param rc
-     * @param target
-     * @return
-     * @throws GameActionException
-     */
-    public static boolean bugNav(RobotController rc, MapLocation target) throws GameActionException {
-        //future
-        // keep turning right whenever colliding
-        // keep track of previous tiles just in case so that you don't try to go back to bad palce
-
+    public static boolean bugNavBalls(RobotController rc, MapLocation target) throws GameActionException {
         Direction dir = rc.getLocation().directionTo(target);
         MapLocation endPoint = rc.getLocation().add(dir);
+
         if (rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav)) {
             lastLeftInBugNav = rc.getLocation();
             rc.move(dir);
@@ -79,9 +89,70 @@ public class Navigation {
     }
 
 
+    /**
+     * Surprisingly decent bugNav, prevents loops by checking if it's going back to the last position it was at.
+     * @param rc
+     * @param target
+     * @return
+     * @throws GameActionException
+     */
+    public static boolean bugNav(RobotController rc, MapLocation target) throws GameActionException {
+        Direction dir = rc.getLocation().directionTo(target);
+        MapLocation endPoint = rc.getLocation().add(dir);
+        RobotInfo[] ris = rc.senseNearbyRobots(-1);
+        boolean enemy = false;
+        for (RobotInfo ri : ris){
+            boolean enemyCheck = (ri.getTeam() == rc.getTeam() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
+            if (enemyCheck){
+                enemy = true;
+                break;
+            }
+        }
+        if (!enemy && rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav)) {
+            lastLeftInBugNav = rc.getLocation();
+            rc.move(dir);
+            return true;
+        } else {
+            Direction rotating = dir;
+            endPoint = rc.getLocation().add(rotating);
+            enemy = false;
+            for (int i = maxRotations; --i >= 0;) {
+                for (RobotInfo ri : ris){
+                    boolean enemyCheck = (ri.getTeam() == rc.getTeam() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
+                    if (enemyCheck){
+                        enemy = true;
+                        break;
+                    }
+                }
+
+                rotating = rotating.rotateRight();
+                endPoint = rc.getLocation().add(rotating);
+                if(!enemy && rc.canMove(rotating)) {
+                    lastLeftInBugNav = rc.getLocation();
+                    rc.move(rotating);
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+
     public static boolean bugNavAvoidEnemy(RobotController rc, MapLocation target) throws GameActionException {
         Direction dir = rc.getLocation().directionTo(target);
         MapLocation endPoint = rc.getLocation().add(dir);
+
+//        RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+//        boolean enemy = false;
+//        for (RobotInfo ri : ris){
+//            boolean enemyCheck = (ri.getTeam() == rc.getTeam() && ri.getType().isRobotType() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
+//            if (enemyCheck){
+//                enemy = true;
+//                break;
+//            }
+//        }
+
         if (rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav) && !rc.senseMapInfo(endPoint).getPaint().isEnemy()) {
             lastLeftInBugNav = rc.getLocation();
             rc.move(dir);
@@ -93,8 +164,10 @@ public class Navigation {
                 endPoint = rc.getLocation().add(rotating);
                 if (endPoint.x < 0 || endPoint.x > rc.getMapWidth()-1) continue;
                 if (endPoint.y < 0 || endPoint.y > rc.getMapHeight()-1) continue;
+
+
                 MapInfo sensedEndpoint = rc.senseMapInfo(endPoint);
-                if(rc.canMove(rotating) && !sensedEndpoint.getPaint().isEnemy()) {
+                if(!endPoint.equals(lastLeftInBugNav) && rc.canMove(rotating) && !sensedEndpoint.getPaint().isEnemy()) {
                     if (sensedEndpoint.getPaint() != PaintType.EMPTY || rc.getPaint() > 5){
                         lastLeftInBugNav = rc.getLocation();
                         rc.move(rotating);
@@ -140,18 +213,19 @@ public class Navigation {
         }
 
 
-        RobotInfo[] ris = rc.senseNearbyRobots(-1,  rc.getTeam().opponent());
+        RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
         Direction dir = rc.getLocation().directionTo(target);
-        boolean enemyTower = false;
+        boolean enemy = false;
         MapLocation endPoint = rc.getLocation().add(dir);
         for (RobotInfo ri : ris){
-            if (ri.getType().isTowerType() && endPoint.distanceSquaredTo(ri.getLocation()) <= ri.getType().actionRadiusSquared){
-                enemyTower = true;
+            boolean enemyCheck = (ri.getTeam() != rc.getTeam() && ri.getType().isTowerType() && endPoint.distanceSquaredTo(ri.getLocation()) <= ri.getType().actionRadiusSquared) || (ri.getTeam() == rc.getTeam() && ri.getType().isRobotType() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
+            if (enemyCheck){
+                enemy = true;
                 break;
             }
         }
 
-        if (!enemyTower && rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav) && rc.senseMapInfo(endPoint).getPaint().isAlly()) {
+        if (!enemy && rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav) && rc.senseMapInfo(endPoint).getPaint().isAlly()) {
             lastLeftInBugNav = rc.getLocation();
             rc.move(dir);
             return true;
@@ -160,25 +234,21 @@ public class Navigation {
             for (int i = maxRotations; --i >= 0;) {
                 rotating = rotating.rotateRight();
                 endPoint = rc.getLocation().add(rotating);
-                enemyTower = false;
+                enemy = false;
                 for (RobotInfo ri : ris){
-                    if (ri.getType().isTowerType() && endPoint.distanceSquaredTo(ri.getLocation()) <= ri.getType().actionRadiusSquared){
-                        enemyTower = true;
+                    boolean enemyCheck = (ri.getTeam() != rc.getTeam() && ri.getType().isTowerType() && endPoint.distanceSquaredTo(ri.getLocation()) <= ri.getType().actionRadiusSquared) || (ri.getTeam() == rc.getTeam() && ri.getType().isRobotType() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
+                    if (enemyCheck){
+                        enemy = true;
                         break;
                     }
                 }
-                if(!enemyTower && rc.canMove(rotating) && rc.senseMapInfo(endPoint).getPaint().isAlly()) {
+                if(!enemy && rc.canMove(rotating) && rc.senseMapInfo(endPoint).getPaint().isAlly()) {
                     lastLeftInBugNav = rc.getLocation();
                     rc.move(rotating);
                     return true;
                 }
             }
         }
-
         return false;
     }
-
-
-
-
 }

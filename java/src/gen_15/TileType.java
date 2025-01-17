@@ -1,6 +1,4 @@
-
-package gen_12_5;
-
+package gen_15;
 
 public enum TileType {
     EMPTY(0b000),
