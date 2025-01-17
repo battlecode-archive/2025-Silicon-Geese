@@ -126,6 +126,13 @@ public class Splasher {
 
         // MOVING N STUFF
         updateWanderTarget(rc, maxEvalDir, maxEval >= ATTACK_EVAL_THRESHOLD);
+
+        /*
+        if (wanderTarget == null) {
+            System.out.println("DSFJKKASDFDSLAKFHDASFLKJHLAKDFLKFDASFLKDASHFDSAJFHLASDKJHFLASDKJFHLAKSJDHFLKASDJHFLASKDJHFLAKSDJFHALSKDJFHLASKDJFHASLDKJFHLSKDJHFLKAJDSFHLASKDJHFLKDASJFHLAKSJDHFLKASDJFHALSKDJHFLDSFKJH");
+        }
+         */
+
         moveIfPossible(rc);
 
         rc.setIndicatorString(getIndicatorString(rc));
@@ -267,7 +274,6 @@ public class Splasher {
             else if (rc.getLocation().distanceSquaredTo(wanderTarget)<2){
                 wanderTarget = pickRandomWanderTarget(rc);
             }
-
         } else {
             if (!Navigation.bugNavBalls(rc, target)){
                 rc.setIndicatorString("CAN T MOVE");

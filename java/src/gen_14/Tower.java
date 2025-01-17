@@ -85,7 +85,8 @@ public class Tower {
         upgradeTower(rc);
 
         // Basic Area of Effect attack each turn
-        rc.attack(null);
+        if (rc.canAttack(null))
+            rc.attack(null);
 
         RobotInfo toAttack = null;
 
@@ -105,7 +106,7 @@ public class Tower {
             }
         }
 
-        if (toAttack != null){
+        if (toAttack != null && rc.canAttack(toAttack.getLocation())){
             rc.attack(toAttack.getLocation());
         }
     }
