@@ -115,7 +115,7 @@ public class Mopper {
                     rc.setIndicatorString("line 105");
                 }
             } else if (assignedNonTowerTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) >= 1) {
-                if (!Navigation.bugNav(rc, safeTile.getMapLocation())) {
+                if (!Navigation.weightedBugNav(rc, safeTile.getMapLocation())) {
 //                    rc.setIndicatorString("safetile " + safeTile.toString());
                     safeTile = null;
                     Navigation.lastLeftInBugNav = null;

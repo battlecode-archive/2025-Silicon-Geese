@@ -211,18 +211,6 @@ public class Splasher {
      */
     private static void updateWanderTarget(RobotController rc, Direction maxEvalDir, boolean shouldSetNewWander) throws GameActionException {
 
-        // if paint is low: set wander target to memorized paint tower, set retreat = true
-//        if (rc.getPaint() < RETREAT_PAINT_THRESHOLD * rc.getType().paintCapacity) {
-//            wanderTarget = retreatTower;
-//            retreating = true;
-//        } else {
-//            if (retreating){
-//                wanderTarget = pickRandomWanderTarget(rc);
-//            }
-//            retreating = false;
-//
-//        }
-
 
 
         // If no current wander target:
@@ -425,9 +413,7 @@ public class Splasher {
 
         return 2 * numEnemyReplaceable - numNonPaintable;
 
-//        return isAggressive?
-//                2*numEnemyReplaceable + numEmpty - numNonPaintable :
-//                numEnemyReplaceable + 2*numEmpty - numNonPaintable;
+
     }
 
     /**
