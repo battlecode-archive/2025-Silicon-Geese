@@ -10,20 +10,16 @@ public class Mopper {
     static MapInfo assignedNonTowerTile;
     static MapInfo safeTile;
 
-    static int[] swingCheck = new int[4];
-
     public static void runMopper(RobotController rc) throws GameActionException {
 
-        Comms.checkMessagesAndUpdateBestOne(rc);
+        Comms.checkMessagesAndUpdateMemory(rc);
 
         // shitty mopper refill?
-        RobotPlayer.scanRefillTower(rc);
-        // crappy mopper refill?
-        RobotInfo[] ris = rc.senseNearbyRobots(2);
-        for (RobotInfo ri : ris){
-            if (ri.getType().isRobotType()){
-                int transferAmount = Math.min(rc.getPaint()-50, ri.getType().paintCapacity-ri.getPaintAmount());
-                if (transferAmount > 20){
+        RobotInfo[] nearbyTransferTargets = rc.senseNearbyRobots(2, rc.getTeam());
+        for (RobotInfo ri : nearbyTransferTargets){
+            if (ri.getType() == UnitType.SOLDIER){
+                int transferAmount = Math.min(rc.getPaint()-15, ri.getType().paintCapacity-ri.getPaintAmount());
+                if (transferAmount > 0){
                     if (rc.canTransferPaint(ri.getLocation(), transferAmount)){
                         rc.transferPaint(ri.getLocation(), transferAmount);
                     }
@@ -31,56 +27,14 @@ public class Mopper {
             }
         }
 
-        if (rc.isActionReady()){
-            // attack!
-            // iterate through directions?
-            RobotInfo[] swingables = rc.senseNearbyRobots(2, rc.getTeam().opponent());
-            int swingableLength = swingables.length;
-            for (int i = swingableLength; --i >= 0;){
-                if (swingables[i].getLocation().x > rc.getLocation().x){
-                    swingCheck[1]++; // right side
-                } else if (swingables[i].getLocation().x < rc.getLocation().x){
-                    swingCheck[3]++; // left side
-                }
-
-                if (swingables[i].getLocation().y > rc.getLocation().y){
-                    swingCheck[0]++; // above
-                } else if (swingables[i].getLocation().y < rc.getLocation().y){
-                    swingCheck[2]++; // below
-                }
-            }
-            int maxIndex = 3;
-            for (int i = 3; --i>=0;){
-                if (swingCheck[i] > swingCheck[maxIndex]){
-                    maxIndex = i;
-                }
-            }
-//            if (swingCheck[maxIndex] <= 0) maxIndex = 10; // make it out of bounds so that we don't try to attack
-
-            if (swingCheck[maxIndex]>0){
-                if (rc.canAttack(rc.getLocation().add(Global.directions[maxIndex*2]))){
-                    rc.attack(rc.getLocation().add(Global.directions[maxIndex*2]));
-                } else {
-                    for (int i = 4; --i>=0;){
-                        if (swingCheck[i] > 0 && rc.canAttack(rc.getLocation().add(Global.directions[i*2]))) {
-                            rc.attack(rc.getLocation().add(Global.directions[i*2]));
-                            break;
-                        }
-                    }
-                }
-            }
-
-            swingCheck[0] = 0; swingCheck[1] = 0; swingCheck[2] = 0; swingCheck[3] = 0;
+        RobotInfo[] nearbyAllies = rc.senseNearbyRobots(-1, rc.getTeam());
+        for (RobotInfo ri : nearbyAllies) {
+            Comms.suggestPaintTowerLocToTower(rc, ri.getLocation());
         }
 
-
-
-
-        if(RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/2,  true)){
+        if(RobotPlayer.attemptRefill(rc, true)){
             return;
         };
-
-
 
         if (rc.isMovementReady()) {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
@@ -103,7 +57,7 @@ public class Mopper {
             boolean overrideFoundTile= false;
             boolean foundTile = false;
 
-            ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+            nearbyTransferTargets = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
 
             for (MapInfo mapInfo : mapInfos) {
                 if (mapInfo.getPaint().isAlly()) {
@@ -127,14 +81,14 @@ public class Mopper {
                     }
                     if (!overrideFoundTile){
                         boolean enemyTower = false;
-                        for (RobotInfo ri : ris){
+                        for (RobotInfo ri : nearbyTransferTargets){
                             if (ri.getType().isTowerType() && ri.getLocation().distanceSquaredTo(mapInfo.getMapLocation())<ri.getType().actionRadiusSquared){
                                 enemyTower = true;
                                 break;
                             }
                         }
 
-                        if (tempTile != null && !enemyTower && mapInfo.getPaint().isEnemy() && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(tempTile.getMapLocation())){
+                        if (tempTile != null && !enemyTower && mapInfo.getPaint() != PaintType.EMPTY && mapInfo.getPaint().isEnemy() && !mapInfo.hasRuin() && mapInfo.isPassable() && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(tempTile.getMapLocation())){
                             tempTile = mapInfo;
                             foundTile = true;
                         } else if (tempTile == null) {
@@ -169,7 +123,7 @@ public class Mopper {
                     rc.setIndicatorString("line 105");
                 }
             } else if (assignedNonTowerTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) >= 1) {
-                if (!Navigation.bugNav(rc, safeTile.getMapLocation())) {
+                if (!Navigation.weightedBugNav(rc, safeTile.getMapLocation())) {
 //                    rc.setIndicatorString("safetile " + safeTile.toString());
                     safeTile = null;
                     Navigation.lastLeftInBugNav = null;
@@ -187,8 +141,7 @@ public class Mopper {
 
                 if (rc.canSenseLocation(assignedNonTowerTile.getMapLocation()) && rc.canSenseLocation(rc.getLocation().add(dir))){
                     if(rc.senseMapInfo(rc.getLocation().add(dir)).getPaint().isAlly()) {
-                        // don't move into it immediately?
-                        if(rc.isActionReady() && !Navigation.bugNavMopperScaredyCat(rc, assignedNonTowerTile.getMapLocation())){
+                        if(!Navigation.bugNavMopperScaredyCat(rc, assignedNonTowerTile.getMapLocation())){
 //                            rc.setIndicatorString("line 122");
                             assignedNonTowerTile = null;
                             Navigation.lastLeftInBugNav = null;
@@ -201,14 +154,15 @@ public class Mopper {
                     Navigation.lastLeftInBugNav = null;
                 }
             }
-            else if (Comms.currentDuty != null) {
-                Navigation.wanderTarget = Comms.currentDuty.getTargetLocation();
-                System.out.println("[runMopper] no assignedNonTowerTile or safeTile in range, but have active duty! resp. to " + Comms.currentDuty);
-            } else {
-                Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
+            else if (Memory.currentDuty != null) {
+                Navigation.wanderTarget = Memory.currentDuty.getTargetLocation();
+                // System.out.println("[runMopper] no assignedNonTowerTile or safeTile in range, but have active duty! resp. to " + Memory.currentDuty);
+            }
+            else {
+                Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()<30 ? 3 : 7, rc.getMapHeight()<30 ? 3 : 7);
                 Direction dir = rc.getLocation().directionTo(Navigation.wanderTarget);
                 if (rc.canSenseLocation(rc.getLocation().add(dir))) {
-                    if (!Navigation.bugNavAvoidEnemy(rc, Navigation.wanderTarget)){
+                    if (!Navigation.bugNavMopperScaredyCat(rc, Navigation.wanderTarget)){
 //                        rc.setIndicatorString("line 137");
                         Navigation.wanderTarget = null;
                         Navigation.lastLeftInBugNav = null;
@@ -232,6 +186,8 @@ public class Mopper {
                     Navigation.lastLeftInBugNav = null;
                 }
             }
+
+            RobotPlayer.scanRefillTower(rc);
         }
     }
 

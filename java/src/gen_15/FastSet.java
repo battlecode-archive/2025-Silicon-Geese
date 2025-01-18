@@ -11,23 +11,23 @@ public class FastSet {
     public boolean containsLocation(MapLocation tile) {
         return _contains(encodeTile(tile));
     }
+    public boolean removeLocation(MapLocation tile) {
+        return _remove(encodeTile(tile));
+    }
 
     public boolean addInt(int num) {
-        String asStr = String.valueOf((char) num);
-        if (set.indexOf(asStr) == -1) {
-            set.append(asStr);
-            return true;
-        }
-        return false;
+        return _add((char) num);
     }
     public boolean containsInt(int num) {
-        return set.indexOf(String.valueOf((char) num)) != -1;
+        return _contains((char) num);
+    }
+    public boolean removeInt(int num) {
+        return _remove((char) num);
     }
 
     public void clear() {
         this.set = new StringBuilder();
     }
-
     private boolean _add(char encoded) {
         String asStr = String.valueOf(encoded);
         if (set.indexOf(asStr) == -1) {
@@ -38,6 +38,12 @@ public class FastSet {
     }
     private boolean _contains(char encoded) {
         return set.indexOf(String.valueOf(encoded)) != -1;
+    }
+    private boolean _remove(char encoded) {
+        int index = set.indexOf(String.valueOf(encoded));
+        if (index < 0) return false;
+        set.deleteCharAt(index);
+        return true;
     }
 
     public char encodeTile(MapLocation tile) {

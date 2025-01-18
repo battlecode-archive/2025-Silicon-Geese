@@ -8,7 +8,9 @@ public class Splasher {
 
     public static final Random rng = new Random();
 
+    public static final int MAX_PAINT = 300;
     public static final int MAX_HEALTH = 150;
+    public static final float LOW_PAINT_RETREAT_THRESHOLD = 0.2f;
     public static final float LOW_HEALTH_RETREAT_THRESHOLD = 0.3f;
 
     public static final int[] SPLASHER_OVERWRITEABLE_IDXS = {
@@ -25,16 +27,31 @@ public class Splasher {
     }; // offset by these amounts (from attack center) when
     // scanning for already-painted tiles that the splasher CANNOT overwrite enemy paint (can only paint empty tiles)
 
-    public static final Direction[] EVAL_ORDER = {
-            Direction.WEST,
-            Direction.NORTHWEST,
+    public static final int[] ALL_SPLASHER_ATTACKABLE_IDXS = {
+                           -36,
+                      -28, -27, -26,
+                 -20, -19, -18, -17, -16,
+            -12, -11, -10,  -9,  -8,  -7,  -6,
+        -4,  -3,  -2,  -1,   0,   1,   2,   3,   4,
+              6,   7,   8,   9,  10,  11,  12,
+                  16,  17,  18,  19,  20,
+                       26,  27,  28,
+                            36,
+    };
+
+    public static final int[] ALL_SPLASHER_ATTACK_CENTER_IDXS = {
+                 -18,
+            -10,  -9,  -8,
+        -2,  -1,   0,   1,   2,
+              8,   9,  10,
+                  18,
+    };
+    public static final Direction[] SPLASHER_ATTACK_CENTER_DIRECTIONS = {
             Direction.NORTH,
-            Direction.NORTHEAST,
-            Direction.EAST,
-            Direction.SOUTHEAST,
+            Direction.NORTHWEST, Direction.NORTH, Direction.NORTHEAST,
+            Direction.WEST, Direction.WEST, Direction.CENTER, Direction.EAST, Direction.EAST,
+            Direction.SOUTHWEST, Direction.SOUTH, Direction.SOUTHEAST,
             Direction.SOUTH,
-            Direction.SOUTHWEST,
-            Direction.CENTER
     };
 
     // vv TUNABLE PARAMETERS ///////////////////////////////////////
@@ -43,13 +60,16 @@ public class Splasher {
     public static final float AGGRESSIVE_CHANCE = 0.5f;
 
     /** threshold below which the splasher wont attack anything (even if it can), and instead wanders */
-    public static final int ATTACK_EVAL_THRESHOLD = 8;
+    public static final int ATTACK_EVAL_THRESHOLD = 12;
+
+    /** Bonus eval added to attack eval if the attack center is a ruin */
+    public static final int SPLASHING_ON_RUINS_BONUS = 15;
 
     public static final int MIN_PAINT_TO_ATTACK = 60;
 
     /** how close we need to be (tiles^2) from our wanderTarget/duty target location
      * to change off of it/set a new goal */
-    public static final int DIST_TO_TARGET_TO_CHANGE_OFF = 2;
+    public static final int DIST_TO_TARGET_TO_CHANGE_OFF = 4;
 
     /**
      * prefix-sum thresholds for randomly altering the direction of movement.
@@ -65,11 +85,16 @@ public class Splasher {
 
     // ^^ TUNABLE PARAMETERS ///////////////////////////////////////
 
-    /** `True`: aggressive splasher. `False`: exploratory splasher. See google doc section "Splasher Strat #2" */
+    /** `True`: aggressive splasher. `False`: exploratory splasher. */
     public static boolean isAggressive = true;
 
-    /** Stores locations of the towers that have already received the message we currently have */
-    public static FastSet towersContacted = new FastSet();
+    public static MapLocation targetRuin = null;
+
+    /** Stores locations of the towers that have receieved our curr frontier msg */
+    public static FastSet towersContactedAboutFrontier = new FastSet();
+
+    /* stores locs of towers that have been gossiped to */
+    public static FastSet towersContactedAboutPaintTowers = new FastSet();
 
     public static boolean retreating = false; // = true means we dont care about wanderTarget or Dir, we prioritize going back to retreatTower
     public static MapLocation wanderTarget;
@@ -89,10 +114,15 @@ public class Splasher {
     public static void runSplasher(RobotController rc) throws GameActionException {
 
         Surroundings.updateCachedSurroundings(rc);
-        Comms.checkMessagesAndUpdateBestOne(rc);
+        Comms.checkMessagesAndUpdateMemory(rc);
+        RobotPlayer.scanRefillTower(rc);
 
-        retreating = RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/2, true);
-        retreating |= (rc.getHealth() <= MAX_HEALTH * LOW_HEALTH_RETREAT_THRESHOLD);
+        retreating = RobotPlayer.attemptRefill(rc, true);
+        // System.out.println("[0]: rt: " + retreating);
+        // retreating |= (rc.getPaint() <= MAX_PAINT * LOW_PAINT_RETREAT_THRESHOLD);
+        // System.out.println("[1]: rt: " + retreating);
+        // retreating |= (rc.getHealth() <= MAX_HEALTH * LOW_HEALTH_RETREAT_THRESHOLD);
+        // System.out.println("[2]: rt: " + retreating);
 
         // TAKING SNAPSHOTS (preparing messages)
         // taking snapshots of the farthest depths of enemy territory we have explored.
@@ -102,84 +132,110 @@ public class Splasher {
         // also if the new snapshot is rlly bad (bad .getEvalForSelf()), then dont even save it
         if (retreating) {
             // if in here:
-            boolean gotBetterSnapshot = Comms.updateFrontierSnapshotIfBetter(rc, RobotPlayer.nearbyRefillTower);
+            boolean gotBetterSnapshot = Memory.updateFrontierSnapshotIfBetter(rc, Memory.nearbyRefillTower);
             if (gotBetterSnapshot) {
-                System.out.println("SPLASHER @ " + rc.getLocation() + " took snapshot: " + Comms.currentStoredSnapshot);
-                towersContacted.clear();
+                System.out.println("SPLASHER @ " + rc.getLocation() + " got better snapshot: " + Memory.currentStoredSnapshot);
+                towersContactedAboutFrontier.clear();
             }
         }
 
         handleSendingMessages(rc);
 
-        if (retreating) {
-            wanderDirection = null;
-            rc.setIndicatorString(getIndicatorString(rc));
-            return;
-        }
+        //rc.setIndicatorString(getIndicatorString(rc));
+        if (retreating) return;
 
-        RobotPlayer.scanRefillTower(rc);
+        if (targetRuin == null) {
+            MapLocation[] nearbyRuins = rc.senseNearbyRuins(-1);
+
+            // finding the first ruin that hasnt already been splashed
+            for (int i = nearbyRuins.length; --i >= 0;) {
+                if (!Util.isRuinClaimed(rc, nearbyRuins[i])) {
+                    targetRuin = nearbyRuins[i];
+                    break;
+                }
+            }
+        }
 
         // ATTACKING
+        // attackResult is [
+        //      maxEval,
+        //      index in SPLASHER_ATTACK_CENTER_DIRECTIONS of attack-center that produced that eval
+        // ];
         int[] attackResult = handleAttacking(rc);
         int maxEval = attackResult[0];
-        Direction maxEvalDir = attackResult[1] == -1? null : Direction.DIRECTION_ORDER[attackResult[1]];
+        Direction maxEvalDir = SPLASHER_ATTACK_CENTER_DIRECTIONS[attackResult[1]];
+
+        // if close enough to targetRuin, remove
+        // "close enough": within attacking distance
+        // make sure this is after attacking, so we get a chance to attack the ruin if its good.
+        if (targetRuin != null) {
+            if (rc.getLocation().distanceSquaredTo(targetRuin) <= 4) {
+                targetRuin = null;
+            }
+        }
 
         // MOVING N STUFF
-        updateWanderTarget(rc, maxEvalDir, maxEval >= ATTACK_EVAL_THRESHOLD);
-
-        /*
-        if (wanderTarget == null) {
-            System.out.println("DSFJKKASDFDSLAKFHDASFLKJHLAKDFLKFDASFLKDASHFDSAJFHLASDKJHFLASDKJFHLAKSJDHFLKASDJHFLASKDJHFLAKSDJFHALSKDJFHLASKDJFHASLDKJFHLSKDJHFLKAJDSFHLASKDJHFLKDASJFHLAKSJDHFLKASDJFHALSKDJHFLDSFKJH");
-        }
-         */
-
+        updateMovementGoals(rc, maxEvalDir, maxEval >= ATTACK_EVAL_THRESHOLD);
         moveIfPossible(rc);
+
         rc.setIndicatorString(getIndicatorString(rc));
     }
 
     private static void handleSendingMessages(RobotController rc) throws GameActionException {
         // sending message to towers if any are in reach
-        if (Comms.currentStoredSnapshot != null
-                && Comms.currentStoredSnapshot.isUnexpired(rc.getRoundNum())) {
+        if (Memory.currentStoredSnapshot != null
+        && Memory.currentStoredSnapshot.isUnexpired(rc.getRoundNum())) {
 
-            if (Comms.currentSnapshotEval >= Comms.GOOD_MESSAGE_EVAL_THRESHOLD) {
-                Comms.currentStoredSnapshot.updateAge(rc.getRoundNum());
+            if (Memory.currentSnapshotEval >= FrontierSnapshot.GOOD_MESSAGE_EVAL_THRESHOLD) {
 
-                // System.out.println("GOOD MSG!");
-
+                Memory.currentStoredSnapshot.updateAge(rc.getRoundNum());
                 for (RobotInfo ri : rc.senseNearbyRobots(-1, rc.getTeam())) {
 
                     // only attempt send if 1. is legal, 2. twr hasnt already heard us, 3. msg is actually good
-                    if (rc.canSendMessage(ri.getLocation()) && !towersContacted.containsLocation(ri.getLocation())) {
-                        rc.sendMessage(ri.getLocation(), Comms.currentStoredSnapshot.rawContent);
-                        towersContacted.addLocation(ri.getLocation());
+                    if (rc.canSendMessage(ri.getLocation())) {
+
+                        // send frontier msg. prioritize this
+                        if (!towersContactedAboutFrontier.containsLocation(ri.getLocation())) {
+                            rc.sendMessage(ri.getLocation(), Memory.currentStoredSnapshot.rawContent);
+                            towersContactedAboutFrontier.addLocation(ri.getLocation());
+                        }
+
+                        // gossip abt paint towres last. kinda unimporatnt,
+                        // cuz other splashers can do it too and the info barely ever changes.
+                        if (!towersContactedAboutPaintTowers.containsLocation(ri.getLocation())) {
+                            Comms.suggestPaintTowerLocToTower(rc, ri.getLocation());
+                            towersContactedAboutPaintTowers.addLocation(ri.getLocation());
+                        }
                     }
                 }
             } else {
-                System.out.println("refusing to send bad snapshot: " + Comms.currentStoredSnapshot + "(Eval " + Comms.currentSnapshotEval + " < 25)");
+                System.out.println("refusing to send bad snapshot: " + Memory.currentStoredSnapshot + "(Eval " + Memory.currentSnapshotEval + " < 25)");
             }
         }
     }
 
-    /** return value in the form <code>[maxEval (might be bad), Enum index of Direction (if maxEval>threshold)]</code> */
     private static int[] handleAttacking(RobotController rc) throws GameActionException {
-        // evaluate attack options
-        Direction maxEvalDir = null;
-        int maxEval = Integer.MIN_VALUE;
-        for (int i = 0; i < 9; i++) {
+        // preprocess ALL squares reachable by our attacks
+        TileType[] tileTypes = new TileType[41];
+        for (int i = ALL_SPLASHER_ATTACKABLE_IDXS.length; --i >= 0;) {
+            tileTypes[i] = Util.getTileType(rc, Surroundings.cachedSurroundings[i]);
+        }
 
-            // NOTE - this also contains sensing
-            int newEval = evaluateAttackInDirection(rc, EVAL_ORDER[i]);
+        // evaluate attack options
+        int maxEvalIdx = 0;
+        int maxEval = Integer.MIN_VALUE;
+        for (int i = ALL_SPLASHER_ATTACK_CENTER_IDXS.length; --i >= 0;) {
+            int newEval = evaluateAttackAt(rc, ALL_SPLASHER_ATTACK_CENTER_IDXS[i]);
             if (newEval > maxEval) {
                 maxEval = newEval;
-                maxEvalDir = EVAL_ORDER[i];
+                maxEvalIdx = i;
             }
         }
 
         if (rc.isActionReady() && rc.getPaint() > MIN_PAINT_TO_ATTACK) {
             if (maxEval >= ATTACK_EVAL_THRESHOLD) {
                 // attack in direction of max eval
-                MapLocation attackCenter = getCenterOfAttackInDirection(rc, maxEvalDir);
+                MapLocation attackCenter = getCenterOfAttackAtIndex(rc, ALL_SPLASHER_ATTACK_CENTER_IDXS[maxEvalIdx]);
 
                 if (rc.canAttack(attackCenter)) {
                     rc.attack(attackCenter);
@@ -207,7 +263,7 @@ public class Splasher {
         }
 
         // return max eval & best dir if there are any (needs to be used by updateWander)
-        return new int[] {maxEval, maxEvalDir == null? -1 : maxEvalDir.getDirectionOrderNum()};
+        return new int[] {maxEval, maxEvalIdx};
     }
 
     /**
@@ -219,21 +275,26 @@ public class Splasher {
      *                     (if all attacks were bad, e.g. if the splasher is stuck
      *                     in a large body of ally paint, then we just go randomly)
      */
-    private static void updateWanderTarget(RobotController rc, Direction maxEvalDir, boolean shouldSetNewWander) throws GameActionException {
-        // If no current wander target:
-        // Set new target in the direction of the HIGHEST-EVALUATED non-centered-on-self attack region (since this likely corresponds with a direction that most matches what this splasher’s life goal is).
-        // Then, move toward wander target
-        // if best dir wasnt center and its not garbage
-        if (shouldSetNewWander && maxEvalDir != Direction.CENTER) {
+    private static void updateMovementGoals(RobotController rc, Direction maxEvalDir, boolean shouldSetNewWander) throws GameActionException {
+
+        /*
+        MOVEMENT PRIORITIES:
+        1. targeting ruins
+        2. going in dir of best eval'ed attack
+        3. wandering
+         */
+        if (targetRuin != null) {
+            wanderDirection = rc.getLocation().directionTo(targetRuin);
+        } else if (shouldSetNewWander && maxEvalDir != Direction.CENTER) {
             wanderDirection = maxEvalDir;
             // found good stuff. attack
         } else {
             wanderDirection = null;
 
             // if we have a duty (received msg that we are responding to, go!!!)
-            if (Comms.currentDuty != null) {
-                wanderTarget = Comms.currentDuty.getTargetLocation();
-                System.out.println("[updateWanderTarget]: bad atk, but we have active duty!! responding to " + Comms.currentDuty);
+            if (Memory.currentDuty != null) {
+                wanderTarget = Memory.currentDuty.getTargetLocation();
+                // System.out.println("[updateWanderTarget]: dir is null, but we have active duty!! responding to " + Memory.currentDuty);
             } else if (wanderTarget == null) {
                 wanderTarget = pickRandomWanderTarget(rc);
             }
@@ -262,28 +323,28 @@ public class Splasher {
         // chance to go in diff direction (UNLESS RETREATING - BEELINE IF THIS IS THE CASE)
         Direction newDirection = randomizeMovement(mainDirection);
         // System.out.println("DAMPENED: supposed/actual: " + mainDirection + " / " + newDirection);
-        // rc.setIndicatorString("d/t/rt/M->N/twr: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + mainDirection + "->" + newDirection + "/");
 
         MapLocation target = rc.getLocation().add(newDirection);
 
         if (wanderDirection == null){
-            if (!Navigation.bugNavBalls(rc, wanderTarget)){
+            if (!Navigation.bugNavMopperScaredyCat(rc, wanderTarget)){
                 rc.setIndicatorString("CAN T MOVE");
                 wanderTarget = pickRandomWanderTarget(rc);
             }
             else if (rc.getLocation().distanceSquaredTo(wanderTarget)<2){
                 wanderTarget = pickRandomWanderTarget(rc);
             }
+
         } else {
-            if (!Navigation.bugNavBalls(rc, target)){
+            if (!Navigation.bugNavMopperScaredyCat(rc, target)){
                 rc.setIndicatorString("CAN T MOVE");
                 pickRandomWanderTarget(rc);
             }
         }
 
-        if (rc.getLocation().distanceSquaredTo(wanderTarget) < DIST_TO_TARGET_TO_CHANGE_OFF) {
-            System.out.println("reached target(s): " + wanderTarget + " | duty: " + Comms.currentDuty + "... picking new wanderTarget & abandoning duty");
-            Comms.abandonCurrentDuty();
+        if (wanderTarget != null && rc.getLocation().distanceSquaredTo(wanderTarget) < DIST_TO_TARGET_TO_CHANGE_OFF) {
+            System.out.println("reached target(s): " + wanderTarget + " | duty: " + Memory.currentDuty + "... picking new wanderTarget & abandoning duty");
+            Memory.abandonCurrentDuty();
             wanderTarget = pickRandomWanderTarget(rc);
             System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
         }
@@ -345,31 +406,28 @@ public class Splasher {
      * - exploratory splashers select from a ring closer to the edge
      */
     private static MapLocation pickRandomWanderTarget(RobotController rc) throws GameActionException {
-        if (Comms.currentDuty != null) {
-            // System.out.println("[pickRandomWanderTarget] -> responding to duty: " + Comms.currentDuty + " instead of generating new random loc");
-            return Comms.currentDuty.getTargetLocation();
+        if (Memory.currentDuty != null) {
+            // System.out.println("[pickRandomWanderTarget] -> responding to duty: " + Memory.currentDuty + " instead of generating new random loc");
+            return Memory.currentDuty.getTargetLocation();
         }
 
-        return Navigation.returnGaussianWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
+        return Navigation.returnGaussianWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
     }
 
     /**
-     * Evaluates how "good" attacking 3 units away (max range) in the specified direction is.
-     *<br><br>
-     * This evaluation is calculated as follows:<br>
-     * If the splasher is AGGRESSIVE: 2*numEnemyReplacable + numEmpty - 3*numNonPaintable<br>
-     * If the splasher is EXPLORATORY: numEnemyReplacable + 2*numEmpty - 3*numNonPaintable<br>
-     *<br>
-     * definitions:<br>
-     * numEnemyReplacable: number of enemy-colored tiles within the range that
-     * the splasher can actually overwrite (3x3 centered on the attack center (<= sqrt2))<br>
-     * numEmpty: total number of unpainted, PAINTABLE squares within the attack range (<= sqrt4)
-     * numNonPaintable: total number of walls/towers/ruins within attack range (useless to attack)
+     * Evaluates how "good" attacking at the specified location (given an index) is.
+     * The index should be "normalized" for a 9x9 square centered on us, such that 0 is right under us,
+     * -9 is 1 unit above, 1 is 1 unit to the right, etc.
+     * <br>
+     * If the attack center is not in bounds, then returns Integer.MIN_VALUE
      */
-    private static int evaluateAttackInDirection(RobotController rc, Direction dir) throws GameActionException {
-        MapLocation attackCenter = getCenterOfAttackInDirection(rc, dir);
+    private static int evaluateAttackAt(RobotController rc, int idxOfCenter) throws GameActionException {
+        int idxOfAttackCenter = 40 + idxOfCenter;
 
-        int idxOfAttackCenter = 40 + (attackCenter.x - rc.getLocation().x) + 9 * (rc.getLocation().y - attackCenter.y);
+        // if cached is null, were probably on the map border
+        if (Surroundings.cachedSurroundings[idxOfAttackCenter] == null) {
+            return Integer.MIN_VALUE;
+        }
 
         // if (rc.getRoundNum() == 1500) {
         //     System.out.println("EVALING @ " + rc.getLocation() + " dir = " + dir + ", ATKCENTER IS " + idxOfAttackCenter);
@@ -380,12 +438,14 @@ public class Splasher {
 
         int numEnemyReplaceable = 0;
         int numEmpty = 0;
-        int numNonPaintable = 0; // amt of things like walls / ruins / towers that we dont care abt
+        int numAlly = 0;
+        int numNonPaintableInMid = 0; // amt of things like walls / ruins / towers that we dont care abt
+        int numNonPaintableOnEdge = 0;
 
         for (int offset : SPLASHER_OVERWRITEABLE_IDXS) {
             MapInfo mi = Surroundings.cachedSurroundings[idxOfAttackCenter + offset];
             if (mi == null) {
-                numNonPaintable++; // out of bounds: nonPaintable
+                numNonPaintableInMid++; // out of bounds: nonPaintable
             } else {
                 switch (Util.getTileType(rc, mi)) {
                     case TileType.ENEMY_COLOR:
@@ -394,8 +454,12 @@ public class Splasher {
                     case TileType.EMPTY:
                         numEmpty++;
                         break;
+                    case TileType.ALLY_PRIMARY, TileType.ALLY_SECONDARY:
+                        numAlly++;
+                        break;
                     case TileType.RUIN, TileType.WALL, TileType.ALLY_TOWER, TileType.ENEMY_TOWER:
-                        numNonPaintable++;
+                    case null:
+                        numNonPaintableInMid++;
                         break;
                 }
             }
@@ -404,46 +468,81 @@ public class Splasher {
         for (int offset : SPLASHER_PAINTABLE_IDXS) {
             MapInfo mi = Surroundings.cachedSurroundings[idxOfAttackCenter + offset];
             if (mi == null) {
-                numNonPaintable++; // out of bounds: nonPaintable
+                numNonPaintableOnEdge++; // out of bounds: nonPaintable
             } else {
                 switch (Util.getTileType(rc, mi)) {
                     case TileType.EMPTY:
                         numEmpty++;
                         break;
-                    case TileType.RUIN, TileType.WALL, TileType.ALLY_TOWER, TileType.ENEMY_TOWER:
-                        numNonPaintable++;
+                    case TileType.ALLY_PRIMARY, TileType.ALLY_SECONDARY:
+                        numAlly++;
+                        break;
+                    case TileType.RUIN, TileType.WALL, TileType.ALLY_TOWER, TileType.ENEMY_TOWER, TileType.ENEMY_COLOR:
+                    case null:
+                        numNonPaintableOnEdge++;
                         break;
                 }
             }
         }
-        return 2 * numEnemyReplaceable - numNonPaintable;
+
+        // if splashing on ruin, incentivize it
+        // however, also increase the ally-painting debuff to prevent it
+        // from repainting over ruins that other splashers have already splashed
+
+        if (Surroundings.cachedSurroundings[idxOfAttackCenter].hasRuin()) {
+            return /* (EVAL FOR RUIN ATTACK): */
+                    + SPLASHING_ON_RUINS_BONUS
+                    + 3*numEnemyReplaceable
+                    + numEmpty
+                    - 3*numAlly
+                    - 2*numNonPaintableInMid
+                    - numNonPaintableOnEdge;
+        } else {
+            return /* (EVAL FOR NON-RUIN ATTACK): */
+                    + 3*numEnemyReplaceable
+                    + numEmpty/2
+                    - 2*numAlly
+                    - 3*numNonPaintableInMid/2
+                    - numNonPaintableOnEdge;
+        }
     }
 
     /**
-     * Returns a MapLocation obj representing the center of an attack in the direction of `dir`
-     * from our current location. As of v1.3.0, these are the specifications:<br>
-     *
-     * If `dir` is a cardinal dir (W/N/E/S), then its 2 tiles in that dir<br>
-     * if `dir` is a diagonal dir (NW/NE/SE/SW), then its 1 move (1 horiz, 1 vert) in that dir<br>
-     * If `dir` is `null` then just returns rc.getLocation() (obviously)<br>
-     * This ensures the attack is always within the splasher attack range (got nerfed to sqrt4 in v1.3.0 sadge)
+     * Returns a MapLocation obj representing the center of an attack given the "9x9 normalized index".
+     *<br>
+     * e.g.:
+     * <br>
+     * If offsetIndex is -9 (1 unit up/north), then returns a MapLocation corresponding to that.
+     * <br>
+     * offsetIndex == 2: returns a MapLocation 2 units to the right (east)
+     * <br>
+     * offsetIndex == 10: thats 1 unit right and 1 unit down.
      */
-    private static MapLocation getCenterOfAttackInDirection(RobotController rc, Direction dir) {
-        return switch (dir) {
-            case NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST ->
-                // go 1x1 in diag direction
-                    rc.getLocation().add(dir);
-            case WEST, NORTH, EAST, SOUTH ->
-                // go 2 tiles in specified dir
-                    rc.getLocation().add(dir).add(dir);
-            case CENTER -> // for center only (dir == null)
-                // center is just at rc.getLocation()
-                    rc.getLocation();
+    private static MapLocation getCenterOfAttackAtIndex(RobotController rc, int offsetIndex) {
+        return switch (offsetIndex) {
+            case -18 -> rc.getLocation().add(Direction.NORTH).add(Direction.NORTH);
 
+            case -10 -> rc.getLocation().add(Direction.NORTHWEST);
+            case  -9 -> rc.getLocation().add(Direction.NORTH);
+            case  -8 -> rc.getLocation().add(Direction.NORTHEAST);
+
+            case  -2 -> rc.getLocation().add(Direction.WEST).add(Direction.WEST);
+            case  -1 -> rc.getLocation().add(Direction.WEST);
+            case   0 -> rc.getLocation();
+            case   1 -> rc.getLocation().add(Direction.EAST);
+            case   2 -> rc.getLocation().add(Direction.EAST).add(Direction.EAST);
+
+            case   8 -> rc.getLocation().add(Direction.SOUTHWEST);
+            case   9 -> rc.getLocation().add(Direction.SOUTH);
+            case  10 -> rc.getLocation().add(Direction.SOUTHEAST);
+
+            case  18 -> rc.getLocation().add(Direction.SOUTH).add(Direction.SOUTH);
+
+            default -> throw new IllegalStateException("wtf are u doing (splasher attack idx invalid: " + offsetIndex + ")");
         };
     }
 
     private static String getIndicatorString(RobotController rc) {
-        return "d/t/rt/dty/twr: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + (Comms.currentDuty == null? "[x]" : Comms.currentDuty.getTargetLocation()) + "/" + (RobotPlayer.nearbyRefillTower == null? "[x]" : RobotPlayer.nearbyRefillTower.getLocation());
+        return "d/t/rt/dty/twr: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + (Memory.currentDuty == null? "[x]" : Memory.currentDuty.getTargetLocation()) + "/" + (Memory.nearbyRefillTower == null? "[x]" : Memory.nearbyRefillTower);
     }
 }

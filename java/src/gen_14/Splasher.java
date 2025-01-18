@@ -104,7 +104,7 @@ public class Splasher {
             // if in here:
             boolean gotBetterSnapshot = Comms.updateFrontierSnapshotIfBetter(rc, RobotPlayer.nearbyRefillTower);
             if (gotBetterSnapshot) {
-                System.out.println("SPLASHER @ " + rc.getLocation() + " took snapshot: " + Comms.currentStoredSnapshot);
+                // System.out.println("SPLASHER @ " + rc.getLocation() + " took snapshot: " + Comms.currentStoredSnapshot);
                 towersContacted.clear();
             }
         }
@@ -147,7 +147,7 @@ public class Splasher {
                     }
                 }
             } else {
-                System.out.println("refusing to send bad snapshot: " + Comms.currentStoredSnapshot + "(Eval " + Comms.currentSnapshotEval + " < 25)");
+                // System.out.println("refusing to send bad snapshot: " + Comms.currentStoredSnapshot + "(Eval " + Comms.currentSnapshotEval + " < 25)");
             }
         }
     }
@@ -226,7 +226,7 @@ public class Splasher {
             // if we have a duty (received msg that we are responding to, go!!!)
             if (Comms.currentDuty != null) {
                 wanderTarget = Comms.currentDuty.getTargetLocation();
-                System.out.println("[updateWanderTarget]: dir is null, but we have active duty!! responding to " + Comms.currentDuty);
+                // System.out.println("[updateWanderTarget]: dir is null, but we have active duty!! responding to " + Comms.currentDuty);
             } else if (wanderTarget == null) {
                 wanderTarget = pickRandomWanderTarget(rc);
             }
@@ -274,11 +274,11 @@ public class Splasher {
             }
         }
 
-        if (rc.getLocation().distanceSquaredTo(wanderTarget) < DIST_TO_TARGET_TO_CHANGE_OFF) {
-            System.out.println("reached target(s): " + wanderTarget + " | duty: " + Comms.currentDuty + "... picking new wanderTarget & abandoning duty");
+        if (wanderTarget != null && rc.getLocation().distanceSquaredTo(wanderTarget) < DIST_TO_TARGET_TO_CHANGE_OFF) {
+            // System.out.println("reached target(s): " + wanderTarget + " | duty: " + Comms.currentDuty + "... picking new wanderTarget & abandoning duty");
             Comms.abandonCurrentDuty();
             wanderTarget = pickRandomWanderTarget(rc);
-            System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
+            // System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
         }
     }
 
@@ -339,7 +339,7 @@ public class Splasher {
      */
     private static MapLocation pickRandomWanderTarget(RobotController rc) throws GameActionException {
         if (Comms.currentDuty != null) {
-            System.out.println("[pickRandomWanderTarget] -> responding to duty: " + Comms.currentDuty + " instead of generating new random loc");
+            // System.out.println("[pickRandomWanderTarget] -> responding to duty: " + Comms.currentDuty + " instead of generating new random loc");
             return Comms.currentDuty.getTargetLocation();
         }
 
