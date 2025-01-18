@@ -95,7 +95,6 @@ public class NewNav {
 
             tempDir = tempDir.rotateRight(); //rotate to scan
         }
-
         dir = minDir;
 
         if (rc.canMove(dir)){ rc.move(dir);}
