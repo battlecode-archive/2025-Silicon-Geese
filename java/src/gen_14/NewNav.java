@@ -57,7 +57,6 @@ public class NewNav {
             resetPathfinding();
         }
         visited.addInt(code);
-
         // Update data
         prevTarget = target;
 
