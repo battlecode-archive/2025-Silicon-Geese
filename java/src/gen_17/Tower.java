@@ -150,6 +150,8 @@ public class Tower {
                             bestMessageEval = msgEval;
                             bestMessage = wrappedMsg;
                         }
+                        // save the message's encoded location to our memory
+                        Memory.activeLocations.addLocation(wrappedMsg.getTargetLocation());
                         break;
 
                     case PAINT_TOWER_GOSSIP:
