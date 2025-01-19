@@ -13,5 +13,5 @@ public class Global {
         DEFENSE
     }
 
-    public static double[] DefaultTileWeights = {1.2, 1.0, 0.8}; //ally, neutral, enemy
+    public static double[] DefaultTileWeights = {1.2, 1.0, 100.8}; //ally, neutral, enemy
 }

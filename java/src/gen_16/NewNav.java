@@ -25,7 +25,7 @@ public class NewNav {
         };
     }
 
-    static boolean weightedBugNav(RobotController rc, MapLocation target, double[] weights) throws GameActionException{
+    static boolean weightedBugNav(RobotController rc, MapLocation target, double[] weights, boolean avoidTowers) throws GameActionException{
 
         // different target? ==> previous data does not help!
         if (prevTarget == null || target.distanceSquaredTo(prevTarget) > 0) {
@@ -53,7 +53,7 @@ public class NewNav {
 
         // If there's an obstacle I try to go around it [until I'm free] instead of
         // going to the target directly
-        Direction dir = bugNavWeightedDirection(rc, target, weights);
+        Direction dir = bugNavWeightedDirection(rc, target, weights, avoidTowers);
         if (lastObstacleFound != null) {
             dir = myLoc.directionTo(lastObstacleFound);
         }
@@ -136,7 +136,7 @@ public class NewNav {
      * @throws GameActionException idk
      *
      */
-    static Direction bugNavWeightedDirection(RobotController rc, MapLocation target, double[] weights) throws GameActionException{
+    static Direction bugNavWeightedDirection(RobotController rc, MapLocation target, double[] weights, boolean avoidTowers) throws GameActionException{
         MapLocation myLoc = rc.getLocation();
 
         Direction dir = myLoc.directionTo(target);
@@ -144,6 +144,9 @@ public class NewNav {
         double minCost = Integer.MAX_VALUE;
         Direction minDir = dir; //direction that minimizes cost of moving there
         Direction tempDir = dir; //direction that looks around
+
+        //for avoiding enemies
+        RobotInfo[] ris = rc.senseNearbyRobots(-1,  rc.getTeam().opponent());
 
         //THIS part scans surrounding 8 tiles to find one with the lowest 'cost' (closest to target & highest weight)
         for(int j = 8; j-- > 0;){
@@ -155,7 +158,22 @@ public class NewNav {
                 continue;
             int dist = target.distanceSquaredTo(newLocation);
 
-            double cost = dist / weight; //prioritizes smaller distances (direction to target) and higher weights
+            boolean enemyTower = false;
+            double towerWeight = 1;
+
+            if(avoidTowers) {
+                for (RobotInfo ri : ris){
+                    //negative when not in range
+                    int distBetweenRobots = ri.getType().actionRadiusSquared - newLocation.distanceSquaredTo(ri.getLocation());
+                    if (ri.getType().isTowerType() && distBetweenRobots > 0){
+                        enemyTower = true;
+                        towerWeight = distBetweenRobots * 40; //increases cost a lot based on how close to center - this range also will make it easier for robots to move away
+                        break;
+                    }
+                }
+            }
+
+            double cost = towerWeight * dist / weight; //prioritizes smaller distances (direction to target) and higher weights
             if(cost < minCost){
                 minCost = cost;
                 minDir = tempDir;
