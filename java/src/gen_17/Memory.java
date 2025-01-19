@@ -38,7 +38,7 @@ public class Memory {
      * <br>
      * Stores an array of locations that are "active", so either frontiers, or empty/help-needed locations
      */
-    public static FastSet activeLocations;
+    public static FastSet activeLocations = new FastSet();
 
     /** call this upon finding something to do.
      * This function just sets `currentlyRespondingTo` to null. */

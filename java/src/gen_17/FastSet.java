@@ -3,7 +3,14 @@ package gen_17;
 import battlecode.common.MapLocation;
 
 public class FastSet {
-    private StringBuilder set = new StringBuilder();
+    private StringBuilder set;
+
+    public FastSet() {
+        this.set = new StringBuilder();
+    }
+    public FastSet(int initialCapacity) {
+        this.set = new StringBuilder(initialCapacity);
+    }
 
     public boolean addLocation(MapLocation tile) {
         return _add(encodeTile(tile));
