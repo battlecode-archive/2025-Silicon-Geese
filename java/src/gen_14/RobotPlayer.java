@@ -14,12 +14,11 @@ public class RobotPlayer {
 
 
 
-
-    @SuppressWarnings("unused")
     public static void run(RobotController rc) throws GameActionException {
         Navigation.spawnLocation = rc.getLocation();
         Navigation.wanderTarget = Navigation.spawnLocation;
 
+//        if (rc.getRoundNum() > 10) rc.resign();
 
         // for initializers (they run once only in the beginning)
         if (turnCount < 1){
@@ -68,17 +67,17 @@ public class RobotPlayer {
             int distance = rc.getLocation().distanceSquaredTo(nearbyRefillTower.getLocation());
 
             if (rc.getPaint() < minPaint || (overrideRefill && rc.getPaint() < rc.getType().paintCapacity / 2)) {
-                rc.setIndicatorString("Trying refill " + nearbyRefillTower.getLocation().toString());
+//                rc.setIndicatorString("Trying refill " + nearbyRefillTower.getLocation().toString());
                 if (rc.canSenseLocation(nearbyRefillTower.getLocation())){
                     if (rc.canSenseRobotAtLocation(nearbyRefillTower.getLocation())){
                         nearbyRefillTower = rc.senseRobotAtLocation(nearbyRefillTower.getLocation());
                     } else {
                         nearbyRefillTower = fallbackPaintRefillTower;
-                        rc.setIndicatorString("nearbyRefillTower gone!");
+//                        rc.setIndicatorString("nearbyRefillTower gone!");
                         return false;
                     }
                 }
-                if ((nearbyRefillTower.getPaintAmount() > 0 || nearbyRefillTower.getType() == UnitType.LEVEL_ONE_PAINT_TOWER) && !rc.canTransferPaint(nearbyRefillTower.getLocation(), -1)) {
+                if ((nearbyRefillTower.getPaintAmount() > 0 || nearbyRefillTower.getType() == UnitType.LEVEL_ONE_PAINT_TOWER) && distance > 2) {
                     if (rc.isMovementReady() && distance > 2) {
                         if (tryToSafelyMove){
                             if (Navigation.bugNavMopperScaredyCat(rc, nearbyRefillTower.getLocation())){
@@ -99,7 +98,7 @@ public class RobotPlayer {
                         } else {
                             if (Navigation.bugNav(rc, nearbyRefillTower.getLocation())){
                                  rc.setIndicatorString("Moving to refill!");
-                                return true;
+                                 return true;
                             } else {
                                 rc.setIndicatorString("failed to move to refill!");
                             }
@@ -117,12 +116,38 @@ public class RobotPlayer {
                     }
 
                     if (rc.canTransferPaint(nearbyRefillTower.getLocation(), -transferAmount)) {
-                        rc.transferPaint(nearbyRefillTower.getLocation(), -transferAmount);                    }
+                        rc.transferPaint(nearbyRefillTower.getLocation(), -transferAmount);
+                    }
+
+                    MapLocation bee = rc.getLocation().subtract(rc.getLocation().directionTo(nearbyRefillTower.getLocation()));
+                    if (tryToSafelyMove){
+                        if (Navigation.bugNavMopperScaredyCat(rc, bee)){
+                            rc.setIndicatorString("moving away refill!");
+                        }
+                        else if (Navigation.bugNavAvoidEnemy(rc, bee)){
+                            rc.setIndicatorString("moving away refill!");
+                        }
+                        else if (Navigation.bugNav(rc, bee)){
+                            rc.setIndicatorString("moving away refill!");
+                        }
+                        else {
+                            rc.setIndicatorString("moving away refill!");
+                        }
+                    } else {
+                        if (Navigation.bugNav(rc, bee)){
+                            rc.setIndicatorString("moving away refill!");
+                        } else {
+                            rc.setIndicatorString("moving away refill!");
+                        }
+                    }
+
                     if (nearbyRefillTower.getPaintAmount() < 50 && nearbyRefillTower.getType() != UnitType.LEVEL_ONE_PAINT_TOWER) {
                         nearbyRefillTower = fallbackPaintRefillTower == null ? null : fallbackPaintRefillTower;
                     }
+
+
                     overrideRefill = false;
-                    return true;
+                    return false;
                 }
 //                System.out.println("failed refil");
             }else {
@@ -163,7 +188,7 @@ public class RobotPlayer {
     }
 
     public static boolean canAttackSafely(RobotController rc, MapLocation loc) throws GameActionException {
-        if (rc.getPaint() <= 5) return false;
+        if (rc.getPaint() <= Global.attackPaintThreshold) return false;
         return rc.canAttack(loc);
     }
 

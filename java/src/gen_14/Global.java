@@ -24,6 +24,13 @@ public class Global {
         DEFENSE
     }
 
-    public static int roundsBeforeSRP = 30;
+    // mopppers
+    public static int robotSwingThreshold = 1; // + 1 of this needed to swing
+
+    // splashers
+
+    // soldiers
+    public static int roundsBeforeSRP = 0;
+    public static int attackPaintThreshold = 25;
 
 }

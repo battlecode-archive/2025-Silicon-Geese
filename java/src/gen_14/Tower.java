@@ -13,6 +13,8 @@ public class Tower {
     static boolean rightSide = false;
     static boolean topSide = false;
 
+    static int nextRobotType = 0;
+
     public static void initTower(RobotController rc){
 
 //        if (rc.getRoundNum() > 30){
@@ -111,7 +113,6 @@ public class Tower {
     static void attemptBuild(RobotController rc) throws GameActionException {
         // Pick a random robot type to build.
         if (rc.getRoundNum() < 8 && nextSpawnLoc != null) {
-            int nextRobotType = 0;
             if (rc.getMapHeight()*rc.getMapWidth()<3000){
                 nextRobotType = spawnCounter % 3;
             } else {
@@ -171,6 +172,7 @@ public class Tower {
         if (rc.getType() == UnitType.LEVEL_ONE_PAINT_TOWER){ // try to favor upgrading paint first
             if (rc.getChips() > 2500 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
+                nextRobotType = 2;
             }
         } else if (rc.getType() == UnitType.LEVEL_ONE_MONEY_TOWER){
             if (rc.getChips() > 3000 && rc.canUpgradeTower(rc.getLocation())){
@@ -179,6 +181,7 @@ public class Tower {
         } else if (rc.getType() == UnitType.LEVEL_TWO_PAINT_TOWER){
             if (rc.getChips() > 5000 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
+                nextRobotType = 2;
             }
         } else if (rc.getType() == UnitType.LEVEL_TWO_MONEY_TOWER){
             if (rc.getChips() > 6000 && rc.canUpgradeTower(rc.getLocation())){
