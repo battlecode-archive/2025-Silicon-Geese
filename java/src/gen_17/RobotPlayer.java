@@ -14,13 +14,11 @@ public class RobotPlayer {
 
 
     public static void run(RobotController rc) throws GameActionException {
-        Navigation.spawnLocation = rc.getLocation();
-        Navigation.wanderTarget = Navigation.spawnLocation;
-
-//        if (rc.getRoundNum() > 10) rc.resign();
-
         // for initializers (they run once only in the beginning)
         if (turnCount < 1){
+            Navigation.spawnLocation = rc.getLocation();
+            Navigation.wanderTarget = Navigation.spawnLocation;
+            initializeExploreChunks(rc);
             switch (rc.getType()){
                 case SPLASHER:
                     Splasher.initSplasher(rc); break;
@@ -58,6 +56,19 @@ public class RobotPlayer {
                 Clock.yield();
             }
         }
+    }
+
+    private static void initializeExploreChunks(RobotController rc) throws GameActionException {
+        int width = rc.getMapWidth();
+        int height = rc.getMapHeight();
+        Memory.toExplore = new FastSet();
+
+        for (int x = 0; x < width; x+=5){
+            for (int y = 0; y < height; y+=5){
+                Memory.toExplore.addLocation(rc.getLocation().translate(x*5, y*5));
+            }
+        }
+
     }
 
     public static boolean attemptRefill(RobotController rc, int paintRefillTrigger, int paintRefillStopper, boolean tryToSafelyMove) throws GameActionException {

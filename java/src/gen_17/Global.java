@@ -24,6 +24,11 @@ public class Global {
         DEFENSE
     }
 
+    // pathfinding weight presets
+    public static double[] normal = {1.2, 1., .8};;
+    public static double[] avoidEnemyTiles = {1.2, 1., .8};
+    public static double[] avoidEnemyAndEmpty = {1.2, 1., .8};
+
     // mopppers
     public static int robotSwingThreshold = 1; // + 1 of this needed to swing
 

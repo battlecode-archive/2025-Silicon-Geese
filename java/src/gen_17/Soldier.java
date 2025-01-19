@@ -122,7 +122,7 @@ public class Soldier {
 
                     // if it didn't complete pattern, go to the center of it
                     if (!didComplete){
-                        Navigation.bugNavBalls(rc, assignedSRPCenter.getMapLocation());
+                        NewNav.weightedBugNav(rc, assignedSRPCenter.getMapLocation(), Global.normal, false);
                     }
 
                 }
@@ -141,7 +141,7 @@ public class Soldier {
 
             // other wise go to it  but check if attacked already
             else if (rc.isActionReady()) {
-                if (!Navigation.bugNavBalls(rc, targetNonTowerTile.getMapLocation())){
+                if (!NewNav.weightedBugNav(rc, targetNonTowerTile.getMapLocation(), Global.normal, false)){
                     targetNonTowerTile = null;
                     Navigation.lastLeftInBugNav = null;
 //                System.out.println("cant move towards empty tile");
@@ -154,7 +154,7 @@ public class Soldier {
 
 
         else if (targetNonTowerTile != null && !targetNonTowerTile.getMark().isAlly() && nearestSafeTile != null && rc.getLocation().distanceSquaredTo(nearestSafeTile.getMapLocation()) >= 20) {
-            if (!Navigation.bugNavBalls(rc, nearestSafeTile.getMapLocation())) {
+            if (NewNav.weightedBugNav(rc, nearestSafeTile.getMapLocation(), Global.normal, false)) {
                 nearestSafeTile = null;
                 Navigation.lastLeftInBugNav = null;
             } else {
@@ -184,7 +184,7 @@ public class Soldier {
         if (rc.isMovementReady()) {
             rc.setIndicatorString("Wander Target " + Navigation.wanderTarget + " " + Navigation.lastLeftInBugNav);
             if (rc.getPaint() <= 5){
-                if (!Navigation.bugNavMopperScaredyCat(rc, Navigation.wanderTarget)) {
+                if (!NewNav.weightedBugNav(rc, Navigation.wanderTarget, Global.avoidEnemyAndEmpty, true)) {
                     Navigation.wanderTarget = null;
                     Navigation.lastLeftInBugNav = null;
                 }
@@ -193,12 +193,12 @@ public class Soldier {
 //                }
             } else {
                 if (rc.isActionReady()){
-                    if (!Navigation.bugNavAvoidEnemy(rc, Navigation.wanderTarget)) {
+                    if (!NewNav.weightedBugNav(rc, Navigation.wanderTarget, Global.avoidEnemyTiles, true)) {
                         Navigation.wanderTarget = null;
                         Navigation.lastLeftInBugNav = null;
                     }
                 } else {
-                    if (!Navigation.bugNavMopperScaredyCat(rc, Navigation.wanderTarget)) {
+                    if (!NewNav.weightedBugNav(rc, Navigation.wanderTarget, Global.avoidEnemyAndEmpty, true)) {
                         Navigation.wanderTarget = null;
                         Navigation.lastLeftInBugNav = null;
                     }
@@ -609,15 +609,15 @@ public class Soldier {
                     }
                 }
                 // should it go for empty tiles? yes for now
-                else {
-                    if ((patternTile.getPaint() == PaintType.EMPTY)) {
-                        if (targetNonTowerTile != null && rcDistanceToTile < rc.getLocation().distanceSquaredTo(targetNonTowerTile.getMapLocation())){
-                            targetNonTowerTile = patternTile;
-                        } else if (targetNonTowerTile == null) {
-                            targetNonTowerTile = patternTile;
-                        }
-                    }
-                }
+//                else {
+//                    if ((patternTile.getPaint() == PaintType.EMPTY)) {
+//                        if (targetNonTowerTile != null && rcDistanceToTile < rc.getLocation().distanceSquaredTo(targetNonTowerTile.getMapLocation())){
+//                            targetNonTowerTile = patternTile;
+//                        } else if (targetNonTowerTile == null) {
+//                            targetNonTowerTile = patternTile;
+//                        }
+//                    }
+//                }
             }
 
 
@@ -719,6 +719,8 @@ public class Soldier {
             return;
         }
     }
+
+    // we might still use this at some point
     public static boolean soldierRefill(RobotController rc) throws GameActionException{
         if (assignedRuin != null){
             MapInfo[] towerTiles = rc.senseNearbyMapInfos(assignedRuin.getMapLocation(), 8);
