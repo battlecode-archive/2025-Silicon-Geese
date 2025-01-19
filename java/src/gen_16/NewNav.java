@@ -1,9 +1,6 @@
 package gen_16;
 
-import battlecode.common.Direction;
-import battlecode.common.GameActionException;
-import battlecode.common.MapLocation;
-import battlecode.common.RobotController;
+import battlecode.common.*;
 
 public class NewNav {
 
@@ -12,14 +9,23 @@ public class NewNav {
     static MapLocation lastObstacleFound = null; // latest obstacle I've found in my way
     static int minDistToEnemy = 99999; // minimum distance I've been to the enemy while going around an obstacle
     static MapLocation prevTarget = null; // previous target
-    static FastIntSet visited = new FastIntSet();
+    static SBSet visited = new SBSet();
 
 
     static int distance(MapLocation A, MapLocation B) {
         return Math.max(Math.abs(A.x - B.x), Math.abs(A.y - B.y));
     }
 
-    static boolean weightedBugNav(RobotController rc, MapLocation target) throws GameActionException{
+    static int tileToWeightIndex(MapInfo tile){
+        PaintType paint = tile.getPaint();
+        return switch (paint) { //wtf java switch can do this??
+            case ALLY_PRIMARY, ALLY_SECONDARY -> 0;
+            case ENEMY_PRIMARY, ENEMY_SECONDARY -> 2;
+            default -> 1;
+        };
+    }
+
+    static boolean weightedBugNav(RobotController rc, MapLocation target, double[] weights, boolean avoidTowers) throws GameActionException{
 
         // different target? ==> previous data does not help!
         if (prevTarget == null || target.distanceSquaredTo(prevTarget) > 0) {
@@ -37,17 +43,17 @@ public class NewNav {
 
         int code = getCode(rc, target);
 
-        if (visited.contains(code)) {
+        if (visited.containsInt(code)) {
             resetPathfinding();
         }
-        visited.add(code);
+        visited.addInt(code);
 
         // Update data
         prevTarget = target;
 
         // If there's an obstacle I try to go around it [until I'm free] instead of
         // going to the target directly
-        Direction dir = myLoc.directionTo(target);
+        Direction dir = bugNavWeightedDirection(rc, target, weights, avoidTowers);
         if (lastObstacleFound != null) {
             dir = myLoc.directionTo(lastObstacleFound);
         }
@@ -56,6 +62,7 @@ public class NewNav {
             resetPathfinding();
         }
 
+        //ok so follow the edge i guess
         // I rotate clockwise or counterclockwise (depends on 'rotateRight'). If I try
         // to go out of the map I change the orientation
         // Note that we have to try at most 16 times since we can switch orientation in
@@ -117,6 +124,66 @@ public class NewNav {
         }
         if (rc.canMove(dir)){ rc.move(dir);}
         return true;
+    }
+    /**
+     * weighted bug nav
+     *
+     * @param rc controller
+     * @param target map target
+     * @param weights - array of 3 doubles: [ALLY_WEIGHT, NEUTRAL_WEIGHT, ENEMY_WEIGHT]
+     *
+     * @return idk tbh
+     * @throws GameActionException idk
+     *
+     */
+    static Direction bugNavWeightedDirection(RobotController rc, MapLocation target, double[] weights, boolean avoidTowers) throws GameActionException{
+        MapLocation myLoc = rc.getLocation();
+
+        Direction dir = myLoc.directionTo(target);
+
+        double minCost = Integer.MAX_VALUE;
+        Direction minDir = dir; //direction that minimizes cost of moving there
+        Direction tempDir = dir; //direction that looks around
+
+        //for avoiding enemies
+        RobotInfo[] ris = rc.senseNearbyRobots(-1,  rc.getTeam().opponent());
+
+        //THIS part scans surrounding 8 tiles to find one with the lowest 'cost' (closest to target & highest weight)
+        for(int j = 8; j-- > 0;){
+            MapLocation newLocation = myLoc.add(tempDir);
+            double weight = weights[tileToWeightIndex(rc.senseMapInfo(newLocation))]; //higher weight = better
+
+            // ignore walls and tiles outside map
+            if(!rc.onTheMap(newLocation))
+                continue;
+            int dist = target.distanceSquaredTo(newLocation);
+
+            boolean enemyTower = false;
+            double towerWeight = 1;
+
+            if(avoidTowers) {
+                for (RobotInfo ri : ris){
+                    //negative when not in range
+                    int distBetweenRobots = ri.getType().actionRadiusSquared - newLocation.distanceSquaredTo(ri.getLocation());
+                    if (ri.getType().isTowerType() && distBetweenRobots > 0){
+                        enemyTower = true;
+                        towerWeight = distBetweenRobots * 40; //increases cost a lot based on how close to center - this range also will make it easier for robots to move away
+                        break;
+                    }
+                }
+            }
+
+            double cost = towerWeight * dist / weight; //prioritizes smaller distances (direction to target) and higher weights
+            if(cost < minCost){
+                minCost = cost;
+                minDir = tempDir;
+            }
+
+            tempDir = tempDir.rotateRight(); //rotate to scan
+        }
+        dir = minDir;
+
+        return dir;
     }
 
     // clear some of the previous data
