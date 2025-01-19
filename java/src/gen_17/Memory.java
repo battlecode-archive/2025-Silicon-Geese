@@ -34,6 +34,12 @@ public class Memory {
     static RobotInfo nearbyRefillTower;
     static RobotInfo fallbackPaintRefillTower;
 
+    /** for towers only (maybe have robots memorize this stuff too eventually)
+     * <br>
+     * Stores an array of locations that are "active", so either frontiers, or empty/help-needed locations
+     */
+    static FastSet activeLocations;
+
     /** call this upon finding something to do.
      * This function just sets `currentlyRespondingTo` to null. */
     public static void abandonCurrentDuty() {

@@ -227,7 +227,7 @@ public class Splasher {
         // preprocess ALL squares reachable by our attacks
         TileType[] tileTypes = new TileType[41];
         for (int i = ALL_SPLASHER_ATTACKABLE_IDXS.length; --i >= 0;) {
-            tileTypes[i] = Util.getTileType(rc, Surroundings.cachedSurroundings[i]);
+            tileTypes[i] = Util.getTileType(rc, Surroundings.cachedSurroundings[40 + ALL_SPLASHER_ATTACKABLE_IDXS[i]]);
         }
 
         // evaluate attack options

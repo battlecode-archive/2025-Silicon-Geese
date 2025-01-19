@@ -51,10 +51,6 @@ public class Tower {
 
         nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
 
-        if (rc.getType() == UnitType.LEVEL_ONE_MONEY_TOWER){
-            spawnCounter = 2;
-        }
-
     }
 
     public static void runTower(RobotController rc) throws GameActionException{
@@ -247,8 +243,6 @@ public class Tower {
             } else {
                 nextRobotType = spawnCounter % 2;
             }
-
-            nextRobotType = spawnCounter % 3;
 
             if ((nextRobotType == 0) && checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
                 // assign random initial direction

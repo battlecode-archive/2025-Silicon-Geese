@@ -12,8 +12,7 @@ public class NewNav {
     static MapLocation lastObstacleFound = null; // latest obstacle I've found in my way
     static int minDistToEnemy = 99999; // minimum distance I've been to the enemy while going around an obstacle
     static MapLocation prevTarget = null; // previous target
-    static FastIntSet visited = new FastIntSet();
-
+    static FastSet visited = new FastSet();
 
     static int distance(MapLocation A, MapLocation B) {
         return Math.max(Math.abs(A.x - B.x), Math.abs(A.y - B.y));
@@ -37,10 +36,10 @@ public class NewNav {
 
         int code = getCode(rc, target);
 
-        if (visited.contains(code)) {
+        if (visited.containsInt(code)) {
             resetPathfinding();
         }
-        visited.add(code);
+        visited.addInt(code);
 
         // Update data
         prevTarget = target;

@@ -39,12 +39,34 @@ public class Splasher {
             36,
     };
 
-    public static final int[] ALL_SPLASHER_ATTACK_CENTER_IDXS = {
-            -18,
-            -10,  -9,  -8,
-            -2,  -1,   0,   1,   2,
-            8,   9,  10,
-            18,
+    /**
+     * An array of 13 child arrays, one for each attack possibility of splashers.
+     * Each child array has exactly 3 grandchild arrays: <br>
+     * Each grandchild array has this structure:<br>
+     * - First ele: always a 1-element array containing the index of the attack center in cachedSurroundings<br>
+     * - Second ele: indices within the cached tileTypes array (length 41 - a star-shaped region containing all possible
+     * surrounding tiles that the splasher can touch with some attack), where the splasher can OVERWRITE ENEMY PAINT.
+     * should have len 9.
+     * - Third ele: same as above but only for the squares the splasher CANNOT overwrite enemy paint on (should have len 4
+     */
+    public static final int[][][] SPLASHER_ATTACK_INFORMATION = {
+            {{-18}, {1, 2, 3, 5, 6, 7, 11, 12, 13}, {0, 4, 8, 20}},
+
+            {{-10}, {4, 5, 6, 10, 11, 12, 18, 19, 20}, {1,  9, 13, 27}},
+            {{ -9}, {5, 6, 7, 11, 12, 13, 19, 20, 21}, {2, 10, 14, 28}},
+            {{ -8}, {6, 7, 8, 12, 13, 14, 20, 21, 22}, {3, 11, 15, 29}},
+
+            {{-2}, { 9, 10, 11, 17, 18, 19, 25, 26, 27}, {4, 16, 20, 32}},
+            {{-1}, {10, 11, 12, 18, 19, 20, 26, 27, 28}, {5, 17, 21, 33}},
+            {{ 0}, {11, 12, 13, 19, 20, 21, 27, 28, 29}, {6, 18, 22, 34}},
+            {{ 1}, {12, 13, 14, 20, 21, 22, 28, 29, 30}, {7, 19, 23, 35}},
+            {{ 2}, {13, 14, 15, 21, 22, 23, 29, 30, 31}, {8, 20, 24, 36}},
+
+            {{ 8}, {18, 19, 20, 26, 27, 28, 32, 33, 34}, {11, 25, 29, 37}},
+            {{ 9}, {19, 20, 21, 27, 28, 29, 33, 34, 35}, {12, 26, 30, 38}},
+            {{10}, {20, 21, 22, 28, 29, 30, 34, 35, 36}, {13, 27, 31, 39}},
+
+            {{18}, {27, 28, 29, 33, 34, 35, 37, 38, 39}, {20, 32, 36, 40}},
     };
     public static final Direction[] SPLASHER_ATTACK_CENTER_DIRECTIONS = {
             Direction.NORTH,
@@ -148,8 +170,6 @@ public class Splasher {
             return;
         }
 
-
-
         if (targetRuin == null && rc.getRoundNum() < 50) {
             MapLocation[] nearbyRuins = rc.senseNearbyRuins(-1);
 
@@ -227,14 +247,14 @@ public class Splasher {
         // preprocess ALL squares reachable by our attacks
         TileType[] tileTypes = new TileType[41];
         for (int i = ALL_SPLASHER_ATTACKABLE_IDXS.length; --i >= 0;) {
-            tileTypes[i] = Util.getTileType(rc, Surroundings.cachedSurroundings[i]);
+            tileTypes[i] = Util.getTileType(rc, Surroundings.cachedSurroundings[40 + ALL_SPLASHER_ATTACKABLE_IDXS[i]]);
         }
 
         // evaluate attack options
         int maxEvalIdx = 0;
         int maxEval = Integer.MIN_VALUE;
-        for (int i = ALL_SPLASHER_ATTACK_CENTER_IDXS.length; --i >= 0;) {
-            int newEval = evaluateAttackAt(rc, ALL_SPLASHER_ATTACK_CENTER_IDXS[i]);
+        for (int i = SPLASHER_ATTACK_INFORMATION.length; --i >= 0;) {
+            int newEval = evaluateAttack(rc, i, tileTypes);
             if (newEval > maxEval) {
                 maxEval = newEval;
                 maxEvalIdx = i;
@@ -244,7 +264,7 @@ public class Splasher {
         if (rc.isActionReady() && rc.getPaint() > MIN_PAINT_TO_ATTACK) {
             if (maxEval >= ATTACK_EVAL_THRESHOLD) {
                 // attack in direction of max eval
-                MapLocation attackCenter = getCenterOfAttackAtIndex(rc, ALL_SPLASHER_ATTACK_CENTER_IDXS[maxEvalIdx]);
+                MapLocation attackCenter = getCenterOfAttackAtIndex(rc, SPLASHER_ATTACK_INFORMATION[maxEvalIdx][0][0]);
 
                 if (rc.canAttack(attackCenter)) {
                     rc.attack(attackCenter);
@@ -258,6 +278,7 @@ public class Splasher {
                             isGoodSRPCenter = false;
                             break;
                         }
+                        // HMMMM... we only need to check 5x5 tho...
                         if (mi.hasRuin()) {
                             isGoodSRPCenter = false;
                             break;
@@ -273,6 +294,103 @@ public class Splasher {
 
         // return max eval & best dir if there are any (needs to be used by updateWander)
         return new int[] {maxEval, maxEvalIdx};
+    }
+
+    /**
+     * Evaluates how "good" attacking at the specified location (given an index) is.
+     * The index should be "normalized" for a 9x9 square centered on us, such that 0 is right under us,
+     * -9 is 1 unit above, 1 is 1 unit to the right, etc.
+     * <br>
+     * If the attack center is not in bounds, then returns Integer.MIN_VALUE
+     */
+    private static int evaluateAttack(RobotController rc, int idxInAttackInfoArr, TileType[] cachedSurroundingTypes) {
+        int idxOfAttackCenterInSurroundingsArr = 40 + SPLASHER_ATTACK_INFORMATION[idxInAttackInfoArr][0][0];
+
+        // if cached is null, were probably on the map border
+        if (Surroundings.cachedSurroundings[idxOfAttackCenterInSurroundingsArr] == null) {
+            return Integer.MIN_VALUE;
+        }
+
+        // if (rc.getRoundNum() == 1500) {
+        //     System.out.println("EVALING @ " + rc.getLocation() + " dir = " + dir + ", ATKCENTER IS " + idxOfAttackCenter);
+        // }
+
+        // [jan 8, 2025]: with the v1.3.0 splasher range nerf, all possible squares we can attack
+        // are GUARANTEED to be within sense-range
+
+        int numEnemyReplaceable = 0;
+        int numEmpty = 0;
+        int numAlly = 0;
+        int numNonPaintableInMid = 0; // amt of things like walls / ruins / towers that we dont care abt
+        int numNonPaintableOnEdge = 0;
+
+        for (int midSquareIdx : SPLASHER_ATTACK_INFORMATION[idxInAttackInfoArr][1]) {
+            TileType type = cachedSurroundingTypes[midSquareIdx];
+            if (type == null) {
+                numNonPaintableInMid++; // out of bounds: nonPaintable
+            } else {
+                switch (type) {
+                    case TileType.ENEMY_COLOR:
+                        numEnemyReplaceable++;
+                        break;
+                    case TileType.EMPTY:
+                        numEmpty++;
+                        break;
+                    case TileType.ALLY_PRIMARY, TileType.ALLY_SECONDARY:
+                        numAlly++;
+                        break;
+                    case TileType.RUIN, TileType.WALL, TileType.ALLY_TOWER, TileType.ENEMY_TOWER:
+                        numNonPaintableInMid++;
+                        break;
+                    case null:
+                        numNonPaintableInMid++;
+                        break;
+                }
+            }
+        }
+
+        for (int edgeSquareIdx : SPLASHER_ATTACK_INFORMATION[idxInAttackInfoArr][2]) {
+            TileType type = cachedSurroundingTypes[edgeSquareIdx];
+            if (type == null) {
+                numNonPaintableOnEdge++; // out of bounds: nonPaintable
+            } else {
+                switch (type) {
+                    case TileType.EMPTY:
+                        numEmpty++;
+                        break;
+                    case TileType.ALLY_PRIMARY, TileType.ALLY_SECONDARY:
+                        numAlly++;
+                        break;
+                    case TileType.RUIN, TileType.WALL, TileType.ALLY_TOWER, TileType.ENEMY_TOWER, TileType.ENEMY_COLOR:
+                        numNonPaintableInMid++;
+                        break;
+                    case null:
+                        numNonPaintableOnEdge++;
+                        break;
+                }
+            }
+        }
+
+        // if splashing on ruin, incentivize it
+        // however, also increase the ally-painting debuff to prevent it
+        // from repainting over ruins that other splashers have already splashed
+
+        if (Surroundings.cachedSurroundings[idxOfAttackCenterInSurroundingsArr].hasRuin()) {
+            return /* (EVAL FOR RUIN ATTACK): */
+                    + SPLASHING_ON_RUINS_BONUS
+                            + 3*numEnemyReplaceable
+                            + numEmpty
+                            - 2*numAlly
+                            - numNonPaintableInMid // these should always be 0 lol
+                            - numNonPaintableOnEdge; // these should always be 0 lol
+        } else {
+            return /* (EVAL FOR NON-RUIN ATTACK): */
+                    + 3*numEnemyReplaceable
+                            + numEmpty/2
+                            - numAlly
+                            - numNonPaintableInMid
+                            - numNonPaintableOnEdge;
+        }
     }
 
     /**
@@ -421,103 +539,6 @@ public class Splasher {
         }
 
         return Navigation.returnGaussianWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
-    }
-
-    /**
-     * Evaluates how "good" attacking at the specified location (given an index) is.
-     * The index should be "normalized" for a 9x9 square centered on us, such that 0 is right under us,
-     * -9 is 1 unit above, 1 is 1 unit to the right, etc.
-     * <br>
-     * If the attack center is not in bounds, then returns Integer.MIN_VALUE
-     */
-    private static int evaluateAttackAt(RobotController rc, int idxOfCenter) throws GameActionException {
-        int idxOfAttackCenter = 40 + idxOfCenter;
-
-        // if cached is null, were probably on the map border
-        if (Surroundings.cachedSurroundings[idxOfAttackCenter] == null) {
-            return Integer.MIN_VALUE;
-        }
-
-        // if (rc.getRoundNum() == 1500) {
-        //     System.out.println("EVALING @ " + rc.getLocation() + " dir = " + dir + ", ATKCENTER IS " + idxOfAttackCenter);
-        // }
-
-        // [jan 8, 2025]: with the v1.3.0 splasher range nerf, all possible squares we can attack
-        // are GUARANTEED to be within sense-range
-
-        int numEnemyReplaceable = 0;
-        int numEmpty = 0;
-        int numAlly = 0;
-        int numNonPaintableInMid = 0; // amt of things like walls / ruins / towers that we dont care abt
-        int numNonPaintableOnEdge = 0;
-
-        for (int offset : SPLASHER_OVERWRITEABLE_IDXS) {
-            MapInfo mi = Surroundings.cachedSurroundings[idxOfAttackCenter + offset];
-            if (mi == null) {
-                numNonPaintableInMid++; // out of bounds: nonPaintable
-            } else {
-                switch (Util.getTileType(rc, mi)) {
-                    case TileType.ENEMY_COLOR:
-                        numEnemyReplaceable++;
-                        break;
-                    case TileType.EMPTY:
-                        numEmpty++;
-                        break;
-                    case TileType.ALLY_PRIMARY, TileType.ALLY_SECONDARY:
-                        numAlly++;
-                        break;
-                    case TileType.RUIN, TileType.WALL, TileType.ALLY_TOWER, TileType.ENEMY_TOWER:
-                        numNonPaintableInMid++;
-                        break;
-                    case null:
-                        numNonPaintableInMid++;
-                        break;
-                }
-            }
-        }
-
-        for (int offset : SPLASHER_PAINTABLE_IDXS) {
-            MapInfo mi = Surroundings.cachedSurroundings[idxOfAttackCenter + offset];
-            if (mi == null) {
-                numNonPaintableOnEdge++; // out of bounds: nonPaintable
-            } else {
-                switch (Util.getTileType(rc, mi)) {
-                    case TileType.EMPTY:
-                        numEmpty++;
-                        break;
-                    case TileType.ALLY_PRIMARY, TileType.ALLY_SECONDARY:
-                        numAlly++;
-                        break;
-                    case TileType.RUIN, TileType.WALL, TileType.ALLY_TOWER, TileType.ENEMY_TOWER, TileType.ENEMY_COLOR:
-                        numNonPaintableInMid++;
-                        break;
-                    case null:
-                        numNonPaintableOnEdge++;
-                        break;
-                }
-            }
-        }
-
-        // if splashing on ruin, incentivize it
-        // however, also increase the ally-painting debuff to prevent it
-        // from repainting over ruins that other splashers have already splashed
-
-        if (Surroundings.cachedSurroundings[idxOfAttackCenter].hasRuin()) {
-            return /* (EVAL FOR RUIN ATTACK): */
-                    + SPLASHING_ON_RUINS_BONUS
-                    + 3*numEnemyReplaceable
-                    + numEmpty
-                    - 2*numAlly
-                    - 2*numNonPaintableInMid
-                    - numNonPaintableOnEdge;
-        } else {
-            return /* (EVAL FOR NON-RUIN ATTACK): */
-                    + 3*numEnemyReplaceable
-                    + numEmpty/2
-                    - numAlly
-                    - 3*numNonPaintableInMid/2
-                    - numNonPaintableOnEdge;
-        }
     }
 
     /**

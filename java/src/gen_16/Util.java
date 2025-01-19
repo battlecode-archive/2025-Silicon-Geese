@@ -148,17 +148,7 @@ public class Util {
                 return TileType.RUIN;
             }
 
-            // code reaches here -> must be a tower
-            // sense nearby robots on our team.
-            // if none of them are at `ml`, then we know its an enemy tower
-            // vice versa for our towers
-            RobotInfo[] nearbyAllyRobots = rc.senseNearbyRobots(20, rc.getTeam());
-            for (RobotInfo r : nearbyAllyRobots) {
-                if (r.getLocation().equals(ml)) {
-                    return TileType.ALLY_TOWER;
-                }
-            }
-            return TileType.ENEMY_TOWER;
+            return (ri.getTeam() == rc.getTeam())? TileType.ALLY_TOWER : TileType.ENEMY_TOWER;
         }
 
         // only other possible option
