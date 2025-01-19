@@ -135,7 +135,7 @@ public class Splasher {
             // if in here:
             boolean gotBetterSnapshot = Memory.updateFrontierSnapshotIfBetter(rc, Memory.nearbyRefillTowerLocation);
             if (gotBetterSnapshot) {
-                System.out.println("SPLASHER @ " + rc.getLocation() + " got better snapshot: " + Memory.currentStoredSnapshot);
+                // System.out.println("SPLASHER @ " + rc.getLocation() + " got better snapshot: " + Memory.currentStoredSnapshot);
                 towersContactedAboutFrontier.clear();
             }
         }
@@ -505,18 +505,18 @@ public class Splasher {
         if (Surroundings.cachedSurroundings[idxOfAttackCenter].hasRuin()) {
             return /* (EVAL FOR RUIN ATTACK): */
                     + SPLASHING_ON_RUINS_BONUS
-                            + 3*numEnemyReplaceable
-                            + numEmpty
-                            - 3*numAlly
-                            - 2*numNonPaintableInMid
-                            - numNonPaintableOnEdge;
+                    + 3*numEnemyReplaceable
+                    + numEmpty
+                    - 2*numAlly
+                    - 2*numNonPaintableInMid
+                    - numNonPaintableOnEdge;
         } else {
             return /* (EVAL FOR NON-RUIN ATTACK): */
                     + 3*numEnemyReplaceable
-                            + numEmpty/2
-                            - 2*numAlly
-                            - 3*numNonPaintableInMid/2
-                            - numNonPaintableOnEdge;
+                    + numEmpty/2
+                    - numAlly
+                    - 3*numNonPaintableInMid/2
+                    - numNonPaintableOnEdge;
         }
     }
 

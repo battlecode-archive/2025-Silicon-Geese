@@ -437,7 +437,9 @@ public class Soldier {
 //                }
                 boolean useSecondaryColor = Util.getTowerPatternColor(assignedRuin, farthestRuinTile, towerTypeRn);
 
-                rc.attack(farthestRuinTile.getMapLocation(), useSecondaryColor);
+                if (rc.canAttack(farthestRuinTile.getMapLocation()))
+                    rc.attack(farthestRuinTile.getMapLocation(), useSecondaryColor);
+
                 lastTargetNonTowerTile = targetNonTowerTile;
                 targetNonTowerTile = null;
                 rc.setIndicatorString("farthest " + farthestRuinTile.getMapLocation().toString() + " " + assignedRuin.getMapLocation().toString() + " " + rc.isMovementReady());

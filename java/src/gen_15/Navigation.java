@@ -130,10 +130,14 @@ public class Navigation {
 //            }
 //        }
 
-        if (rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav) && !rc.senseMapInfo(endPoint).getPaint().isEnemy()) {
+        if (!endPoint.equals(lastLeftInBugNav) && !rc.senseMapInfo(endPoint).getPaint().isEnemy()) {
             lastLeftInBugNav = rc.getLocation();
-            rc.move(dir);
-            return true;
+            if (rc.canMove(dir)) {
+                rc.move(dir);
+                return true;
+            }
+
+            return false;
         } else {
             Direction rotating = dir;
             for (int i = maxRotations; --i >= 0;) {

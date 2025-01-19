@@ -44,10 +44,14 @@ public class Navigation {
         Direction dir = rc.getLocation().directionTo(target);
         MapLocation endPoint = rc.getLocation().add(dir);
 
-        if (rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav)) {
+        if (!endPoint.equals(lastLeftInBugNav)) {
             lastLeftInBugNav = rc.getLocation();
-            rc.move(dir);
-            return true;
+            if (rc.canMove(dir)) {
+                rc.move(dir);
+                return true;
+            }
+
+            return false;
         } else {
             Direction rotating = dir;
             for (int i = maxRotations; --i >= 0;) {
