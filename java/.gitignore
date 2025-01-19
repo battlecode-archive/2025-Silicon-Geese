@@ -1,6 +1,7 @@
 ###### GRADLE ######
 
 .idea/*/**
+**/*/.idea
 
 refactor_att1/
 refactor_att2/
