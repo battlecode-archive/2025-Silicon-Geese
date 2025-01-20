@@ -61,7 +61,7 @@ public class Global {
 
 
     public static void initializeGlobals () {
-        if ( )
+        
     }
 
 }
