@@ -258,12 +258,12 @@ public class Tower {
                 rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
                 // System.out.println("BUILT A SOLDIER");
                 spawnCounter += 1;
-            } else if ((nextRobotType == 1) && checkForMoney && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
-                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
+            } else if ((nextRobotType == 1) && checkForMoney && rc.canBuildRobot(UnitType.SPLASHER, nextSpawnLoc)) {
+                rc.buildRobot(UnitType.SPLASHER, nextSpawnLoc);
                 // System.out.println("BUILT A MOPPER");
                 spawnCounter += 1;
-            } else if ((nextRobotType == 2) && checkForMoney && rc.canBuildRobot(UnitType.SPLASHER, nextSpawnLoc)) {
-                rc.buildRobot(UnitType.SPLASHER, nextSpawnLoc);
+            } else if ((nextRobotType == 2) && checkForMoney && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
+                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
                 // System.out.println("BUILT A SPLASHER");
                 spawnCounter += 1;
             }

@@ -83,13 +83,6 @@ public class Util {
             return DEFENSE;
         }
 
-//        int chips = rc.getChips();
-//
-//        chipRate = Math.max(chips - prevNumberOfChips, 0);
-//        System.out.println("ChipRateRatio " + chipRate/rc.getNumberTowers());
-//
-//        prevNumberOfChips = chips;
-
         if (Global.mapSize < Global.maxMapSizeForPaintTowerFirst && rc.getNumberTowers() == 2) return PAINT;
 
         // ya i know its mod 4 == 0
@@ -99,8 +92,6 @@ public class Util {
         if (rc.getNumberTowers() == 16) return PAINT;
         if (rc.getNumberTowers() == 20) return PAINT;
 
-
-//        if (rc.getNumberTowers() > 6) return PAINT;
         else return MONEY;
 
     }

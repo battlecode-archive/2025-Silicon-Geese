@@ -174,8 +174,8 @@ public class Soldier {
 
         // assign wander target
         if (Navigation.wanderTarget == null) {
-//            int spreadOutOrCenter = Global.rng.nextInt(2);
-            int spreadOutOrCenter = 0;
+            int spreadOutOrCenter = Global.rng.nextInt(2);
+//            int spreadOutOrCenter = 0;
             if (rc.getPaint() <= 5) spreadOutOrCenter = 1;
             if (assignedRuin != null && rc.getPaint() > 5){
                 Navigation.wanderTarget = assignedRuin.getMapLocation();
@@ -370,13 +370,6 @@ public class Soldier {
                 // toofartowertile we can't attack yet so try to move there
                 rc.setIndicatorString("have too far tile! " + tooFarRuinTile.getMapLocation());
                 Global.GenericTowerType toweryType = towerTypeRn;
-                MapLocation colorMark = assignedRuin.getMapLocation().add(Direction.EAST);
-                if (rc.canSenseLocation(colorMark)){
-                    MapInfo east = rc.senseMapInfo(colorMark);
-                    if (east.getMark()!=PaintType.EMPTY){
-                        toweryType = east.getMark().isSecondary() ? MONEY : PAINT;
-                    }
-                }
                 boolean useSecondaryColor = Util.getTowerPatternColor(assignedRuin, tooFarRuinTile, toweryType);
 
                 if (RobotPlayer.canAttackSafely(rc, tooFarRuinTile.getMapLocation())) {

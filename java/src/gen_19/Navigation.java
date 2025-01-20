@@ -17,7 +17,7 @@ public class Navigation {
     static int minDistToTarget = 99999; // minimum distance I've been to the enemy while going around an obstacle
     static MapLocation prevTarget = null; // previous target
     static FastSet visited = new FastSet();
-    static char[] last8LocVisited = new char[8];
+    static char[] last8LocVisited = new char[12];
 
 
     public static void wander(RobotController rc) throws GameActionException {
@@ -33,8 +33,8 @@ public class Navigation {
     public static void husseinWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
         // the american government has prevented me from using gaussians so snad
         while (wanderTarget == null || wanderTarget.equals(rc.getLocation())) {
-            int x = Global.rng.nextInt(0, rc.getMapWidth());
-            int y = Global.rng.nextInt(0, rc.getMapHeight());
+            int x = Global.rng.nextInt(target.x-xDeviation/2, target.x+xDeviation/2);
+            int y = Global.rng.nextInt(target.y-yDeviation/2, target.y+yDeviation/2);
             wanderTarget = new MapLocation(x, y);
         }
     }
@@ -264,7 +264,7 @@ public class Navigation {
         Direction dir = myLoc.directionTo(target); //bugNavWeightedDirection(rc, target, avoidTowers); bytecode issues :/
 //        if (lastObstacleFound != null) {
 //            dir = myLoc.directionTo(lastObstacleFound);
-//            dir = dir.rotateLeft();
+////            dir = dir.rotateLeft();
 //        }
 
 
@@ -365,7 +365,7 @@ public class Navigation {
                 }
 
                 thisCost += costs[getNavCostIndex(newLocInfo)] - tileSparsityBuff;
-                thisCost += (8 - charInArray(last8LocVisited, encodeTile(newLoc)));
+                thisCost += (12 - charInArray(last8LocVisited, encodeTile(newLoc))) * costs[3];
 
                 int thisDistance = distance(target, newLoc);
                 if (thisDistance < bestDistance){
@@ -422,18 +422,18 @@ public class Navigation {
         return (((((x << 6) | y) << 4) | obstacleDir.ordinal()) << 1) | bit;
     }
     static void shiftArrayAdd(char loc, char[] arr){
-        for (int i = 7; i-- > 0;){
+        for (int i = 11; i-- > 0;){
             arr[i+1] = arr[i];
             arr[i] = loc; // zero means most recent
         }
     }
     static int charInArray(char[] arr, char target){
-        for (int i = 8; i-- > 0;){
+        for (int i = 12; i-- > 0;){
             if(arr[i] == target){
                 return i;
             }
         }
-        return 8;
+        return 12;
     }
 
     static char encodeTile(MapLocation tile) {

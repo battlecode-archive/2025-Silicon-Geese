@@ -19,31 +19,7 @@ public class RobotPlayer {
 
         // for initializers (they run once only in the beginning)
         if (turnCount < 1){
-            Global.mapCenter = new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2);
-            Global.mapSize = rc.getMapHeight()*rc.getMapWidth();
-            Navigation.spawnLocation = rc.getLocation();
-            Navigation.wanderTarget = Navigation.spawnLocation;
-
-            // offset srp creation based on spawn quadrant?
-//            if (Navigation.spawnLocation.x > Global.mapCenter.x){
-//                if ((rc.getMapWidth()-1)%4!=2){
-//                    Global.srpXOffset = 0;
-//                }
-//            }
-//            else {
-//                Global.srpXOffset = 2;
-//            }
-//
-//            if (Navigation.spawnLocation.y > Global.mapCenter.y){
-//                if ((rc.getMapHeight()-1)%4!=2){
-//                    Global.srpYOffset = 0;
-//                }
-//            }
-//            else {
-//                Global.srpYOffset = 2;
-//            }
-
-
+            Global.initializeGlobalsAndNav(rc);
 
             switch (rc.getType()){
                 case SPLASHER:
@@ -108,10 +84,17 @@ public class RobotPlayer {
             if (rc.isMovementReady() && distance > 2) {
                 if (tryToSafelyMove){
                     Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normal, true);
-                    refilling = true;
-                    return true;
-                    // basically banking on the bug nav to make a move pls god
-                    // we're cooked if it doesn't
+
+                } else {
+                    if (Navigation.bugNav(rc, Memory.nearbyRefillTowerLocation)){
+//                         rc.setIndicatorString("Moving to refill!");
+                        rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
+                        refilling = true;
+                         return true;
+                    } else {
+//                        rc.setIndicatorString("failed to move to refill!");
+                        rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
+                    }
                 }
                 rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
             }
@@ -132,9 +115,8 @@ public class RobotPlayer {
                     rc.transferPaint(Memory.nearbyRefillTowerLocation, -transferAmount);
                 }
 
-                // hopefully less clumping cuz they move out whenver refilling
-                MapLocation leave = rc.getLocation().subtract(rc.getLocation().directionTo(Memory.nearbyRefillTowerLocation));
-                Navigation.weightedBugNav(rc, leave, Global.normal, true);
+                MapLocation bee = rc.getLocation().subtract(rc.getLocation().directionTo(Memory.nearbyRefillTowerLocation));
+                Navigation.weightedBugNav(rc, bee, Global.normal, true);
 
                 if (Memory.nearbyRefillTower.getPaintAmount() < 50 && Memory.nearbyRefillTower.getType() != UnitType.LEVEL_ONE_PAINT_TOWER) {
                     Memory.nearbyRefillTowerLocation = Memory.fallbackPaintRefillTowerLocation == null ? null : Memory.fallbackPaintRefillTowerLocation;
