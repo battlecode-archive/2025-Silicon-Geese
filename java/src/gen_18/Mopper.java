@@ -200,31 +200,26 @@ public class Mopper {
 
             else {
                 Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
-                Direction dir = rc.getLocation().directionTo(Navigation.wanderTarget);
-                if (rc.canSenseLocation(rc.getLocation().add(dir))) {
-                    if (!Navigation.bugNavMopperScaredyCat(rc, Navigation.wanderTarget)){
-//                        rc.setIndicatorString("line 137");
-                        Navigation.wanderTarget = null;
-                        Navigation.lastLeftInBugNav = null;
-                    } else {
-                        if (rc.canSenseLocation(Navigation.wanderTarget)){
-                            if (rc.canSenseLocation(Navigation.wanderTarget)) {
-                                if (!rc.senseMapInfo(Navigation.wanderTarget).isPassable())  {
-                                    Navigation.wanderTarget = null;
-                                    Navigation.lastLeftInBugNav = null;
-                                } else if (rc.getLocation().equals(Navigation.wanderTarget)) {
-                                    Navigation.wanderTarget = null;
-                                    Navigation.lastLeftInBugNav = null;
-                                }
-                            }
-                        }
-//                        rc.setIndicatorString("line 142");
-                    }
-                }
-                else {
+                rc.setIndicatorString("WANDERING " + Navigation.wanderTarget);
+
+                if (!Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.safe, true)){
                     Navigation.wanderTarget = null;
                     Navigation.lastLeftInBugNav = null;
+                } else {
+                    if (rc.canSenseLocation(Navigation.wanderTarget)){
+                        if (rc.canSenseLocation(Navigation.wanderTarget)) {
+                            if (!rc.senseMapInfo(Navigation.wanderTarget).isPassable())  {
+                                Navigation.wanderTarget = null;
+                                Navigation.lastLeftInBugNav = null;
+                            } else if (rc.getLocation().equals(Navigation.wanderTarget)) {
+                                Navigation.wanderTarget = null;
+                                Navigation.lastLeftInBugNav = null;
+                            }
+                        }
+                    }
                 }
+
+
             }
 
 

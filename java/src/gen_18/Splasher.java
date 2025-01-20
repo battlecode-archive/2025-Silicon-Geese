@@ -170,7 +170,8 @@ public class Splasher {
             return;
         }
 
-        if (targetRuin == null && rc.getRoundNum() < 50) {
+
+        if (targetRuin == null && rc.getRoundNum() < Global.roundsForInitialSplashingRuins) {
             MapLocation[] nearbyRuins = rc.senseNearbyRuins(-1);
 
             // finding the first ruin that hasnt already been splashed
@@ -196,9 +197,13 @@ public class Splasher {
         // "close enough": within attacking distance
         // make sure this is after attacking, so we get a chance to attack the ruin if its good.
         if (targetRuin != null) {
+            wanderTarget = null;
             if (rc.getLocation().distanceSquaredTo(targetRuin) <= 4) {
                 targetRuin = null;
             }
+        }
+        else if (rc.getRoundNum() < Global.roundsForInitialSplashingRuins){
+            wanderTarget = Global.mapCenter;
         }
 
         // MOVING N STUFF
@@ -449,9 +454,9 @@ public class Splasher {
 
         // chance to go in diff direction (UNLESS RETREATING - BEELINE IF THIS IS THE CASE)
         Direction newDirection = randomizeMovement(mainDirection);
-        // System.out.println("DAMPENED: supposed/actual: " + mainDirection + " / " + newDirection);
-
         MapLocation target = rc.getLocation().add(newDirection);
+
+        // System.out.println("DAMPENED: supposed/actual: " + mainDirection + " / " + newDirection);
 
         if (wanderDirection == null){
             if (!Navigation.weightedBugNav(rc, wanderTarget, Global.splasher, true)){
@@ -463,7 +468,7 @@ public class Splasher {
             }
 
         } else {
-            if (!Navigation.weightedBugNav(rc, wanderTarget, Global.splasher, true)){
+            if (!Navigation.weightedBugNav(rc, target, Global.splasher, true)){
                 rc.setIndicatorString("CAN T MOVE");
                 pickRandomWanderTarget(rc);
             }
@@ -577,6 +582,6 @@ public class Splasher {
     }
 
     private static String getIndicatorString(RobotController rc) {
-        return "d/t/rt/dty/twr: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + Memory.currentDuty + "/" + (Memory.nearbyRefillTower == null? "[x]" : Memory.nearbyRefillTower);
+        return "d/t/rt/dty/twr/ruin: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + (Memory.currentDuty == null? "[x]" : Memory.currentDuty) + "/" + (Memory.nearbyRefillTower == null? "[x]" : Memory.nearbyRefillTower) + "/" + targetRuin;
     }
 }

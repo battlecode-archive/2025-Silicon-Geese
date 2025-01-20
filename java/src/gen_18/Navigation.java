@@ -2,7 +2,6 @@ package gen_18;
 
 import battlecode.common.*;
 
-import java.util.Map;
 
 public class Navigation {
     static MapLocation wanderTarget;
@@ -253,6 +252,7 @@ public class Navigation {
 
     static boolean weightedBugNav(RobotController rc, MapLocation target, float[] costs, boolean avoidTowers) throws GameActionException{
         if (!rc.isMovementReady()) return false;
+        if (target == null) return false;
         if(rc.getLocation().equals(target)){
             resetPathfinding();
             return false;

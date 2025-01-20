@@ -19,8 +19,32 @@ public class RobotPlayer {
 
         // for initializers (they run once only in the beginning)
         if (turnCount < 1){
+            Global.mapCenter = new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2);
+            Global.mapSize = rc.getMapHeight()*rc.getMapWidth();
             Navigation.spawnLocation = rc.getLocation();
             Navigation.wanderTarget = Navigation.spawnLocation;
+
+            // offset srp creation based on spawn quadrant?
+//            if (Navigation.spawnLocation.x > Global.mapCenter.x){
+//                if ((rc.getMapWidth()-1)%4!=2){
+//                    Global.srpXOffset = 0;
+//                }
+//            }
+//            else {
+//                Global.srpXOffset = 2;
+//            }
+//
+//            if (Navigation.spawnLocation.y > Global.mapCenter.y){
+//                if ((rc.getMapHeight()-1)%4!=2){
+//                    Global.srpYOffset = 0;
+//                }
+//            }
+//            else {
+//                Global.srpYOffset = 2;
+//            }
+
+
+
             switch (rc.getType()){
                 case SPLASHER:
                     Splasher.initSplasher(rc); break;

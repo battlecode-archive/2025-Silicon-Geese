@@ -78,9 +78,10 @@ public class Util {
      */
     public static Global.GenericTowerType getTypeTowerToBuild(RobotController rc, MapInfo mapInfo) {
         // uncomment if you want defense towers near the middle for small map?
-//        if (rc.getMapHeight() * rc.getMapWidth() < 500 && mapInfo.getMapLocation().distanceSquaredTo(new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2))<36){
-//            return DEFENSE;
-//        }
+        if (mapInfo != null && rc.getMapHeight() * rc.getMapWidth() < Global.maxMapSizeForDefenseTowerInMiddle &&
+                mapInfo.getMapLocation().distanceSquaredTo(new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2))<Global.defenseTowerSpawnDistanceFromCenter){
+            return DEFENSE;
+        }
 
 //        int chips = rc.getChips();
 //
@@ -88,6 +89,8 @@ public class Util {
 //        System.out.println("ChipRateRatio " + chipRate/rc.getNumberTowers());
 //
 //        prevNumberOfChips = chips;
+
+        if (Global.mapSize < Global.maxMapSizeForPaintTowerFirst && rc.getNumberTowers() == 2) return PAINT;
 
         // ya i know its mod 4 == 0
         if (rc.getNumberTowers() == 4) return PAINT;
@@ -245,8 +248,6 @@ public class Util {
      */
     public static boolean isRuinClaimed(RobotController rc, MapLocation ruin) throws GameActionException {
         MapLocation closestTile = ruin.add(ruin.directionTo(rc.getLocation()));
-        return rc.senseMapInfo(closestTile).getPaint().isAlly() || rc.senseRobotAtLocation(ruin) != null;
+        return rc.senseRobotAtLocation(ruin) != null || (rc.senseRobotAtLocation(ruin) == null && rc.senseMapInfo(closestTile).getPaint().isAlly());
     }
-
-
 }
