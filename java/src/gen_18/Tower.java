@@ -126,6 +126,9 @@ public class Tower {
         if (rc.getRoundNum() % 15 == 0) {
             recentMessageSenders.clear(); // very dumb way but idfc
         }
+        if (rc.getRoundNum() % 10 == 0) {
+            recentRobotsContacted.clear(); // very dumb way but idfc
+        }
 
         RobotInfo[] nearbyAllies = rc.senseNearbyRobots(-1, rc.getTeam());
 
@@ -133,9 +136,6 @@ public class Tower {
         // towers arent using much bytecode so idc yet
         // note that message evals are checked before sending,
         // so messages we recieve are guaranteed to be good.
-
-        FrontierSnapshot bestMessage = null;
-        int bestMessageEval = Integer.MIN_VALUE;
 
         Message[] recentMsgs = rc.readMessages(-1);
         for (Message msg : recentMsgs) {
@@ -187,6 +187,7 @@ public class Tower {
                 int baseMsg = MessageType.generateBlankMessage(MessageType.TOWER_FRONTIER_ASSIGNMENT);
                 baseMsg |= (assignedLoc.x << 6 | assignedLoc.y);
 
+                System.out.println("contacting rbt @ , w/: " + ri.getLocation() + ", " + Integer.toBinaryString(baseMsg));
                 rc.sendMessage(ri.getLocation(), baseMsg);
                 recentRobotsContacted.addInt(ri.getID());
             }

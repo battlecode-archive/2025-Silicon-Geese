@@ -28,11 +28,7 @@ public class Memory {
     public static int currentSnapshotEval = Integer.MIN_VALUE;
 
     /** contains the snapshot that this robot is currently responding to. null if not responding to any */
-    public static FrontierSnapshot currentDuty;
-
-    /** If another message is received while we are fulfilling the current duty,
-     * but the new duty has higher eval,* then we respond to the new one instead. */
-    public static int currentDutyEval = Integer.MIN_VALUE;
+    public static MapLocation currentDuty;
 
     /** Stores the last round on which construct frontier snapshot function returned a
      * good snapshot (doesnt count if it returned 0, which is when there was nothing useful
@@ -73,7 +69,6 @@ public class Memory {
      * This function just sets `currentlyRespondingTo` to null. */
     public static void abandonCurrentDuty() {
         currentDuty = null;
-        currentDutyEval = Integer.MIN_VALUE;
     }
 
     /** Adds the pair to <code>activeLocations</code>. Also handles pointer increment stuff */
@@ -123,7 +118,7 @@ public class Memory {
         int moddedIndex = randomNonnullIndex % activeLocations.length;
 
         // checking
-        System.out.println("activeLocs: " + Arrays.toString(activeLocations) + " last/start/end/final: " + lastNullInActiveLocations + "/" + startIdx + "/" + (activeLocationsPointer + (startIdx >= activeLocationsPointer? activeLocations.length : 0)) + "/" + moddedIndex);
+        // System.out.println("activeLocs: " + Arrays.toString(activeLocations) + " last/start/end/final: " + lastNullInActiveLocations + "/" + startIdx + "/" + (activeLocationsPointer + (startIdx >= activeLocationsPointer? activeLocations.length : 0)) + "/" + moddedIndex);
 
         return activeLocations[moddedIndex];
     }

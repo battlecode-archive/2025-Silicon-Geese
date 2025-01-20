@@ -15,26 +15,19 @@ public class Comms {
      */
     public static void checkMessagesAndUpdateMemory(RobotController rc) {
 
-        FrontierSnapshot bestMessage = null;
-        int bestMessageEval = Integer.MIN_VALUE;
-
         Message[] recentMsgs = rc.readMessages(rc.getRoundNum() - 1);
         for (Message msg : recentMsgs) {
 
             switch (MessageType.decodeMessageType(msg.getBytes())) {
 
-                // frontier msgs
-                case FRONTIER_SNAPSHOT:
-                    FrontierSnapshot wrappedMsg = new FrontierSnapshot(msg, rc.getRoundNum());
-                    if (wrappedMsg.isUnexpired(rc.getRoundNum())) {
-                        // broadcast to all nearby robots IF the eval is high enough
-                        int msgEval = wrappedMsg.getEvalForResponder(rc);
-                        if (msgEval > bestMessageEval) {
-                            bestMessageEval = msgEval;
-                            bestMessage = wrappedMsg;
-                        }
-                    }
-                    break;
+                // tower frontier location relays
+                case TOWER_FRONTIER_ASSIGNMENT:
+                    // decode location
+                    Memory.currentDuty = new MapLocation(
+                            (msg.getBytes() >>> 6) & 0b111111,
+                            msg.getBytes() & 0b111111
+                    );
+                    System.out.println("GOT ASSIGNMENT! " + Memory.currentDuty);
 
                 // paint tower msgs
                 case PAINT_TOWER_GOSSIP:
@@ -47,12 +40,6 @@ public class Comms {
                     }
                     break;
             }
-        }
-
-        if (bestMessageEval > Memory.currentDutyEval) {
-            // SWAP!!!!
-            Memory.currentDuty = bestMessage;
-            Memory.currentDutyEval = bestMessageEval;
         }
     }
 

@@ -420,7 +420,7 @@ public class Splasher {
 
             // if we have a duty (received msg that we are responding to, go!!!)
             if (Memory.currentDuty != null) {
-                wanderTarget = Memory.currentDuty.getTargetLocation();
+                wanderTarget = Memory.currentDuty;
                 // System.out.println("[updateWanderTarget]: dir is null, but we have active duty!! responding to " + Memory.currentDuty);
             } else if (wanderTarget == null) {
                 wanderTarget = pickRandomWanderTarget(rc);
@@ -535,7 +535,7 @@ public class Splasher {
     private static MapLocation pickRandomWanderTarget(RobotController rc) throws GameActionException {
         if (Memory.currentDuty != null) {
             // System.out.println("[pickRandomWanderTarget] -> responding to duty: " + Memory.currentDuty + " instead of generating new random loc");
-            return Memory.currentDuty.getTargetLocation();
+            return Memory.currentDuty;
         }
 
         return Navigation.returnHusseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
@@ -577,6 +577,6 @@ public class Splasher {
     }
 
     private static String getIndicatorString(RobotController rc) {
-        return "d/t/rt/dty/twr: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + (Memory.currentDuty == null? "[x]" : Memory.currentDuty.getTargetLocation()) + "/" + (Memory.nearbyRefillTower == null? "[x]" : Memory.nearbyRefillTower);
+        return "d/t/rt/dty/twr: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + Memory.currentDuty + "/" + (Memory.nearbyRefillTower == null? "[x]" : Memory.nearbyRefillTower);
     }
 }

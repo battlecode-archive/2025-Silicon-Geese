@@ -26,7 +26,7 @@ public enum MessageType {
 
     public static MessageType decodeMessageType(int msg) {
         // check first 2 bits
-        int msgHeader = (msg & (0b11 << 30)) >> 30;
+        int msgHeader = (msg & (0b11 << 30)) >>> 30;
         if (msgHeader == FRONTIER_SNAPSHOT.msgHeader) return FRONTIER_SNAPSHOT;
         else if (msgHeader == PAINT_TOWER_GOSSIP.msgHeader) return PAINT_TOWER_GOSSIP;
         else if (msgHeader == TOWER_FRONTIER_ASSIGNMENT.msgHeader) return TOWER_FRONTIER_ASSIGNMENT;
