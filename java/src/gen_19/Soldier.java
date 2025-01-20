@@ -83,7 +83,17 @@ public class Soldier {
 
 
         if (rc.getPaint()>5){
-            attackTowerIfPossible(rc);
+            if(rc.getPaint() > 100 && rc.getHealth() > 35) {
+                //scan for opponent paint/chip towers to attack
+                RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+                for (RobotInfo ri : ris) {
+                    UnitType type = ri.getType();
+                    if (type.isTowerType() && type != UnitType.LEVEL_ONE_DEFENSE_TOWER && type != UnitType.LEVEL_TWO_DEFENSE_TOWER && type != UnitType.LEVEL_THREE_DEFENSE_TOWER) {
+                        attackTowerIfPossible(rc, ri.getLocation());
+                    }
+                }
+            }
+
 
             checkForWorkableRuin(rc, mapInfos);
 
@@ -219,15 +229,41 @@ public class Soldier {
 
 
 
-    static boolean attackTowerIfPossible(RobotController rc) throws GameActionException {
-        RobotInfo[] ris = rc.senseNearbyRobots(9, rc.getTeam().opponent());
-        for (RobotInfo ri : ris){
-            if(ri.getType().isTowerType() && RobotPlayer.canAttackSafely(rc, ri.getLocation())){
-                rc.attack(ri.getLocation());
-                return true;
+    static void attackTowerIfPossible(RobotController rc, MapLocation towerLoc) throws GameActionException {
+        if(!rc.isMovementReady() || !rc.isActionReady()){
+            return;
+        }
+        int distanceSq = rc.getLocation().distanceSquaredTo(towerLoc);
+
+        //Not close enough to the tower
+        if (distanceSq > 18){
+            Navigation.weightedBugNav(rc, towerLoc, Global.emptyor, false); // Whatever this is, hopefully it gets closers to the tower
+            return;
+        }
+
+        //TODO Be wary of 2 bots trying to move to the same space... make sure there is enough space between the attacking bots
+
+        /*Execute the following sequence:
+          1. Move within 3 blocks of the tower
+          2. Attack
+          3. End turn
+          4. Attack
+          5. Move further than 3 blocks of the tower
+         */
+        Direction dirTowardsTower = rc.getLocation().directionTo(towerLoc);
+
+        if (rc.getLocation().distanceSquaredTo(towerLoc) > 9 && rc.canMove(dirTowardsTower)){
+            rc.move(dirTowardsTower);
+            rc.attack(towerLoc);
+        }
+        else {
+            rc.attack(towerLoc);
+            if (rc.canMove(dirTowardsTower.opposite())) {
+                rc.move(dirTowardsTower.opposite());
             }
         }
-        return false;
+
+
     }
 
 
