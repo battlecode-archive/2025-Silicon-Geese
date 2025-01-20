@@ -179,7 +179,7 @@ public class Tower {
 
         // YELL ABOUT FRONTIER. ALL HANDS ON DECK DFJHASDKFHSDLKFHJ
         for (RobotInfo ri : nearbyAllies) {
-            if (rc.canSendMessage(ri.getLocation())) {
+            if (rc.canSendMessage(ri.getLocation()) && !recentRobotsContacted.containsInt(ri.getID())) {
 
                 MapLocation assignedLoc = Memory.getRandomActiveLocation();
                 if (assignedLoc == null) break; // meaning not a single non-outdated loc. break out of this shi
