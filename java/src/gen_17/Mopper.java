@@ -199,7 +199,7 @@ public class Mopper {
 
 
             else {
-                Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
+                Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
                 Direction dir = rc.getLocation().directionTo(Navigation.wanderTarget);
                 if (rc.canSenseLocation(rc.getLocation().add(dir))) {
                     if (!Navigation.bugNavMopperScaredyCat(rc, Navigation.wanderTarget)){

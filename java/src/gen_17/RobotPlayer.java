@@ -191,7 +191,7 @@ public class RobotPlayer {
      */
     public static void scanRefillTower(RobotController rc) throws GameActionException {
         RobotInfo newTower = null;
-        RobotInfo[] ris = rc.senseNearbyRobots();
+        RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam());
         for (RobotInfo ri : ris) {
             if (ri.getType().isTowerType()) {
                 if (ri.getTeam() == rc.getTeam() && ri.getType() == UnitType.LEVEL_ONE_PAINT_TOWER /*&& ri.getPaintAmount() > 50   try to keep paint tower? */ ) {

@@ -21,23 +21,20 @@ public class Navigation {
         }
     }
 
-    public static void biasedWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
+    public static void husseinWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
+        // the american government has prevented me from using gaussians so snad
         while (wanderTarget == null || wanderTarget.equals(rc.getLocation())) {
-            int x = (int) Global.rng.nextGaussian(target.x, xDeviation);
-            int y = (int) Global.rng.nextGaussian(target.y, yDeviation);
-            x = Math.clamp(x, 0, rc.getMapWidth()-1);
-            y = Math.clamp(y, 0, rc.getMapHeight()-1);
+            int x = Global.rng.nextInt(0, rc.getMapWidth());
+            int y = Global.rng.nextInt(0, rc.getMapHeight());
             wanderTarget = new MapLocation(x, y);
         }
     }
 
-    public static MapLocation returnGaussianWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
-        int x = (int) Global.rng.nextGaussian(target.x, xDeviation);
-        int y = (int) Global.rng.nextGaussian(target.y, yDeviation);
-        x = Math.clamp(x, 0, rc.getMapWidth()-1);
-        y = Math.clamp(y, 0, rc.getMapHeight()-1);
+    public static MapLocation returnHusseinWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
+        // the american government has prevented me from using gaussians so snad
+        int x = Global.rng.nextInt(0, rc.getMapWidth());
+        int y = Global.rng.nextInt(0, rc.getMapHeight());
         return new MapLocation(x, y);
-
     }
 
     public static boolean bugNavBalls(RobotController rc, MapLocation target) throws GameActionException {
