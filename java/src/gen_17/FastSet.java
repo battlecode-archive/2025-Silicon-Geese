@@ -25,17 +25,6 @@ public class FastSet {
         return new MapLocation(set.charAt(index)>>6, set.charAt(index)&0b111111);
     }
 
-
-    public boolean addLocationAndAge(MapLocation tile, int birthRound) {
-        return _add(encodeTileAndAge(tile, birthRound));
-    }
-    public boolean containsLocationAndAge(MapLocation tile, int birthRound) {
-        return _contains(encodeTileAndAge(tile, birthRound));
-    }
-    public boolean removeLocationAndAge(MapLocation tile, int birthRound) {
-        return _remove(encodeTileAndAge(tile, birthRound));
-    }
-
     public boolean addInt(int num) {
         return _add((char) num);
     }
@@ -69,9 +58,5 @@ public class FastSet {
 
     public char encodeTile(MapLocation tile) {
         return (char) ((tile.x << 6) | (tile.y));
-    }
-
-    public char encodeTileAndAge(MapLocation tile, int birthRound) {
-        return (char) ((tile.x << 17) | (tile.y << 11) | birthRound);
     }
 }

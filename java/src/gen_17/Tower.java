@@ -14,8 +14,12 @@ public class Tower {
 
     static int nextRobotType = 0;
 
-
+    /** Stores robots that have recently sent us a msg. Clears every 15th round. */
     static FastSet recentMessageSenders = new FastSet();
+
+    /** Stores robots we have sent frontier assignments to. Clears every 10th round */
+    static FastSet recentRobotsContacted = new FastSet();
+
     public static MapLocation savedNearbyPaintTower;
 
 
@@ -59,14 +63,13 @@ public class Tower {
             savedNearbyPaintTower = rc.getLocation();
         }
 
-        int numPurged = Memory.forgetOutdatedActiveLocations(rc.getRoundNum());
+        int numPurged = Memory.purgeOutdatedActiveLocations(rc.getRoundNum());
         if (numPurged > 0) {
             System.out.println("Tower forgot " + numPurged + " old activeLocations!");
         }
         handleComms(rc);
 
         rc.setIndicatorString("savedPaintTwr: " + savedNearbyPaintTower);
-
 
         // pick open place
         if (rc.getRoundNum() % 2 == 0){
@@ -125,6 +128,9 @@ public class Tower {
         if (rc.getRoundNum() % 15 == 0) {
             recentMessageSenders.clear(); // very dumb way but idfc
         }
+        if (rc.getRoundNum() % 10 == 0) {
+            recentRobotsContacted.clear(); // very dumb way but idfc
+        }
 
         RobotInfo[] nearbyAllies = rc.senseNearbyRobots(-1, rc.getTeam());
 
@@ -145,20 +151,14 @@ public class Tower {
 
                 switch (MessageType.decodeMessageType(msg.getBytes())) {
                     case FRONTIER_SNAPSHOT:
-                        // only care abt valid, non-repeat (as far as we can tell) messages
                         FrontierSnapshot wrappedMsg = new FrontierSnapshot(msg, rc.getRoundNum());
-                        // broadcast to all nearby robots IF the eval is high enough
-                        int msgEval = wrappedMsg.getEvalForResponder(rc);
-                        // System.out.println("^ message eval: " + Comms.evaluateWorth(rc, wrappedMsg));
-                        if (msgEval > bestMessageEval) {
-                            bestMessageEval = msgEval;
-                            bestMessage = wrappedMsg;
+                        if (wrappedMsg.getEvalForResponder(rc) > FrontierSnapshot.GOOD_MESSAGE_EVAL_THRESHOLD) {
+                            // save the message's encoded location + age to our memory
+                            Memory.addLocationAndAgeToTowerMemory(
+                                    wrappedMsg.getTargetLocation(),
+                                    wrappedMsg.snapshotCreationRoundNum
+                            );
                         }
-                        // save the message's encoded location to our memory
-                        Memory.activeLocations.addLocationAndAge(
-                                wrappedMsg.getTargetLocation(),
-                                wrappedMsg.snapshotCreationRoundNum
-                        );
                         break;
 
                     case PAINT_TOWER_GOSSIP:
@@ -167,15 +167,11 @@ public class Tower {
                         if (Util.getGenericTowerType(rc) == Global.GenericTowerType.PAINT) {
                             break;
                         }
-
                         MapLocation newLocation = PaintTowerGossip.decodePaintTowerLocation(msg.getBytes());
 
-                        // System.out.println("MONEY RECVED PAINT TOWER GOSSIP " + newLocation);
-
-                        // if no saved paint tower, or new one is better:
-                        if (
-                                savedNearbyPaintTower == null ||
-                                        (rc.getLocation().distanceSquaredTo(newLocation) < rc.getLocation().distanceSquaredTo(savedNearbyPaintTower))) {
+                        if ( // if no saved paint tower, or new one is better:
+                        savedNearbyPaintTower == null ||
+                        (rc.getLocation().distanceSquaredTo(newLocation) < rc.getLocation().distanceSquaredTo(savedNearbyPaintTower))) {
                             savedNearbyPaintTower = newLocation;
                         }
                         break;
@@ -183,14 +179,18 @@ public class Tower {
             }
         }
 
-        // broadcast best message, only if its actually good
-        if (bestMessage != null) {
-            // System.out.println("twr@" + rc.getLocation() + ": broadcast " + bestMessage + " (eval: " + bestMessageEval + ")");
+        // YELL ABOUT FRONTIER. ALL HANDS ON DECK DFJHASDKFHSDLKFHJ
+        for (RobotInfo ri : nearbyAllies) {
+            if (rc.canSendMessage(ri.getLocation())) {
 
-            for (RobotInfo ri : nearbyAllies) {
-                if (ri.getID() != bestMessage.getSenderID() && rc.canSendMessage(ri.getLocation())) {
-                    rc.sendMessage(ri.getLocation(), bestMessage.getRawContent());
-                }
+                MapLocation assignedLoc = Memory.getRandomActiveLocation();
+                if (assignedLoc == null) break; // meaning not a single non-outdated loc. break out of this shi
+
+                int baseMsg = MessageType.generateBlankMessage(MessageType.TOWER_FRONTIER_ASSIGNMENT);
+                baseMsg |= (assignedLoc.x << 6 | assignedLoc.y);
+
+                rc.sendMessage(ri.getLocation(), baseMsg);
+                recentRobotsContacted.addInt(ri.getID());
             }
         }
 

@@ -3,6 +3,7 @@ package gen_17;
 public enum MessageType {
     FRONTIER_SNAPSHOT(0b00),
     PAINT_TOWER_GOSSIP(0b01),
+    TOWER_FRONTIER_ASSIGNMENT(0b10),
     NULL_MESSAGE(0b11);
 
     /** The top 2 most significant bytes of the 32bit int that messages are sent as */
@@ -28,6 +29,7 @@ public enum MessageType {
         int msgHeader = (msg & (0b11 << 30)) >> 30;
         if (msgHeader == FRONTIER_SNAPSHOT.msgHeader) return FRONTIER_SNAPSHOT;
         else if (msgHeader == PAINT_TOWER_GOSSIP.msgHeader) return PAINT_TOWER_GOSSIP;
+        else if (msgHeader == TOWER_FRONTIER_ASSIGNMENT.msgHeader) return TOWER_FRONTIER_ASSIGNMENT;
 
         return NULL_MESSAGE;
     }
