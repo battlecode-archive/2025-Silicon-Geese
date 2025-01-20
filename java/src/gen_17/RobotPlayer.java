@@ -18,7 +18,6 @@ public class RobotPlayer {
         if (turnCount < 1){
             Navigation.spawnLocation = rc.getLocation();
             Navigation.wanderTarget = Navigation.spawnLocation;
-            initializeExploreChunks(rc);
             switch (rc.getType()){
                 case SPLASHER:
                     Splasher.initSplasher(rc); break;
@@ -56,19 +55,6 @@ public class RobotPlayer {
                 Clock.yield();
             }
         }
-    }
-
-    private static void initializeExploreChunks(RobotController rc) throws GameActionException {
-        int width = rc.getMapWidth();
-        int height = rc.getMapHeight();
-        Memory.toExplore = new FastSet();
-
-        for (int x = 0; x < width; x+=5){
-            for (int y = 0; y < height; y+=5){
-                Memory.toExplore.addLocation(rc.getLocation().translate(x*5, y*5));
-            }
-        }
-
     }
 
     public static boolean attemptRefill(RobotController rc, int paintRefillTrigger, int paintRefillStopper, boolean tryToSafelyMove) throws GameActionException {
@@ -203,6 +189,7 @@ public class RobotPlayer {
     public static void scanRefillTower(RobotController rc) throws GameActionException {
         RobotInfo newTower = null;
         RobotInfo[] ris = rc.senseNearbyRobots();
+//        RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam());
         for (RobotInfo ri : ris) {
             if (ri.getType().isTowerType()) {
                 if (ri.getTeam() == rc.getTeam() && ri.getType() == UnitType.LEVEL_ONE_PAINT_TOWER /*&& ri.getPaintAmount() > 50   try to keep paint tower? */ ) {
