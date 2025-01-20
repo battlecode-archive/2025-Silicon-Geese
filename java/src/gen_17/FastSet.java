@@ -21,6 +21,10 @@ public class FastSet {
     public boolean removeLocation(MapLocation tile) {
         return _remove(encodeTile(tile));
     }
+    public MapLocation indexLocation(int index){
+        return new MapLocation(set.charAt(index)>>6, set.charAt(index)&0b111111);
+    }
+
 
     public boolean addLocationAndAge(MapLocation tile, int birthRound) {
         return _add(encodeTileAndAge(tile, birthRound));

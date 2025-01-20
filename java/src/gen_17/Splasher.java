@@ -538,7 +538,7 @@ public class Splasher {
             return Memory.currentDuty.getTargetLocation();
         }
 
-        return Navigation.returnGaussianWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
+        return Navigation.returnHusseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
     }
 
     /**

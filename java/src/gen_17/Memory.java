@@ -8,6 +8,12 @@ import battlecode.common.RobotInfo;
 /** deals with stuff that bots remember (e.g. frontier location, where paint towers are at, etc. */
 public class Memory {
 
+    /** split the map into chunks and continue updating what has been explored and what hasn't so that wander target is better
+     * initialized in robot player bruther
+     * */
+    public static FastSet toExplore;
+
+
     /** stores the current "message" (SNAPSHOT) that HASN'T BEEN SENT OUT YET,
      * but we will once we can, or until it gets replaced by one we deem better. */
     public static FrontierSnapshot currentStoredSnapshot;

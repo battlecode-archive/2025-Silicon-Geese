@@ -14,13 +14,10 @@ public class RobotPlayer {
 
 
     public static void run(RobotController rc) throws GameActionException {
-        Navigation.spawnLocation = rc.getLocation();
-        Navigation.wanderTarget = Navigation.spawnLocation;
-
-//        if (rc.getRoundNum() > 10) rc.resign();
-
         // for initializers (they run once only in the beginning)
         if (turnCount < 1){
+            Navigation.spawnLocation = rc.getLocation();
+            Navigation.wanderTarget = Navigation.spawnLocation;
             switch (rc.getType()){
                 case SPLASHER:
                     Splasher.initSplasher(rc); break;
@@ -191,7 +188,7 @@ public class RobotPlayer {
      */
     public static void scanRefillTower(RobotController rc) throws GameActionException {
         RobotInfo newTower = null;
-        RobotInfo[] ris = rc.senseNearbyRobots();
+        RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam());
         for (RobotInfo ri : ris) {
             if (ri.getType().isTowerType()) {
                 if (ri.getTeam() == rc.getTeam() && ri.getType() == UnitType.LEVEL_ONE_PAINT_TOWER /*&& ri.getPaintAmount() > 50   try to keep paint tower? */ ) {
