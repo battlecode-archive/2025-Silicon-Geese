@@ -94,7 +94,7 @@ public class Util {
 
         // ya i know its mod 4 == 0
         if (rc.getNumberTowers() == 4) return PAINT;
-        if (rc.getNumberTowers() == 8) return PAINT;
+        if (rc.getNumberTowers() == 7) return PAINT;
         if (rc.getNumberTowers() == 12) return PAINT;
         if (rc.getNumberTowers() == 16) return PAINT;
         if (rc.getNumberTowers() == 20) return PAINT;

@@ -10,7 +10,6 @@ public class Global {
     public static MapLocation mapCenter;
     public static int mapSize;
 
-
     public static final Direction[] directions = {
             Direction.NORTH,
             Direction.NORTHEAST,
@@ -32,20 +31,20 @@ public class Global {
     // map based parameters
     public static int maxMapSizeForPaintTowerFirst = 700;
     public static int maxMapSizeForDefenseTowerInMiddle = 700;
-    public static int defenseTowerSpawnDistanceFromCenter = 36; // 6 tiles basically
+    public static int defenseTowerSpawnDistanceFromCenter = 100; // sqrt of this is the actual tile distance
 
 
     // pathfinding costs presets
 
     // its a little weird
-    // FORMATTING : AllyCost / EmptyCost / EnemyCost / RepeatedPositionCost, LessDistanceBuff <- if the distance goes down increases preference for that tile
+    // FORMATTING : AllyTileCost / EmptyTileCost / EnemyTileCost / RepeatedPositionCost, LessDistanceBuff / TileSparsityBuff / AllyRobotCost
     // rn setting distance buff to 0 is good
     // value other than 0 causes them to get in loops of last 8 positions
-
-    public static float[] emptyor = {.0f, .0f, 1.f, 2f, 0.0f};
-    public static float[] wander = {.0f, .0f, 1.f, 2f, 0.0f};
-    public static float[] safe = {.4f, .8f, 1.2f, 20.0f, 0.0f};
-    public static float[] splasher = {.0f, .0f, 1.f, 2f, 0.0f};
+    // THIS AFFECTS THE GAME ALOT SO TUNE WELL PLEASE!
+    public static float[] attack = {0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.0f};
+    public static float[] normal = {-0.1f, 0.0f, 0.5f, 2.0f, 0.0f, 0.1f, 0.0f};
+    public static float[] mopper = {-0.1f, 0.1f, 0.5f, 2.0f, 0.0f, 0.1f, 0.02f}; // need to be scared af
+    public static float[] splasher = {.0f, .0f, 0.0f, 2f, 2.0f, 0.2f, .00f}; // these need to be slightly suicidal
 
     // mopppers
     public static int robotSwingThreshold = 1; // + 1 of this needed to swing
@@ -59,5 +58,10 @@ public class Global {
     public static int roundsBeforeAttackingRandomEmpties = 50;
     public static int srpXOffset = 2;
     public static int srpYOffset = 2;
+
+
+    public static void initializeGlobals () {
+        if ( )
+    }
 
 }

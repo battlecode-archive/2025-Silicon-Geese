@@ -88,7 +88,6 @@ public class Mopper {
         handleSendingMessages(rc);
 
 
-
         if (rc.isMovementReady()) {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
 
@@ -165,20 +164,13 @@ public class Mopper {
                     assignedNonTowerTile = null;
                     Navigation.lastLeftInBugNav = null;
                 }
-                else if (!Navigation.bugNavMopperScaredyCat(rc, assignedNonTowerTile.getMapLocation())) {
-                    assignedNonTowerTile = null;
-                    Navigation.lastLeftInBugNav = null;
-                } else {
-//                    rc.setIndicatorString("line 105");
+                else {
+                    Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.normal, true);
                 }
+
             } else if (assignedNonTowerTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) >= 1) {
-                if (!Navigation.bugNav(rc, safeTile.getMapLocation())) {
-//                    rc.setIndicatorString("safetile " + safeTile.toString());
-                    safeTile = null;
-                    Navigation.lastLeftInBugNav = null;
-                } else {
-//                    rc.setIndicatorString("line 110");
-                }
+                Navigation.weightedBugNav(rc, safeTile.getMapLocation(), Global.normal, true);
+
             }
 
 
@@ -192,7 +184,7 @@ public class Mopper {
                 if (rc.canSenseLocation(assignedNonTowerTile.getMapLocation()) && rc.canSenseLocation(rc.getLocation().add(dir))){
                     if(rc.senseMapInfo(rc.getLocation().add(dir)).getPaint().isAlly()) {
                         // don't move into it immediately?
-                        if(rc.isActionReady() && !Navigation.bugNavMopperScaredyCat(rc, assignedNonTowerTile.getMapLocation())){
+                        if(rc.isActionReady() && !Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.normal, true)){
 //                            rc.setIndicatorString("line 122");
                             assignedNonTowerTile = null;
                             Navigation.lastLeftInBugNav = null;
@@ -212,7 +204,7 @@ public class Mopper {
                 rc.setIndicatorString("WANDERING " + Navigation.wanderTarget);
 
                 if (Memory.currentDuty != null){
-                    Navigation.weightedBugNav(rc, Memory.currentDuty, Global.safe, true);
+                    Navigation.weightedBugNav(rc, Memory.currentDuty, Global.mopper, true);
 
                     if (rc.canSenseLocation(Navigation.wanderTarget)) {
                         if (!rc.senseMapInfo(Navigation.wanderTarget).isPassable())  {
@@ -224,7 +216,7 @@ public class Mopper {
                         }
                     }
                 } else {
-                    Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.safe, true);
+                    Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopper, true);
                 }
 
 

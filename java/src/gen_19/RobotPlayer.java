@@ -107,18 +107,11 @@ public class RobotPlayer {
             }
             if (rc.isMovementReady() && distance > 2) {
                 if (tryToSafelyMove){
-                    Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.safe, true);
-
-                } else {
-                    if (Navigation.bugNav(rc, Memory.nearbyRefillTowerLocation)){
-//                         rc.setIndicatorString("Moving to refill!");
-                        rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
-                        refilling = true;
-                         return true;
-                    } else {
-//                        rc.setIndicatorString("failed to move to refill!");
-                        rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
-                    }
+                    Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normal, true);
+                    refilling = true;
+                    return true;
+                    // basically banking on the bug nav to make a move pls god
+                    // we're cooked if it doesn't
                 }
                 rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
             }
@@ -139,27 +132,9 @@ public class RobotPlayer {
                     rc.transferPaint(Memory.nearbyRefillTowerLocation, -transferAmount);
                 }
 
-                MapLocation bee = rc.getLocation().subtract(rc.getLocation().directionTo(Memory.nearbyRefillTowerLocation));
-                if (tryToSafelyMove){
-                    if (Navigation.bugNavMopperScaredyCat(rc, bee)){
-                        rc.setIndicatorString("moving away refill!");
-                    }
-                    else if (Navigation.bugNavAvoidEnemy(rc, bee)){
-                        rc.setIndicatorString("moving away refill!");
-                    }
-                    else if (Navigation.bugNav(rc, bee)){
-                        rc.setIndicatorString("moving away refill!");
-                    }
-                    else {
-                        rc.setIndicatorString("moving away refill!");
-                    }
-                } else {
-                    if (Navigation.bugNav(rc, bee)){
-                        rc.setIndicatorString("moving away refill!");
-                    } else {
-                        rc.setIndicatorString("moving away refill!");
-                    }
-                }
+                // hopefully less clumping cuz they move out whenver refilling
+                MapLocation leave = rc.getLocation().subtract(rc.getLocation().directionTo(Memory.nearbyRefillTowerLocation));
+                Navigation.weightedBugNav(rc, leave, Global.normal, true);
 
                 if (Memory.nearbyRefillTower.getPaintAmount() < 50 && Memory.nearbyRefillTower.getType() != UnitType.LEVEL_ONE_PAINT_TOWER) {
                     Memory.nearbyRefillTowerLocation = Memory.fallbackPaintRefillTowerLocation == null ? null : Memory.fallbackPaintRefillTowerLocation;

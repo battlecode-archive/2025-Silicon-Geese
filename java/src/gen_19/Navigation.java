@@ -264,6 +264,7 @@ public class Navigation {
         Direction dir = myLoc.directionTo(target); //bugNavWeightedDirection(rc, target, avoidTowers); bytecode issues :/
 //        if (lastObstacleFound != null) {
 //            dir = myLoc.directionTo(lastObstacleFound);
+//            dir = dir.rotateLeft();
 //        }
 
 
@@ -273,8 +274,8 @@ public class Navigation {
         // Note that we have to try at most 16 times since we can switch orientation in
         // the middle of the loop. (It can be done more efficiently)
 
-        RobotInfo[] enemyRobots = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-        int numEnemyRobots = enemyRobots.length;
+        RobotInfo[] nearbyRobots = rc.senseNearbyRobots();
+        int numRobots = nearbyRobots.length;
 
         Direction bestDir = null;
         float bestLocValue = Float.MAX_VALUE;
@@ -339,23 +340,31 @@ public class Navigation {
                 float thisCost = 0;
 
                 // cost calculations;
-                if (avoidTowers) {
-                    for (int j = numEnemyRobots; --j >= 0; ) {
-                        if (enemyRobots[j].getType().isTowerType() && newLoc.distanceSquaredTo(enemyRobots[j].getLocation()) <= enemyRobots[j].getType().actionRadiusSquared) {
+                for (int j = numRobots; --j >= 0; ) {
+                    if (avoidTowers){
+                        if (nearbyRobots[j].getTeam() != rc.getTeam() && nearbyRobots[j].getType().isTowerType() && newLoc.distanceSquaredTo(nearbyRobots[j].getLocation()) <= nearbyRobots[j].getType().actionRadiusSquared) {
                             thisCost += 10;
-                            break;
                         }
+                    }
+
+                    if (nearbyRobots[j].getTeam() == rc.getTeam() &&  nearbyRobots[j].getType().isRobotType() && nearbyRobots[j].getLocation().distanceSquaredTo(newLoc)<=2){
+                        thisCost += costs[6];
                     }
                 }
 
-                float enemySparsityBuff = 0f;
+
+                float tileSparsityBuff = 0f;
                 int costIndex = getNavCostIndex(newLocInfo);
-                if (costIndex == 2) { // enemy tile
-                    MapInfo pastEnemyLoc = rc.senseMapInfo(newLoc.add(dir).add(dir));
-                    if (!pastEnemyLoc.getPaint().isEnemy() && pastEnemyLoc.isPassable()){ enemySparsityBuff = 1.0f; }
+                if (costIndex == 2 || costIndex == 1 ) { // enemy or empty tile
+                    MapLocation twoTileAhead = newLoc.add(dir).add(dir);
+                    if (rc.onTheMap(twoTileAhead)){
+                        MapInfo pastEnemyLoc = rc.senseMapInfo(twoTileAhead);
+                        if (!pastEnemyLoc.getPaint().isEnemy() && pastEnemyLoc.isPassable()){ tileSparsityBuff = costs[5]; }
+                    }
+
                 }
 
-                thisCost += costs[getNavCostIndex(newLocInfo)] - enemySparsityBuff;
+                thisCost += costs[getNavCostIndex(newLocInfo)] - tileSparsityBuff;
                 thisCost += (8 - charInArray(last8LocVisited, encodeTile(newLoc)));
 
                 int thisDistance = distance(target, newLoc);
@@ -375,8 +384,6 @@ public class Navigation {
 
             if (rotateRight){dir = dir.rotateRight();}
             else dir = dir.rotateLeft();
-
-
         }
 
         if (bestDir != null)
