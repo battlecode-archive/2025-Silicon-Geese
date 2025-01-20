@@ -3,7 +3,7 @@ package gen_17;
 import battlecode.common.MapLocation;
 
 public class FastSet {
-    private StringBuilder set;
+    public StringBuilder set;
 
     public FastSet() {
         this.set = new StringBuilder();
@@ -22,6 +22,16 @@ public class FastSet {
         return _remove(encodeTile(tile));
     }
 
+    public boolean addLocationAndAge(MapLocation tile, int birthRound) {
+        return _add(encodeTileAndAge(tile, birthRound));
+    }
+    public boolean containsLocationAndAge(MapLocation tile, int birthRound) {
+        return _contains(encodeTileAndAge(tile, birthRound));
+    }
+    public boolean removeLocationAndAge(MapLocation tile, int birthRound) {
+        return _remove(encodeTileAndAge(tile, birthRound));
+    }
+
     public boolean addInt(int num) {
         return _add((char) num);
     }
@@ -35,7 +45,7 @@ public class FastSet {
     public void clear() {
         this.set = new StringBuilder();
     }
-    private boolean _add(char encoded) {
+    public boolean _add(char encoded) {
         String asStr = String.valueOf(encoded);
         if (set.indexOf(asStr) == -1) {
             set.append(asStr);
@@ -43,10 +53,10 @@ public class FastSet {
         }
         return false;
     }
-    private boolean _contains(char encoded) {
+    public boolean _contains(char encoded) {
         return set.indexOf(String.valueOf(encoded)) != -1;
     }
-    private boolean _remove(char encoded) {
+    public boolean _remove(char encoded) {
         int index = set.indexOf(String.valueOf(encoded));
         if (index < 0) return false;
         set.deleteCharAt(index);
@@ -54,10 +64,10 @@ public class FastSet {
     }
 
     public char encodeTile(MapLocation tile) {
-        int encoded = 0;
-        encoded |= (tile.x << 6); // board size max 60
-        encoded |= (tile.y);
+        return (char) ((tile.x << 6) | (tile.y));
+    }
 
-        return ((char) (encoded));
+    public char encodeTileAndAge(MapLocation tile, int birthRound) {
+        return (char) ((tile.x << 17) | (tile.y << 11) | birthRound);
     }
 }

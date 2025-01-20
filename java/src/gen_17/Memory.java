@@ -47,6 +47,21 @@ public class Memory {
         currentDutyEval = Integer.MIN_VALUE;
     }
 
+    /** scans thru <code>activeLocations</code> and removes every entry
+     * w/ age > frontierReport.rounds_till_expiration or something */
+    public static int forgetOutdatedActiveLocations(int currRound) {
+        int totalPurged = 0; // only for telemetry purposes, REMOVE IF LOW ON BYTECODE
+        for (int i = activeLocations.set.length(); --i >= 0;) {
+            char encodedLocAndAge = activeLocations.set.charAt(i);
+            int decodedAge = currRound - (encodedLocAndAge & 0b111_1111_1111);
+            if (decodedAge > 50) {
+                if (activeLocations._remove(encodedLocAndAge))
+                    totalPurged++;
+            }
+        }
+        return totalPurged;
+    }
+
     /**
      * Construct a Snapshot using lastCachedSurroundings detailing information.
      * <br>

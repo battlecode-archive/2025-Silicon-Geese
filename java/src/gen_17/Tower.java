@@ -59,6 +59,10 @@ public class Tower {
             savedNearbyPaintTower = rc.getLocation();
         }
 
+        int numPurged = Memory.forgetOutdatedActiveLocations(rc.getRoundNum());
+        if (numPurged > 0) {
+            System.out.println("Tower forgot " + numPurged + " old activeLocations!");
+        }
         handleComms(rc);
 
         rc.setIndicatorString("savedPaintTwr: " + savedNearbyPaintTower);
@@ -151,7 +155,10 @@ public class Tower {
                             bestMessage = wrappedMsg;
                         }
                         // save the message's encoded location to our memory
-                        Memory.activeLocations.addLocation(wrappedMsg.getTargetLocation());
+                        Memory.activeLocations.addLocationAndAge(
+                                wrappedMsg.getTargetLocation(),
+                                wrappedMsg.snapshotCreationRoundNum
+                        );
                         break;
 
                     case PAINT_TOWER_GOSSIP:
