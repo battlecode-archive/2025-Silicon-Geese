@@ -17,6 +17,8 @@ public class Navigation {
     static int minDistToEnemy = 99999; // minimum distance I've been to the enemy while going around an obstacle
     static MapLocation prevTarget = null; // previous target
     static FastSet visited = new FastSet();
+    static char[] last8LocVisited = new char[8];
+
 
     public static void wander(RobotController rc) throws GameActionException {
 
@@ -259,7 +261,7 @@ public class Navigation {
         };
     }
 
-    public static boolean weightedBugNav(RobotController rc, MapLocation target, boolean avoidTowers) throws GameActionException{
+    static boolean weightedBugNav(RobotController rc, MapLocation target, boolean avoidTowers) throws GameActionException{
         // different target? ==> previous data does not help!
         if (prevTarget == null || target.distanceSquaredTo(prevTarget) > 0) {
             resetPathfinding();
@@ -275,19 +277,20 @@ public class Navigation {
         }
 
         int code = getCode(rc, target);
+
+
         if (visited.containsInt(code)) {
             resetPathfinding();
         }
-
         visited.addInt(code);
-        visited.addLocation(myLoc);
+        shiftArrayAdd(encodeTile(myLoc), last8LocVisited);
 
         // Update data
         prevTarget = target;
 
         // If there's an obstacle I try to go around it [until I'm free] instead of
         // going to the target directly
-        Direction dir = bugNavWeightedDirection(rc, target, avoidTowers);
+        Direction dir = myLoc.directionTo(target); //bugNavWeightedDirection(rc, target, avoidTowers); bytecode issues :/
         if (lastObstacleFound != null) {
             dir = myLoc.directionTo(lastObstacleFound);
         }
@@ -412,8 +415,8 @@ public class Navigation {
                 }
             }
 
-
-            int visitPen = visited.containsLocation(newLocation) ? -2 : 0;
+            char tileEnc = encodeTile(newLocation);
+            int visitPen = charInArray(last8LocVisited,tileEnc) ? -5 : 0;
 
             double weight = paintPen + towerWeight + visitPen;
             if(weight > maxWeight){
@@ -444,6 +447,28 @@ public class Navigation {
             obstacleDir = rc.getLocation().directionTo(lastObstacleFound);
         int bit = rotateRight ? 1 : 0;
         return (((((x << 6) | y) << 4) | obstacleDir.ordinal()) << 1) | bit;
+    }
+    static void shiftArrayAdd(char loc, char[] arr){
+        for (int i = arr.length-1; i-- >0;){
+            arr[i+1] = arr[i];
+            arr[i] = loc;
+        }
+    }
+    static boolean charInArray(char[] arr, char target){
+        for (int i = arr.length-1; i-- > 0;){
+            if(arr[i] == target){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static char encodeTile(MapLocation tile) {
+        int encoded = 0;
+        encoded |= (tile.x << 6); // board size max 60
+        encoded |= tile.y;
+
+        return ((char) (encoded));
     }
 
 }

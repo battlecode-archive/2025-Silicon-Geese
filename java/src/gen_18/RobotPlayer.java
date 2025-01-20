@@ -14,13 +14,10 @@ public class RobotPlayer {
 
 
     public static void run(RobotController rc) throws GameActionException {
-        Navigation.spawnLocation = rc.getLocation();
-        Navigation.wanderTarget = Navigation.spawnLocation;
-
-//        if (rc.getRoundNum() > 10) rc.resign();
-
         // for initializers (they run once only in the beginning)
         if (turnCount < 1){
+            Navigation.spawnLocation = rc.getLocation();
+            Navigation.wanderTarget = Navigation.spawnLocation;
             switch (rc.getType()){
                 case SPLASHER:
                     Splasher.initSplasher(rc); break;

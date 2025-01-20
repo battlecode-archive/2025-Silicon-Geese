@@ -4,6 +4,7 @@ import battlecode.common.*;
 
 import static gen_18.Global.GenericTowerType.MONEY;
 import static gen_18.Global.GenericTowerType.PAINT;
+import static gen_18.Navigation.weightedBugNav;
 
 public class Soldier {
 
@@ -73,7 +74,7 @@ public class Soldier {
         RobotInfo[] robotInfos = rc.senseNearbyRobots();
 
         towerTypeRn = Util.getTypeTowerToBuild(rc, assignedRuin);
-        
+
 
         if (rc.getPaint()>5){
             attackTowerIfPossible(rc);

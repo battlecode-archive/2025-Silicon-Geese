@@ -21,6 +21,10 @@ public class FastSet {
     public boolean removeLocation(MapLocation tile) {
         return _remove(encodeTile(tile));
     }
+    public MapLocation indexLocation(int index){
+        return new MapLocation(set.charAt(index)>>6, set.charAt(index)&0b111111);
+    }
+
 
     public boolean addInt(int num) {
         return _add((char) num);
@@ -56,7 +60,7 @@ public class FastSet {
     public char encodeTile(MapLocation tile) {
         int encoded = 0;
         encoded |= (tile.x << 6); // board size max 60
-        encoded |= (tile.y);
+        encoded |= tile.y;
 
         return ((char) (encoded));
     }
