@@ -4,7 +4,6 @@ import battlecode.common.*;
 
 import static gen_18.Global.GenericTowerType.MONEY;
 import static gen_18.Global.GenericTowerType.PAINT;
-import static gen_18.Navigation.weightedBugNav;
 
 public class Soldier {
 
@@ -117,7 +116,7 @@ public class Soldier {
 
                     // if it didn't complete pattern, go to the center of it
                     if (!didComplete){
-                        Navigation.bugNavBalls(rc, assignedSRPCenter.getMapLocation());
+                        Navigation.weightedBugNav(rc, assignedSRPCenter.getMapLocation(), Global.wander, false);
                     }
 
                 }
@@ -162,7 +161,8 @@ public class Soldier {
             int spreadOutOrCenter = 0;
             if (rc.getPaint() <= 5) spreadOutOrCenter = 1;
             if (assignedRuin != null && rc.getPaint() > 5){
-                Navigation.husseinWander(rc, assignedRuin.getMapLocation(), 5, 5);
+                Navigation.wanderTarget = assignedRuin.getMapLocation();
+//                Navigation.husseinWander(rc, assignedRuin.getMapLocation(), 5, 5);
             }
             else {
                 if (spreadOutOrCenter == 0){
@@ -174,41 +174,23 @@ public class Soldier {
         }
 
         // Wandering - dont do it if there is an assigned tile
-        if (rc.isMovementReady()) {
+
+        if (rc.isMovementReady() && assignedRuin == null) {
             rc.setIndicatorString("Wander Target " + Navigation.wanderTarget + " " + Navigation.lastLeftInBugNav);
             if (rc.getPaint() <= 5){
-                if (!Navigation.bugNavMopperScaredyCat(rc, Navigation.wanderTarget)) {
+                if (!Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.safe, true)) {
                     Navigation.wanderTarget = null;
                     Navigation.lastLeftInBugNav = null;
                 }
-//                if (!NewNav.weightedBugNav(rc, Navigation.wanderTarget)){
-//                    NewNav.resetPathfinding();
-//                }
-            } else {
-                if (rc.isActionReady()){
-                    if (!Navigation.bugNavAvoidEnemy(rc, Navigation.wanderTarget)) {
-                        Navigation.wanderTarget = null;
-                        Navigation.lastLeftInBugNav = null;
-                    }
-                } else {
-                    if (!Navigation.bugNavMopperScaredyCat(rc, Navigation.wanderTarget)) {
-                        Navigation.wanderTarget = null;
-                        Navigation.lastLeftInBugNav = null;
-                    }
-                }
 
-//                if (!NewNav.weightedBugNav(rc, Navigation.wanderTarget)){
-//                    NewNav.resetPathfinding();
-//                }
+            } else {
+                Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.wander, true);
             }
 
         }
         // try to reach assigned tile if not already
         else if (rc.isMovementReady() && assignedRuin != null && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation())>8){
-            rc.setIndicatorString("moving towards assigned ruin!");
-            if (!Navigation.bugNavBalls(rc, assignedRuin.getMapLocation())){
-                rc.setIndicatorString("cant reach assigned tile " + assignedRuin.getMapLocation().toString());
-            }
+            Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.wander, false);
         }
 
 
@@ -289,22 +271,10 @@ public class Soldier {
     }
 
     static boolean attemptTowerBuild(RobotController rc, Global.GenericTowerType towerType) throws GameActionException {
-//        if (rc.getChips() < 1000){
-//            MapLocation east = assignedRuin.getMapLocation().add(Direction.EAST);
-//            if (rc.canSenseLocation(east)){
-//                MapInfo mi = rc.senseMapInfo(east);
-//                if (mi.getMark() == PaintType.EMPTY){
-//                    if (rc.canMark(east)){
-//                        rc.mark(east, towerTypeRn == MONEY ? true : false);
-//                    }
-//                }
-//            }
-//            return false;
-//        }
 
         if (rc.getNumberTowers() < 25) {
             if (rc.getChips() > 750 && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation()) >= GameConstants.BUILD_TOWER_RADIUS_SQUARED && rc.senseNearbyRobots(assignedRuin.getMapLocation(), GameConstants.BUILD_TOWER_RADIUS_SQUARED, rc.getTeam()).length < 1){
-                Navigation.bugNavBalls(rc, assignedRuin.getMapLocation());
+                Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.safe, false);
             }
             else {
                 switch (towerType){
@@ -345,8 +315,6 @@ public class Soldier {
 
     static boolean towerBuilding(RobotController rc, RobotInfo[] ris) throws GameActionException {
         if (rc.getNumberTowers() < 25 && assignedRuin != null) {
-//            rc.setIndicatorString("have ass ruin!  " + assignedRuin.getMapLocation() + " " + (targetNonTowerTile != null ? targetNonTowerTile.getMapLocation() : null) + " " + assignedSRPCenter.getMapLocation() + " " + nearestSafeTile.getMapLocation());
-
 //             means no more tower building left to do
             // so if we can't build it rn
             // just mark it! wow right
@@ -368,9 +336,9 @@ public class Soldier {
                 Navigation.bugNavMopperScaredyCat(rc, assignedRuin.getMapLocation());
             }
 
-            rc.setIndicatorString(farthestRuinTile + " " + tooFarRuinTile);
+            rc.setIndicatorString("line340 towering" + farthestRuinTile + " " + tooFarRuinTile);
 
-            if (farthestRuinTile == null && tooFarRuinTile != null && Navigation.bugNavBalls(rc, tooFarRuinTile.getMapLocation())){
+            if (farthestRuinTile == null && tooFarRuinTile != null && Navigation.weightedBugNav(rc, tooFarRuinTile.getMapLocation(), Global.wander, false)){
                 // toofartowertile we can't attack yet so try to move there
                 rc.setIndicatorString("have too far tile! " + tooFarRuinTile.getMapLocation());
                 Global.GenericTowerType toweryType = towerTypeRn;
@@ -390,28 +358,9 @@ public class Soldier {
                     targetNonTowerTile = null;
                 }
 
-                // uncommenting this causes soldiers to immediately lock in a tower for a select ruin
-                // not a bad thing but then sometimes enough paint towers aren't built or too many are built
-//                MapLocation east = assignedRuin.getMapLocation().add(Direction.EAST);
-//                if (rc.canSenseLocation(east)){
-//                    MapInfo mi = rc.senseMapInfo(east);
-//                    if (mi.getMark() == PaintType.EMPTY){
-//                        if (rc.canMark(east)){
-//                            rc.mark(east, toweryType == MONEY ? true : false);
-//                        }
-//                    }
-//                }
             }
             else if (farthestRuinTile != null){
                 rc.setIndicatorString("have farthest tile! " + farthestRuinTile.getMapLocation() + " " + rc.isMovementReady());
-//                Global.GenericTowerType toweryType = towerTypeRn;
-//                MapLocation colorMark = assignedRuin.getMapLocation().add(Direction.EAST);
-//                if (rc.canSenseLocation(colorMark)){
-//                    MapInfo east = rc.senseMapInfo(colorMark);
-//                    if (east.getMark()!=PaintType.EMPTY){
-//                        toweryType = east.getMark().isSecondary() ? MONEY : PAINT;
-//                    }
-//                }
                 boolean useSecondaryColor = Util.getTowerPatternColor(assignedRuin, farthestRuinTile, towerTypeRn);
 
                 if (rc.canAttack(farthestRuinTile.getMapLocation()))
@@ -421,16 +370,6 @@ public class Soldier {
                 targetNonTowerTile = null;
                 rc.setIndicatorString("farthest " + farthestRuinTile.getMapLocation().toString() + " " + assignedRuin.getMapLocation().toString() + " " + rc.isMovementReady());
 
-                // uncommenting this causes soldiers to immediately lock in a tower for a select ruin
-//                MapLocation east = assignedRuin.getMapLocation().add(Direction.EAST);
-//                if (rc.canSenseLocation(east)){
-//                    MapInfo mi = rc.senseMapInfo(east);
-//                    if (mi.getMark() == PaintType.EMPTY){
-//                        if (rc.canMark(east)){
-//                            rc.mark(east, toweryType == MONEY ? true : false);
-//                        }
-//                    }
-//                }
             }
 
 
@@ -464,7 +403,6 @@ public class Soldier {
             }
         }
         else {
-//            System.out.println("Cancel Towering");
             lastAssignedRuin = assignedRuin;
             assignedRuin = null;
             return false;
@@ -578,15 +516,15 @@ public class Soldier {
                     }
                 }
                 // should it go for empty tiles? yes for now
-//                else {
-//                    if ((patternTile.getPaint() == PaintType.EMPTY)) {
-//                        if (targetNonTowerTile != null && rcDistanceToTile < rc.getLocation().distanceSquaredTo(targetNonTowerTile.getMapLocation())){
-//                            targetNonTowerTile = patternTile;
-//                        } else if (targetNonTowerTile == null) {
-//                            targetNonTowerTile = patternTile;
-//                        }
-//                    }
-//                }
+                else if (rc.getRoundNum() > Global.roundsBeforeAttackingRandomEmpties){
+                    if ((patternTile.getPaint() == PaintType.EMPTY)) {
+                        if (targetNonTowerTile != null && rcDistanceToTile < rc.getLocation().distanceSquaredTo(targetNonTowerTile.getMapLocation())){
+                            targetNonTowerTile = patternTile;
+                        } else if (targetNonTowerTile == null) {
+                            targetNonTowerTile = patternTile;
+                        }
+                    }
+                }
             }
 
 

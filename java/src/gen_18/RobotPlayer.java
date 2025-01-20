@@ -14,6 +14,9 @@ public class RobotPlayer {
 
 
     public static void run(RobotController rc) throws GameActionException {
+
+//        if (rc.getRoundNum() > 10) rc.resign();
+
         // for initializers (they run once only in the beginning)
         if (turnCount < 1){
             Navigation.spawnLocation = rc.getLocation();

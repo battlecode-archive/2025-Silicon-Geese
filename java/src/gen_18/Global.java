@@ -24,10 +24,10 @@ public class Global {
         DEFENSE
     }
 
-    // pathfinding weight presets
-    public static double[] normal = {1.2, 1., .8};;
-    public static double[] avoidEnemyTiles = {1.2, 1., .8};
-    public static double[] avoidEnemyAndEmpty = {1.2, 1., .8};
+    // pathfinding costs presets
+    public static float[] wander = {.0f, .55f, 1.f, 2f};
+    public static float[] safe = {.4f, .8f, 1.2f, 20.0f};
+    public static float distanceBuff = .2f;
 
     // mopppers
     public static int robotSwingThreshold = 1; // + 1 of this needed to swing
@@ -39,5 +39,6 @@ public class Global {
     public static int paintRefillStopper = 150; // when to stop refilling
     public static int roundsBeforeSRP = 0;
     public static int attackPaintThreshold = 25;
+    public static int roundsBeforeAttackingRandomEmpties = 50;
 
 }
