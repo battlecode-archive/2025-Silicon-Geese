@@ -97,7 +97,7 @@ public class Soldier {
 //        System.out.println(targetNonTowerTile != null && nearestSafeTile != null && rc.getLocation().distanceSquaredTo(nearestSafeTile.getMapLocation()) < 20);
         // check to see if within safe tile and has a target
 
-        if (assignedRuin == null && targetNonTowerTile != null && nearestSafeTile != null && rc.getLocation().distanceSquaredTo(nearestSafeTile.getMapLocation()) < 20) {
+        if (targetNonTowerTile != null && nearestSafeTile != null && rc.getLocation().distanceSquaredTo(nearestSafeTile.getMapLocation()) < 20) {
             // attack if possible
             if (RobotPlayer.canAttackSafely(rc, targetNonTowerTile.getMapLocation())){
                 rc.setIndicatorString("ack non tower "  + targetNonTowerTile.getMapLocation() + " asigned? " + (assignedRuin != null));
@@ -190,7 +190,7 @@ public class Soldier {
         }
         // try to reach assigned tile if not already
         else if (rc.isMovementReady() && assignedRuin != null && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation())>8){
-            Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.wander, false);
+            Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.emptyor, false);
         }
 
 
@@ -274,7 +274,7 @@ public class Soldier {
 
         if (rc.getNumberTowers() < 25) {
             if (rc.getChips() > 750 && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation()) >= GameConstants.BUILD_TOWER_RADIUS_SQUARED && rc.senseNearbyRobots(assignedRuin.getMapLocation(), GameConstants.BUILD_TOWER_RADIUS_SQUARED, rc.getTeam()).length < 1){
-                Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.safe, false);
+                Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.emptyor, false);
             }
             else {
                 switch (towerType){
@@ -316,24 +316,14 @@ public class Soldier {
     static boolean towerBuilding(RobotController rc, RobotInfo[] ris) throws GameActionException {
         if (rc.getNumberTowers() < 25 && assignedRuin != null) {
 //             means no more tower building left to do
-            // so if we can't build it rn
-            // just mark it! wow right
             if (farthestRuinTile == null && tooFarRuinTile == null){
-
                 Global.GenericTowerType toweryType = towerTypeRn;
-                MapLocation colorMark = assignedRuin.getMapLocation().add(Direction.EAST);
-                if (rc.canSenseLocation(colorMark)){
-                    MapInfo east = rc.senseMapInfo(colorMark);
-                    if (east.getMark()!=PaintType.EMPTY){
-                        toweryType = east.getMark().isSecondary() ? MONEY : PAINT;
-                    }
-                }
                 attemptTowerBuild(rc, toweryType);
                 return true;
             }
 
             if (assignedRuin != null && rc.isMovementReady() && tooFarRuinTile == null){
-                Navigation.bugNavMopperScaredyCat(rc, assignedRuin.getMapLocation());
+                Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.emptyor, true);
             }
 
             rc.setIndicatorString("line340 towering" + farthestRuinTile + " " + tooFarRuinTile);

@@ -379,7 +379,7 @@ public class Navigation {
 
                 int thisDistance = distance(target, newLoc);
                 if (thisDistance < bestDistance){
-                    thisCost -= Global.distanceBuff;
+                    thisCost -= costs[4]; // distance buff
                 }
 //                System.out.println(thisCost);
 //                System.out.println(charInArray(last8LocVisited, encodeTile(newLoc)));

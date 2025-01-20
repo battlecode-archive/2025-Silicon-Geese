@@ -454,7 +454,7 @@ public class Splasher {
         MapLocation target = rc.getLocation().add(newDirection);
 
         if (wanderDirection == null){
-            if (!Navigation.bugNavAvoidEnemy(rc, wanderTarget)){
+            if (!Navigation.weightedBugNav(rc, wanderTarget, Global.splasher, true)){
                 rc.setIndicatorString("CAN T MOVE");
                 wanderTarget = pickRandomWanderTarget(rc);
             }
@@ -463,7 +463,7 @@ public class Splasher {
             }
 
         } else {
-            if (!Navigation.bugNavAvoidEnemy(rc, target)){
+            if (!Navigation.weightedBugNav(rc, wanderTarget, Global.splasher, true)){
                 rc.setIndicatorString("CAN T MOVE");
                 pickRandomWanderTarget(rc);
             }

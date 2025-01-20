@@ -25,9 +25,16 @@ public class Global {
     }
 
     // pathfinding costs presets
-    public static float[] wander = {.0f, .55f, 1.f, 2f};
-    public static float[] safe = {.4f, .8f, 1.2f, 20.0f};
-    public static float distanceBuff = .2f;
+
+    // its a little weird
+    // FORMATTING : AllyCost / EmptyCost / EnemyCost / RepeatedPositionCost, LessDistanceBuff <- if the distance goes down increases preference for that tile
+    // rn setting distance buff to 0 is good
+    // value other than 0 causes them to get in loops of last 8 positions
+
+    public static float[] emptyor = {.0f, .0f, 1.f, 2f, 0.0f};
+    public static float[] wander = {.0f, .55f, 1.f, 2f, 0.0f};
+    public static float[] safe = {.4f, .8f, 1.2f, 20.0f, 0.0f};
+    public static float[] splasher = {.0f, .0f, 1.f, 2f, 0.0f};
 
     // mopppers
     public static int robotSwingThreshold = 1; // + 1 of this needed to swing
