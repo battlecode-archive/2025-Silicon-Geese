@@ -407,7 +407,6 @@ public class Soldier {
         MapLocation rcLocation = rc.getLocation();
 //        potentialSRPCenter = rc.getLocation();
         potentialSRPCenter = rc.getLocation().translate(-(rcLocation.x % 4 == 0 ? 4 : rcLocation.x % 4)+Global.srpXOffset, -(rcLocation.y % 4 == 0 ? 4 : rcLocation.y % 4)+Global.srpYOffset);
-        rc.setIndicatorDot(potentialSRPCenter, 1, 1, 1);
         potentialSRPTileCounter = 0;
         boolean failedSRPCheck = false; // could clean up more by not using int but just trying to reduce bytecode for now
 

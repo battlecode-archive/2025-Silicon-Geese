@@ -12,7 +12,13 @@ public class Mopper {
 
     static int[] swingCheck = new int[4];
 
+    static boolean retreating = false;
+
+    /** Stores locations of the towers that have receieved our curr frontier msg */
+    public static FastSet towersContactedAboutFrontier = new FastSet();
+
     public static void runMopper(RobotController rc) throws GameActionException {
+        Surroundings.updateCachedSurroundings(rc);
         Comms.checkMessagesAndUpdateMemory(rc);
         RobotPlayer.scanRefillTower(rc);
 
@@ -68,10 +74,18 @@ public class Mopper {
 
 
 
-        if(RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/5, (int) (rc.getType().paintCapacity/2.5),  true)){
-            return;
-        };
+        retreating = RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/5, (int) (rc.getType().paintCapacity/2.5),  true);
 
+        if (retreating) {
+            // if in here:
+            boolean gotBetterSnapshot = Memory.updateFrontierSnapshotIfBetter(rc, Memory.nearbyRefillTowerLocation);
+            if (gotBetterSnapshot) {
+                // System.out.println("SPLASHER @ " + rc.getLocation() + " got better snapshot: " + Memory.currentStoredSnapshot);
+                towersContactedAboutFrontier.clear();
+            }
+        }
+
+        handleSendingMessages(rc);
 
 
 
@@ -110,32 +124,25 @@ public class Mopper {
 
                 }
 
-
                 // TODO fix this jawn. because now we don't stupod
                 // also check if there is an enemy tile on an ally marked spot
                 // if so clear it dumass
 
-                if (assignedNonTowerTile == null && !overrideFoundTile) {
-                    if (mapInfo.getPaint().isEnemy() && mapInfo.getMark().isAlly() && !mapInfo.isWall() && !mapInfo.hasRuin()){
-                        tempTile = mapInfo;
-                        overrideFoundTile = true;
+                if (assignedNonTowerTile == null) {
+                    boolean enemyTower = false;
+                    for (RobotInfo ri : ris){
+                        if (ri.getType().isTowerType() && ri.getLocation().distanceSquaredTo(mapInfo.getMapLocation())<ri.getType().actionRadiusSquared){
+                            enemyTower = true;
+                            break;
+                        }
                     }
-                    if (!overrideFoundTile){
-                        boolean enemyTower = false;
-                        for (RobotInfo ri : ris){
-                            if (ri.getType().isTowerType() && ri.getLocation().distanceSquaredTo(mapInfo.getMapLocation())<ri.getType().actionRadiusSquared){
-                                enemyTower = true;
-                                break;
-                            }
-                        }
 
-                        if (tempTile != null && !enemyTower && mapInfo.getPaint().isEnemy() && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(tempTile.getMapLocation())){
-                            tempTile = mapInfo;
-                            foundTile = true;
-                        } else if (tempTile == null) {
-                            // not found still just so that it sstarts
-                            tempTile = mapInfo;
-                        }
+                    if (tempTile != null && !enemyTower && mapInfo.getPaint().isEnemy() && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(tempTile.getMapLocation())){
+                        tempTile = mapInfo;
+                        foundTile = true;
+                    } else if (tempTile == null) {
+                        // not found still just so that it sstarts
+                        tempTile = mapInfo;
                     }
                 }
 
@@ -152,6 +159,7 @@ public class Mopper {
 
 
             if (assignedNonTowerTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) < 1) {
+                rc.setIndicatorString("NAVIGATING TO ASSIGNED NON TOWER 1");
                 if (rc.canAttack(assignedNonTowerTile.getMapLocation())){
                     rc.attack(assignedNonTowerTile.getMapLocation());
                     assignedNonTowerTile = null;
@@ -178,6 +186,7 @@ public class Mopper {
             // and check if its navigating on ally tiles?
 
             if (assignedNonTowerTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) < 15) {
+                rc.setIndicatorString("NAVIGATING TO ASSIGNED NOW TOWER");
                 Direction dir = rc.getLocation().directionTo(assignedNonTowerTile.getMapLocation());
 
                 if (rc.canSenseLocation(assignedNonTowerTile.getMapLocation()) && rc.canSenseLocation(rc.getLocation().add(dir))){
@@ -202,21 +211,20 @@ public class Mopper {
                 Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
                 rc.setIndicatorString("WANDERING " + Navigation.wanderTarget);
 
-                if (!Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.safe, true)){
-                    Navigation.wanderTarget = null;
-                    Navigation.lastLeftInBugNav = null;
-                } else {
-                    if (rc.canSenseLocation(Navigation.wanderTarget)){
-                        if (rc.canSenseLocation(Navigation.wanderTarget)) {
-                            if (!rc.senseMapInfo(Navigation.wanderTarget).isPassable())  {
-                                Navigation.wanderTarget = null;
-                                Navigation.lastLeftInBugNav = null;
-                            } else if (rc.getLocation().equals(Navigation.wanderTarget)) {
-                                Navigation.wanderTarget = null;
-                                Navigation.lastLeftInBugNav = null;
-                            }
+                if (Memory.currentDuty != null){
+                    Navigation.weightedBugNav(rc, Memory.currentDuty, Global.safe, true);
+
+                    if (rc.canSenseLocation(Navigation.wanderTarget)) {
+                        if (!rc.senseMapInfo(Navigation.wanderTarget).isPassable())  {
+                            Navigation.wanderTarget = null;
+                            Navigation.lastLeftInBugNav = null;
+                        } else if (rc.getLocation().equals(Navigation.wanderTarget)) {
+                            Navigation.wanderTarget = null;
+                            Navigation.lastLeftInBugNav = null;
                         }
                     }
+                } else {
+                    Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.safe, true);
                 }
 
 
@@ -292,6 +300,33 @@ public class Mopper {
         } else {
             assignedSoldierToFollow = 0;
             findSoldier(rc);
+        }
+    }
+
+    private static void handleSendingMessages(RobotController rc) throws GameActionException {
+        // sending message to towers if any are in reach
+        if (Memory.currentStoredSnapshot != null
+                && Memory.currentStoredSnapshot.isUnexpired(rc.getRoundNum())) {
+
+            if (Memory.currentSnapshotEval >= FrontierSnapshot.GOOD_MESSAGE_EVAL_THRESHOLD) {
+
+                Memory.currentStoredSnapshot.updateAge(rc.getRoundNum());
+                for (RobotInfo ri : rc.senseNearbyRobots(-1, rc.getTeam())) {
+
+                    // only attempt send if 1. is legal, 2. twr hasnt already heard us, 3. msg is actually good
+                    if (rc.canSendMessage(ri.getLocation())) {
+
+                        // send frontier msg. prioritize this
+                        if (!towersContactedAboutFrontier.containsLocation(ri.getLocation())) {
+                            rc.sendMessage(ri.getLocation(), Memory.currentStoredSnapshot.rawContent);
+                            towersContactedAboutFrontier.addLocation(ri.getLocation());
+                        }
+
+                    }
+                }
+            } else {
+                System.out.println("refusing to send bad snapshot: " + Memory.currentStoredSnapshot + "(Eval " + Memory.currentSnapshotEval + " < 25)");
+            }
         }
     }
 }

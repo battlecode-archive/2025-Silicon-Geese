@@ -11,7 +11,7 @@ public class Navigation {
     public static final int maxRotations = 3;
 
 
-    static boolean shouldGuessRotation = true; // if I should guess which rotation is the best
+    static boolean shouldGuessRotation = false; // if I should guess which rotation is the best
     static boolean rotateRight = true; // if I should rotate right or left
     static MapLocation lastObstacleFound = null; // latest obstacle I've found in my way
     static int minDistToTarget = 99999; // minimum distance I've been to the enemy while going around an obstacle
@@ -335,20 +335,27 @@ public class Navigation {
             }
 
 
-            if (rc.canMove(dir)){
+            if (rc.canMove(dir)) {
                 float thisCost = 0;
 
                 // cost calculations;
-                if (avoidTowers){
-                    for (int j = numEnemyRobots; --j >= 0;){
-                        if (enemyRobots[j].getType().isTowerType() && newLoc.distanceSquaredTo(enemyRobots[j].getLocation())<=enemyRobots[j].getType().actionRadiusSquared){
+                if (avoidTowers) {
+                    for (int j = numEnemyRobots; --j >= 0; ) {
+                        if (enemyRobots[j].getType().isTowerType() && newLoc.distanceSquaredTo(enemyRobots[j].getLocation()) <= enemyRobots[j].getType().actionRadiusSquared) {
                             thisCost += 10;
                             break;
                         }
                     }
                 }
 
-                thisCost += costs[getNavCostIndex(newLocInfo)];
+                float enemySparsityBuff = 0f;
+                int costIndex = getNavCostIndex(newLocInfo);
+                if (costIndex == 2) { // enemy tile
+                    MapInfo pastEnemyLoc = rc.senseMapInfo(newLoc.add(dir).add(dir));
+                    if (!pastEnemyLoc.getPaint().isEnemy() && pastEnemyLoc.isPassable()){ enemySparsityBuff = 1.0f; }
+                }
+
+                thisCost += costs[getNavCostIndex(newLocInfo)] - enemySparsityBuff;
                 thisCost += (8 - charInArray(last8LocVisited, encodeTile(newLoc)));
 
                 int thisDistance = distance(target, newLoc);

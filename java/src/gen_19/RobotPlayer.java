@@ -107,29 +107,8 @@ public class RobotPlayer {
             }
             if (rc.isMovementReady() && distance > 2) {
                 if (tryToSafelyMove){
-                    if (Navigation.bugNavMopperScaredyCat(rc, Memory.nearbyRefillTowerLocation)){
-//                        rc.setIndicatorString("moving to refill only ally!");
-                        rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
+                    Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.safe, true);
 
-                        refilling = true;
-                        return true;
-                    }
-                    else if (Navigation.bugNavAvoidEnemy(rc, Memory.nearbyRefillTowerLocation)){
-//                        rc.setIndicatorString("Moving to refill avoid enemy!");
-                        rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
-                        refilling = true;
-                        return true;
-                    }
-                    else if (Navigation.bugNav(rc, Memory.nearbyRefillTowerLocation)){
-//                        rc.setIndicatorString("Moving to refill zero restrictions!");
-                        rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
-                        refilling = true;
-                        return true;
-                    }
-                    else {
-//                        rc.setIndicatorString("failed to move to refill!");
-                        rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
-                    }
                 } else {
                     if (Navigation.bugNav(rc, Memory.nearbyRefillTowerLocation)){
 //                         rc.setIndicatorString("Moving to refill!");

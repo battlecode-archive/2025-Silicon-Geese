@@ -54,7 +54,7 @@ public class Global {
     public static int roundsForInitialSplashingRuins = 50; // set to zero if you don't want to do this
 
     // soldiers
-    public static int roundsBeforeSRP = 0;
+    public static int roundsBeforeSRP = 100;
     public static int attackPaintThreshold = 25;
     public static int roundsBeforeAttackingRandomEmpties = 50;
     public static int srpXOffset = 2;

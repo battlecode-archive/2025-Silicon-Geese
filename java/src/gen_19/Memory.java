@@ -86,12 +86,12 @@ public class Memory {
         int i = activeLocationsPointer;
         do {
             int age = currRound - activeLocationCreationRoundNums[i];
-            if (age > gen_17.FrontierSnapshot.ROUNDS_TILL_EXPIRATION && activeLocations[i] != null) {
+            if (age > FrontierSnapshot.ROUNDS_TILL_EXPIRATION && activeLocations[i] != null) {
                 activeLocations[i] = null;
                 lastNullInActiveLocations = i;
                 totalPurged++;
             }
-            i = (i + 1) % gen_17.Memory.TOWER_FRONTIER_MEMORY_CAPACITY;
+            i = (i + 1) % Memory.TOWER_FRONTIER_MEMORY_CAPACITY;
         }
         while (i != activeLocationsPointer); // while not looped all the way back ground
 
@@ -104,7 +104,7 @@ public class Memory {
         return totalPurged;
     }
     public static void incrementActiveLocationsPtr() {
-        activeLocationsPointer = (activeLocationsPointer + 1) % gen_17.Memory.TOWER_FRONTIER_MEMORY_CAPACITY;
+        activeLocationsPointer = (activeLocationsPointer + 1) % Memory.TOWER_FRONTIER_MEMORY_CAPACITY;
     }
     /** returns a random nonNull element from getRandomActiveLocation (unless there are none) */
     public static MapLocation getRandomActiveLocation() {

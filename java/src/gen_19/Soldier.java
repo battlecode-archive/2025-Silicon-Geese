@@ -34,6 +34,13 @@ public class Soldier {
     static Global.GenericTowerType towerTypeRn;
 
 
+    /** Stores locations of the towers that have receieved our curr frontier msg */
+    public static FastSet towersContactedAboutFrontier = new FastSet();
+
+    /* stores locs of towers that have been gossiped to */
+    public static FastSet towersContactedAboutPaintTowers = new FastSet();
+
+
 
     public static void initSoldier(RobotController rc, boolean _zurg) throws GameActionException {
 
@@ -637,5 +644,38 @@ public class Soldier {
             }
         }
         return false;
+    }
+
+    private static void handleSendingMessages(RobotController rc) throws GameActionException {
+        // sending message to towers if any are in reach
+        if (Memory.currentStoredSnapshot != null
+                && Memory.currentStoredSnapshot.isUnexpired(rc.getRoundNum())) {
+
+            if (Memory.currentSnapshotEval >= FrontierSnapshot.GOOD_MESSAGE_EVAL_THRESHOLD) {
+
+                Memory.currentStoredSnapshot.updateAge(rc.getRoundNum());
+                for (RobotInfo ri : rc.senseNearbyRobots(-1, rc.getTeam())) {
+
+                    // only attempt send if 1. is legal, 2. twr hasnt already heard us, 3. msg is actually good
+                    if (rc.canSendMessage(ri.getLocation())) {
+
+                        // send frontier msg. prioritize this
+                        if (!towersContactedAboutFrontier.containsLocation(ri.getLocation())) {
+                            rc.sendMessage(ri.getLocation(), Memory.currentStoredSnapshot.rawContent);
+                            towersContactedAboutFrontier.addLocation(ri.getLocation());
+                        }
+
+                        // gossip abt paint towres last. kinda unimporatnt,
+                        // cuz other splashers can do it too and the info barely ever changes.
+                        if (!towersContactedAboutPaintTowers.containsLocation(ri.getLocation())) {
+                            Comms.suggestPaintTowerLocToTower(rc, ri.getLocation());
+                            towersContactedAboutPaintTowers.addLocation(ri.getLocation());
+                        }
+                    }
+                }
+            } else {
+                System.out.println("refusing to send bad snapshot: " + Memory.currentStoredSnapshot + "(Eval " + Memory.currentSnapshotEval + " < 25)");
+            }
+        }
     }
 }
