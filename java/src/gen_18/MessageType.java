@@ -1,0 +1,34 @@
+package gen_18;
+
+public enum MessageType {
+    FRONTIER_SNAPSHOT(0b00),
+    PAINT_TOWER_GOSSIP(0b01),
+    NULL_MESSAGE(0b11);
+
+    /** The top 2 most significant bytes of the 32bit int that messages are sent as */
+    final int msgHeader;
+
+    MessageType(int msgHeader) {
+        this.msgHeader = msgHeader;
+    }
+
+    /** OR's the first two bits of <code>msg</code> with the specified msgType's header */
+    public static int encodeMessageType(int msg, MessageType msgType) {
+        return msg | (msgType.msgHeader << 30);
+    }
+
+    /** returns a blank message (<code>0</code>) with only the first 2 bits
+     *  set to the value that specifies <code>msgType</code> */
+    public static int generateBlankMessage(MessageType msgType) {
+        return msgType.msgHeader << 30;
+    }
+
+    public static MessageType decodeMessageType(int msg) {
+        // check first 2 bits
+        int msgHeader = (msg & (0b11 << 30)) >> 30;
+        if (msgHeader == FRONTIER_SNAPSHOT.msgHeader) return FRONTIER_SNAPSHOT;
+        else if (msgHeader == PAINT_TOWER_GOSSIP.msgHeader) return PAINT_TOWER_GOSSIP;
+
+        return NULL_MESSAGE;
+    }
+}

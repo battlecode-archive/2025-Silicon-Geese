@@ -73,7 +73,7 @@ public class Soldier {
         RobotInfo[] robotInfos = rc.senseNearbyRobots();
 
         towerTypeRn = Util.getTypeTowerToBuild(rc, assignedRuin);
-        
+
 
         if (rc.getPaint()>5){
             attackTowerIfPossible(rc);
