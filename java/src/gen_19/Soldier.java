@@ -162,7 +162,7 @@ public class Soldier {
 
 
         else if (targetNonTowerTile != null && !targetNonTowerTile.getMark().isAlly() && nearestSafeTile != null && rc.getLocation().distanceSquaredTo(nearestSafeTile.getMapLocation()) >= 20) {
-            if (!Navigation.bugNavBalls(rc, nearestSafeTile.getMapLocation())) {
+            if (!Navigation.weightedBugNav(rc, nearestSafeTile.getMapLocation(), Global.normal, false)) {
                 nearestSafeTile = null;
                 Navigation.lastLeftInBugNav = null;
             } else {
@@ -593,7 +593,7 @@ public class Soldier {
                 }
             }
 
-            Navigation.bugNav(rc, Navigation.wanderTarget);
+            //Navigation.bugNav(rc, Navigation.wanderTarget);
 
             if (foundInitialEnemyTower){
                 if (RobotPlayer.canAttackSafely(rc, Navigation.wanderTarget)){
