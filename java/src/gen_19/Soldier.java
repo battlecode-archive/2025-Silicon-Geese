@@ -2,8 +2,7 @@ package gen_19;
 
 import battlecode.common.*;
 
-import static gen_19.Global.GenericTowerType.MONEY;
-import static gen_19.Global.GenericTowerType.PAINT;
+
 
 public class Soldier {
 
@@ -42,7 +41,7 @@ public class Soldier {
 
 
 
-    public static void initSoldier(RobotController rc, boolean _zurg) throws GameActionException {
+    public static void initSoldier(RobotController rc) throws GameActionException {
 
         if (!bullyMode){
             RobotInfo[] ris = rc.senseNearbyRobots();
@@ -95,7 +94,7 @@ public class Soldier {
 
             // what a great way to fix this problem... courtesy of yours truly
             MapLocation rcLocation = rc.getLocation();
-            MapLocation closestCenter = rc.getLocation().translate(-(rcLocation.x % 4 == 0 ? 4 : rcLocation.x % 4)+ Global.srpXOffset, -(rcLocation.y % 4 == 0 ? 4 : rcLocation.y % 4)+ Global.srpYOffset);;
+            MapLocation closestCenter = rc.getLocation().translate(-(rcLocation.x % 4 == 0 ? 4 : rcLocation.x % 4)+ Global.srpXOffset, -(rcLocation.y % 4 == 0 ? 4 : rcLocation.y % 4)+ Global.srpYOffset);
             if (rc.canCompleteResourcePattern(closestCenter)){
                 rc.completeResourcePattern(closestCenter);
             }
@@ -193,11 +192,7 @@ public class Soldier {
 
         if (rc.isMovementReady() && assignedRuin == null) {
             rc.setIndicatorString("Wander Target " + Navigation.wanderTarget + " " + Navigation.lastLeftInBugNav);
-            if (rc.getPaint() <= 5){
-                Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.normal, true);
-            } else {
-                Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.normal, true);
-            }
+            Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.normal, true);
         }
         // try to reach assigned tile if not already
         else if (rc.isMovementReady() && assignedRuin != null && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation())>6){
@@ -293,7 +288,7 @@ public class Soldier {
         return true;
     }
 
-    static boolean attemptTowerBuild(RobotController rc, Global.GenericTowerType towerType) throws GameActionException {
+    static void attemptTowerBuild(RobotController rc, Global.GenericTowerType towerType) throws GameActionException {
 
         if (rc.getNumberTowers() < 25) {
             if (rc.getChips() > 750 && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation()) >= GameConstants.BUILD_TOWER_RADIUS_SQUARED && rc.senseNearbyRobots(assignedRuin.getMapLocation(), GameConstants.BUILD_TOWER_RADIUS_SQUARED, rc.getTeam()).length < 1){
@@ -306,32 +301,31 @@ public class Soldier {
                             rc.completeTowerPattern(UnitType.LEVEL_ONE_PAINT_TOWER, assignedRuin.getMapLocation());
                             lastAssignedRuin = assignedRuin;
                             assignedRuin = null;
-                            return true;
-                        } else { return false; }
+                            return;
+                        } else { return; }
 
                     case MONEY:
                         if (rc.canCompleteTowerPattern(UnitType.LEVEL_ONE_MONEY_TOWER, assignedRuin.getMapLocation())){
                             rc.completeTowerPattern(UnitType.LEVEL_ONE_MONEY_TOWER, assignedRuin.getMapLocation());
                             lastAssignedRuin = assignedRuin;
                             assignedRuin = null;
-                            return true;
-                        } else { return false; }
+                            return;
+                        } else { return; }
 
                     case DEFENSE:
                         if (rc.canCompleteTowerPattern(UnitType.LEVEL_ONE_DEFENSE_TOWER, assignedRuin.getMapLocation())){
                             rc.completeTowerPattern(UnitType.LEVEL_ONE_DEFENSE_TOWER, assignedRuin.getMapLocation());
                             lastAssignedRuin = assignedRuin;
                             assignedRuin = null;
-                            return true;
-                        } else { return false; }
+                            return;
+                        } else { return; }
 
-                    default: return false;
+                    default:
 
                 }
             }
         }
 
-        return false;
     }
 
 

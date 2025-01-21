@@ -25,7 +25,7 @@ public class RobotPlayer {
                 case SPLASHER:
                     Splasher.initSplasher(rc); break;
                 case SOLDIER:
-                    Soldier.initSoldier(rc, false); break;
+                    Soldier.initSoldier(rc); break;
                 case MOPPER:
                     break;
                 default: Tower.initTower(rc); break;
