@@ -44,9 +44,9 @@ public class Global {
     // value other than 0 causes them to get in loops of last 8 positions
     // THIS AFFECTS THE GAME ALOT SO TUNE WELL PLEASE!
     public static float[] attack = {0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.0f};
-    public static float[] normal = {-0.1f, 0.0f, 0.5f, 2.0f, 0.0f, 0.1f, 0.0f};
+    public static float[] normal = {-0.1f, 0.0f, 0.1f, 2.0f, 0.4f, 0.1f, 0.0f};
     public static float[] mopper = {-0.1f, 0.1f, 0.5f, 2.0f, 0.0f, 0.1f, 0.02f}; // need to be scared af
-    public static float[] splasher = {.0f, .0f, 0.0f, 2f, 2.0f, 0.2f, .00f}; // these need to be slightly suicidal
+    public static float[] splasher = {.0f, .0f, 0.0f, 2.0f, 2.0f, 0.2f, .00f}; // these need to be slightly suicidal
 
     // mopppers
     public static int robotSwingThreshold = 1; // + 1 of this needed to swing
@@ -55,7 +55,7 @@ public class Global {
     public static int roundsForInitialSplashingRuins = 50; // set to zero if you don't want to do this
 
     // soldiers
-    public static int roundsBeforeSRP = 100;
+    public static int roundsBeforeSRP = 0;
     public static int attackPaintThreshold = 25;
     public static int roundsBeforeAttackingRandomEmpties = 50;
     public static int srpXOffset = 2;

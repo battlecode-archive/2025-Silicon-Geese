@@ -229,12 +229,14 @@ public class Navigation {
         if (target == null) return false;
         if(rc.getLocation().equals(target)){
             resetPathfinding();
+            System.out.println("232 RESET PATHFINDING " + target);
             return false;
         }
 
         // different target? ==> previous data does not help!
         if (prevTarget == null || target.distanceSquaredTo(prevTarget) > 0) {
             resetPathfinding();
+            System.out.println("239 RESET PATHFINDING " + target);
         }
 
 
@@ -242,19 +244,18 @@ public class Navigation {
         int d = distance(myLoc, target);
         // No longer occluded
         if (d < minDistToTarget) {
-            resetPathfinding();
             minDistToTarget = d;
         }
 
         int code = getCode(rc, target);
         if (visited.containsInt(code)) {
             resetPathfinding();
+            System.out.println("253 RESET PATHFINDING " + target);
         }
         visited.addInt(code);
 
 
         shiftArrayAdd(encodeTile(myLoc), last8LocVisited);
-
 
         // Update data
         prevTarget = target;
@@ -355,11 +356,11 @@ public class Navigation {
 
                 float tileSparsityBuff = 0f;
                 int costIndex = getNavCostIndex(newLocInfo);
-                if (costIndex == 2 || costIndex == 1 ) { // enemy or empty tile
-                    MapLocation twoTileAhead = newLoc.add(dir).add(dir);
+                if (costIndex == 1 || costIndex == 2) { // enemy or empty tile
+                    MapLocation twoTileAhead = newLoc.add(dir);
                     if (rc.onTheMap(twoTileAhead)){
-                        MapInfo pastEnemyLoc = rc.senseMapInfo(twoTileAhead);
-                        if (!pastEnemyLoc.getPaint().isEnemy() && pastEnemyLoc.isPassable()){ tileSparsityBuff = costs[5]; }
+                        MapInfo aheadTile = rc.senseMapInfo(twoTileAhead);
+                        if (!aheadTile.getPaint().isEnemy() && aheadTile.isPassable()){ tileSparsityBuff = costs[5]; }
                     }
 
                 }
@@ -368,7 +369,7 @@ public class Navigation {
                 thisCost += (12 - charInArray(last8LocVisited, encodeTile(newLoc))) * costs[3];
 
                 int thisDistance = distance(target, newLoc);
-                if (thisDistance < bestDistance){
+                if (thisDistance < minDistToTarget){
                     thisCost -= costs[4]; // distance buff
                 }
 //                System.out.println(thisCost);

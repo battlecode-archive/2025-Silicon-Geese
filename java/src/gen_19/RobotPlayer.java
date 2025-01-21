@@ -77,23 +77,21 @@ public class RobotPlayer {
                     Memory.nearbyRefillTower = Memory.fallbackPaintRefillTower;
                     Memory.nearbyRefillTowerLocation = Memory.nearbyRefillTowerLocation;
 //                        rc.setIndicatorString("nearbyRefillTower gone!");
-                    refilling = false;
-                    return false;
+                    refilling = true;
+                    return true;
                 }
             }
             if (rc.isMovementReady() && distance > 2) {
                 if (tryToSafelyMove){
                     Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normal, true);
-
+                    refilling = true;
+                    return true;
                 } else {
                     if (Navigation.bugNav(rc, Memory.nearbyRefillTowerLocation)){
 //                         rc.setIndicatorString("Moving to refill!");
                         rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
                         refilling = true;
-                         return true;
-                    } else {
-//                        rc.setIndicatorString("failed to move to refill!");
-                        rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
+                     return true;
                     }
                 }
                 rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);

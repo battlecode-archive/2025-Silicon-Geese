@@ -140,7 +140,7 @@ public class Splasher {
         RobotPlayer.scanRefillTower(rc);
 
         // tune these paint values
-        retreating = RobotPlayer.attemptRefill(rc, 75, 200, true);
+        retreating = RobotPlayer.attemptRefill(rc, 90, 200, true);
         // System.out.println("[0]: rt: " + retreating);
         // retreating |= (rc.getPaint() <= MAX_PAINT * LOW_PAINT_RETREAT_THRESHOLD);
         // System.out.println("[1]: rt: " + retreating);

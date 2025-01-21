@@ -71,7 +71,7 @@ public class Soldier {
 //        }
 
 
-        if (RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/4, (int) (rc.getType().paintCapacity/2), true)){
+        if (RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/4, 150, true)){
             return;
         }
 
