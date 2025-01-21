@@ -56,6 +56,8 @@ public class Tower {
 
         nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
 
+//        spawnCounter = 2;
+
     }
 
     public static void runTower(RobotController rc) throws GameActionException{
@@ -225,18 +227,18 @@ public class Tower {
                 nextRobotType = spawnCounter % 2;
             }
 
-
             if ((nextRobotType == 1 || nextRobotType == 0) && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)){
                 rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
                 // System.out.println("BUILT A SOLDIER");
                 spawnCounter += 1;
             }
-            else if ((nextRobotType == 2) && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
-                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
+            else if ((nextRobotType == 2) && rc.canBuildRobot(UnitType.SPLASHER, nextSpawnLoc)) {
+                rc.buildRobot(UnitType.SPLASHER, nextSpawnLoc);
                 // System.out.println("BUILT A SPLASHER");
                 spawnCounter += 1;
             }
-        } else if (nextSpawnLoc != null){
+        }
+        else if (nextSpawnLoc != null){
             boolean checkForMoney = (rc.getChips() > 1100);
 //            boolean checkForMoney = true;
 

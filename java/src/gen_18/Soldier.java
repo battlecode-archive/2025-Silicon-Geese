@@ -97,7 +97,7 @@ public class Soldier {
 //        System.out.println(targetNonTowerTile != null && nearestSafeTile != null && rc.getLocation().distanceSquaredTo(nearestSafeTile.getMapLocation()) < 20);
         // check to see if within safe tile and has a target
 
-        if (targetNonTowerTile != null && nearestSafeTile != null && rc.getLocation().distanceSquaredTo(nearestSafeTile.getMapLocation()) < 20) {
+        if (assignedRuin == null && targetNonTowerTile != null && nearestSafeTile != null && rc.getLocation().distanceSquaredTo(nearestSafeTile.getMapLocation()) < 20) {
             // attack if possible
             if (RobotPlayer.canAttackSafely(rc, targetNonTowerTile.getMapLocation())){
                 rc.setIndicatorString("ack non tower "  + targetNonTowerTile.getMapLocation() + " asigned? " + (assignedRuin != null));
@@ -178,15 +178,10 @@ public class Soldier {
         if (rc.isMovementReady() && assignedRuin == null) {
             rc.setIndicatorString("Wander Target " + Navigation.wanderTarget + " " + Navigation.lastLeftInBugNav);
             if (rc.getPaint() <= 5){
-                if (!Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.safe, true)) {
-                    Navigation.wanderTarget = null;
-                    Navigation.lastLeftInBugNav = null;
-                }
-
+                Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.safe, true);
             } else {
                 Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.wander, true);
             }
-
         }
         // try to reach assigned tile if not already
         else if (rc.isMovementReady() && assignedRuin != null && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation())>8){
@@ -410,7 +405,8 @@ public class Soldier {
 
         // calculate potential coordinate
         MapLocation rcLocation = rc.getLocation();
-        potentialSRPCenter = rc.getLocation().translate(-(rcLocation.x % 4 == 0 ? 4 : rcLocation.x % 4)+2, -(rcLocation.y % 4 == 0 ? 4 : rcLocation.y % 4)+2);
+//        potentialSRPCenter = rc.getLocation();
+        potentialSRPCenter = rc.getLocation().translate(-(rcLocation.x % 4 == 0 ? 4 : rcLocation.x % 4)+Global.srpXOffset, -(rcLocation.y % 4 == 0 ? 4 : rcLocation.y % 4)+Global.srpYOffset);
         potentialSRPTileCounter = 0;
         boolean failedSRPCheck = false; // could clean up more by not using int but just trying to reduce bytecode for now
 
@@ -438,7 +434,7 @@ public class Soldier {
 
 
             // detect srps by counting valid squares around potential spot
-            if (!failedSRPCheck){
+            if (!failedSRPCheck && rc.getRoundNum() > Global.roundsBeforeSRP){
                 int distanceToPotentialCenter = patternTile.getMapLocation().distanceSquaredTo(potentialSRPCenter);
                 if (distanceToPotentialCenter <= 8){
                     boolean color = Util.getSRPPaintColor(patternTileLocation, potentialSRPCenter);
