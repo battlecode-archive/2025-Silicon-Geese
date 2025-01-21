@@ -105,7 +105,6 @@ public class Navigation {
 
         Direction bestDir = null;
         float bestLocValue = Float.MAX_VALUE;
-        int bestDistance = Integer.MAX_VALUE;
 
         for (int i = 8; i-- > 0;) {
             MapLocation newLoc = myLoc.add(dir);
@@ -120,10 +119,6 @@ public class Navigation {
             MapInfo newLocInfo = rc.senseMapInfo(newLoc);
 
 
-            // This is the latest obstacle found if
-            // - I can't move there
-            // - It's on the map
-            // - It's not passable
 
             lastObstacleFound = newLoc;
 
@@ -134,6 +129,7 @@ public class Navigation {
                 // cost calculations;
                 for (int j = numRobots; --j >= 0; ) {
                     if (avoidTowers){
+                        //Check if space is in range of ememy tower
                         if (nearbyRobots[j].getTeam() != rc.getTeam() && nearbyRobots[j].getType().isTowerType() && newLoc.distanceSquaredTo(nearbyRobots[j].getLocation()) <= nearbyRobots[j].getType().actionRadiusSquared) {
                             thisCost += 10;
                         }
@@ -170,7 +166,6 @@ public class Navigation {
                 if (thisCost < bestLocValue){
                     bestLocValue = thisCost;
                     bestDir = dir;
-                    bestDistance = thisDistance;
                 }
             }
 
