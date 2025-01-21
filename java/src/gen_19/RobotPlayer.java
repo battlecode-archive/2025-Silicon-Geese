@@ -25,7 +25,7 @@ public class RobotPlayer {
                 case SPLASHER:
                     Splasher.initSplasher(rc); break;
                 case SOLDIER:
-                    Soldier.initSoldier(rc, false); break;
+                    Soldier.initSoldier(rc); break;
                 case MOPPER:
                     break;
                 default: Tower.initTower(rc); break;
@@ -75,7 +75,6 @@ public class RobotPlayer {
                     Memory.nearbyRefillTower = rc.senseRobotAtLocation(Memory.nearbyRefillTowerLocation);
                 } else {
                     Memory.nearbyRefillTower = Memory.fallbackPaintRefillTower;
-                    Memory.nearbyRefillTowerLocation = Memory.nearbyRefillTowerLocation;
 //                        rc.setIndicatorString("nearbyRefillTower gone!");
                     refilling = true;
                     return true;
@@ -87,7 +86,7 @@ public class RobotPlayer {
                     refilling = true;
                     return true;
                 } else {
-                    if (Navigation.bugNav(rc, Memory.nearbyRefillTowerLocation)){
+                    if (Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normal, false)){
 //                         rc.setIndicatorString("Moving to refill!");
                         rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
                         refilling = true;

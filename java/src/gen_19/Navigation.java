@@ -10,8 +10,6 @@ public class Navigation {
 
     public static final int maxRotations = 3;
 
-
-    static boolean shouldGuessRotation = false; // if I should guess which rotation is the best
     static boolean rotateRight = true; // if I should rotate right or left
     static MapLocation lastObstacleFound = null; // latest obstacle I've found in my way
     static int minDistToTarget = 99999; // minimum distance I've been to the enemy while going around an obstacle
@@ -44,176 +42,6 @@ public class Navigation {
         int x = Global.rng.nextInt(0, rc.getMapWidth());
         int y = Global.rng.nextInt(0, rc.getMapHeight());
         return new MapLocation(x, y);
-    }
-
-    public static boolean bugNavBalls(RobotController rc, MapLocation target) throws GameActionException {
-        Direction dir = rc.getLocation().directionTo(target);
-        MapLocation endPoint = rc.getLocation().add(dir);
-
-        if (!endPoint.equals(lastLeftInBugNav)) {
-            lastLeftInBugNav = rc.getLocation();
-            if (rc.canMove(dir)) {
-                rc.move(dir);
-                return true;
-            }
-
-            return false;
-        } else {
-            Direction rotating = dir;
-            for (int i = maxRotations; --i >= 0;) {
-                rotating = rotating.rotateRight();
-                if(rc.canMove(rotating)) {
-                    lastLeftInBugNav = rc.getLocation();
-                    rc.move(rotating);
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-
-    /**
-     * Surprisingly decent bugNav, prevents loops by checking if it's going back to the last position it was at.
-     * @param rc
-     * @param target
-     * @return
-     * @throws GameActionException
-     */
-    public static boolean bugNav(RobotController rc, MapLocation target) throws GameActionException {
-        Direction dir = rc.getLocation().directionTo(target);
-        MapLocation endPoint = rc.getLocation().add(dir);
-        RobotInfo[] ris = rc.senseNearbyRobots(-1);
-        boolean enemy = false;
-        for (RobotInfo ri : ris){
-            boolean allyCheck = (ri.getTeam() == rc.getTeam() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
-            if (allyCheck){
-                enemy = true;
-                break;
-            }
-        }
-        if (!enemy && rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav)) {
-            lastLeftInBugNav = rc.getLocation();
-            rc.move(dir);
-            return true;
-        } else {
-            Direction rotating = dir;
-            endPoint = rc.getLocation().add(rotating);
-            enemy = false;
-            for (int i = maxRotations; --i >= 0;) {
-                for (RobotInfo ri : ris){
-                    boolean ally = (ri.getTeam() == rc.getTeam() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
-                    if (ally){
-                        enemy = true;
-                        break;
-                    }
-                }
-
-                rotating = rotating.rotateRight();
-                endPoint = rc.getLocation().add(rotating);
-                if(!enemy && rc.canMove(rotating)) {
-                    lastLeftInBugNav = rc.getLocation();
-                    rc.move(rotating);
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-
-    public static boolean bugNavAvoidEnemy(RobotController rc, MapLocation target) throws GameActionException {
-        Direction dir = rc.getLocation().directionTo(target);
-        MapLocation endPoint = rc.getLocation().add(dir);
-
-
-
-//        RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-//        boolean enemy = false;
-//        for (RobotInfo ri : ris){
-//            boolean enemyCheck = (ri.getTeam() == rc.getTeam() && ri.getType().isRobotType() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
-//            if (enemyCheck){
-//                enemy = true;
-//                break;
-//            }
-//        }
-
-        if (rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav) && !rc.senseMapInfo(endPoint).getPaint().isEnemy()) {
-            lastLeftInBugNav = rc.getLocation();
-            rc.move(dir);
-            return true;
-        } else {
-            Direction rotating = dir;
-            for (int i = maxRotations; --i >= 0;) {
-                rotating = rotating.rotateRight();
-                endPoint = rc.getLocation().add(rotating);
-                if (endPoint.x < 0 || endPoint.x > rc.getMapWidth()-1) continue;
-                if (endPoint.y < 0 || endPoint.y > rc.getMapHeight()-1) continue;
-
-
-                MapInfo sensedEndpoint = rc.senseMapInfo(endPoint);
-                if(!endPoint.equals(lastLeftInBugNav) && rc.canMove(rotating) && !sensedEndpoint.getPaint().isEnemy()) {
-                    if (sensedEndpoint.getPaint() != PaintType.EMPTY || rc.getPaint() > 5){
-                        lastLeftInBugNav = rc.getLocation();
-                        rc.move(rotating);
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
-    }
-
-
-    public static boolean bugNavMopperScaredyCat(RobotController rc, MapLocation target) throws GameActionException {
-        // if already within attack distance
-        // return true?
-        if (rc.getLocation().distanceSquaredTo(target) < 2) {
-            return true;
-        }
-
-
-        RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-        Direction dir = rc.getLocation().directionTo(target);
-        boolean enemy = false;
-        MapLocation endPoint = rc.getLocation().add(dir);
-        for (RobotInfo ri : ris){
-            boolean enemyCheck = (ri.getTeam() != rc.getTeam() && ri.getType().isTowerType() && endPoint.distanceSquaredTo(ri.getLocation()) <= ri.getType().actionRadiusSquared) || (ri.getTeam() == rc.getTeam() && ri.getType().isRobotType() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
-            if (enemyCheck){
-                enemy = true;
-                break;
-            }
-        }
-
-        if (!enemy && rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav) && rc.senseMapInfo(endPoint).getPaint().isAlly()) {
-            lastLeftInBugNav = rc.getLocation();
-            rc.move(dir);
-            return true;
-        } else {
-            Direction rotating = dir;
-            for (int i = maxRotations; --i >= 0;) {
-                rotating = rotating.rotateRight();
-                endPoint = rc.getLocation().add(rotating);
-                enemy = false;
-                for (RobotInfo ri : ris){
-                    boolean enemyCheck = (ri.getTeam() != rc.getTeam() && ri.getType().isTowerType() && endPoint.distanceSquaredTo(ri.getLocation()) <= ri.getType().actionRadiusSquared) || (ri.getTeam() == rc.getTeam() && ri.getType().isRobotType() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
-                    if (enemyCheck){
-                        enemy = true;
-                        break;
-                    }
-                }
-                if(!enemy && rc.canMove(rotating) && rc.senseMapInfo(endPoint).getPaint().isAlly()) {
-                    lastLeftInBugNav = rc.getLocation();
-                    rc.move(rotating);
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
 
@@ -262,11 +90,8 @@ public class Navigation {
 
         // If there's an obstacle I try to go around it [until I'm free] instead of
         // going to the target directly
-        Direction dir = myLoc.directionTo(target); //bugNavWeightedDirection(rc, target, avoidTowers); bytecode issues :/
-//        if (lastObstacleFound != null) {
-//            dir = myLoc.directionTo(lastObstacleFound);
-////            dir = dir.rotateLeft();
-//        }
+        Direction dir = myLoc.directionTo(target);
+
 
 
         //ok so follow the edge i guess
@@ -280,7 +105,6 @@ public class Navigation {
 
         Direction bestDir = null;
         float bestLocValue = Float.MAX_VALUE;
-        int bestDistance = Integer.MAX_VALUE;
 
         for (int i = 8; i-- > 0;) {
             MapLocation newLoc = myLoc.add(dir);
@@ -295,46 +119,8 @@ public class Navigation {
             MapInfo newLocInfo = rc.senseMapInfo(newLoc);
 
 
-            // This is the latest obstacle found if
-            // - I can't move there
-            // - It's on the map
-            // - It's not passable
 
             lastObstacleFound = newLoc;
-            if (shouldGuessRotation) {
-                shouldGuessRotation = false;
-                // Rotate left and right and find the first dir that you can move in
-                Direction dirL = dir;
-                for (int j = 8; j-- > 0;) {
-                    if (rc.canMove(dirL))
-                        break;
-                    dirL = dirL.rotateLeft();
-                }
-
-                Direction dirR = dir;
-                for (int j = 8; j-- > 0;) {
-                    if (rc.canMove(dirR))
-                        break;
-                    dirR = dirR.rotateRight();
-                }
-
-                // Check which results in a location closer to the target
-                MapLocation locL = myLoc.add(dirL);
-                MapLocation locR = myLoc.add(dirR);
-
-                int lDist = distance(target, locL);
-                int rDist = distance(target, locR);
-                int lDistSq = target.distanceSquaredTo(locL);
-                int rDistSq = target.distanceSquaredTo(locR);
-
-                if (lDist < rDist) {
-                    rotateRight = false;
-                } else if (rDist < lDist) {
-                    rotateRight = true;
-                } else {
-                    rotateRight = rDistSq < lDistSq;
-                }
-            }
 
 
             if (rc.canMove(dir)) {
@@ -343,6 +129,7 @@ public class Navigation {
                 // cost calculations;
                 for (int j = numRobots; --j >= 0; ) {
                     if (avoidTowers){
+                        //Check if space is in range of ememy tower
                         if (nearbyRobots[j].getTeam() != rc.getTeam() && nearbyRobots[j].getType().isTowerType() && newLoc.distanceSquaredTo(nearbyRobots[j].getLocation()) <= nearbyRobots[j].getType().actionRadiusSquared) {
                             thisCost += 10;
                         }
@@ -379,7 +166,6 @@ public class Navigation {
                 if (thisCost < bestLocValue){
                     bestLocValue = thisCost;
                     bestDir = dir;
-                    bestDistance = thisDistance;
                 }
             }
 
@@ -406,7 +192,7 @@ public class Navigation {
         lastObstacleFound = null;
         minDistToTarget = 99999;
         visited.clear();
-        shouldGuessRotation = true;
+
 
 //        for (int i = 7; i-- > 0;){
 //            last8LocVisited[i] = 0xFFFF;
