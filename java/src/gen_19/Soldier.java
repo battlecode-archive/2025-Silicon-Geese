@@ -29,7 +29,7 @@ public class Soldier {
     static boolean bullyMode = false;
     static boolean foundInitialEnemyTower;
     static int whenFlagged;
-    static boolean isTeamA;
+
 
     static Global.GenericTowerType towerTypeRn;
 
@@ -58,7 +58,6 @@ public class Soldier {
             }
         }
 
-        isTeamA = rc.getTeam() == Team.A; // activates sigma mode - nvm not anymore
     }
 
     public static void runSoldier(RobotController rc) throws GameActionException {
@@ -280,31 +279,17 @@ public class Soldier {
             whenFlagged = 0;
         }
 
-        // check how many tiles there are to even paint
-        int toBePainted = 0;
-        int enemyTiles = 0;
-
 
         // TODO: gotta try to optimize this
         for (MapInfo mi : nearbyTiles){
             if (mi.getMapLocation().distanceSquaredTo(tile.getMapLocation()) > 8) continue;
-
-            boolean isSecondary = Util.getTowerPatternColor(tile, mi, towerTypeRn);
-            if (mi.getPaint() == PaintType.EMPTY || (mi.getPaint().isSecondary() != isSecondary && mi.getPaint().isAlly())){
-                toBePainted++;
-            }
             if (mi.getPaint().isEnemy()){
-                enemyTiles++;
+                // if there are enemy tiles don't work here. save it so that you don't try to work here for a bit
+                flaggedRuin = tile;
+                whenFlagged = rc.getRoundNum();
+                return false;
             }
         }
-
-        // if there are enemy tiles don't work here. save it so that you don't try to work here for a bit
-        if (enemyTiles > 0){
-            flaggedRuin = tile;
-            whenFlagged = rc.getRoundNum();
-            return false;
-        }
-
         return true;
     }
 
@@ -401,34 +386,30 @@ public class Soldier {
 
 
 
-    public static boolean checkForWorkableRuin(RobotController rc, MapInfo[] nearbyTiles) throws GameActionException {
+    public static void checkForWorkableRuin(RobotController rc, MapInfo[] nearbyTiles) throws GameActionException {
         // Search for a nearby ruin to complete.
         if (assignedRuin == null && rc.getNumberTowers() < 25) {
             int length = nearbyTiles.length;
             for (int i = length; --i >= 0;) {
                 if (shouldWorkForTowerAtTarget(rc, nearbyTiles[i], nearbyTiles)) {
                     assignedRuin = nearbyTiles[i];
-                    return true;
+                    return;
                 }
             }
         } else if (assignedRuin != null && rc.getNumberTowers() < 25){
             if (rc.canSenseRobotAtLocation(assignedRuin.getMapLocation())) {
                 lastAssignedRuin = assignedRuin;
                 assignedRuin = null;
-                return false;
             }
             else if (!shouldWorkForTowerAtTarget(rc, assignedRuin, nearbyTiles)){
                 lastAssignedRuin = assignedRuin;
                 assignedRuin = null;
-                return false;
             }
         }
         else {
             lastAssignedRuin = assignedRuin;
             assignedRuin = null;
-            return false;
         }
-        return true;
     }
 
 
@@ -449,8 +430,7 @@ public class Soldier {
         MapInfo patternTile;
 
 
-        int length = mapInfos.length;
-        for (int i = length; --i >= 0;) {
+        for (int i = mapInfos.length; --i >= 0;) {
             patternTile = mapInfos[i];
 
             // immediately skip common undesirable candidates

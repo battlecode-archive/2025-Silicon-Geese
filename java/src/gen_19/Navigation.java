@@ -10,8 +10,6 @@ public class Navigation {
 
     public static final int maxRotations = 3;
 
-
-    static boolean shouldGuessRotation = false; // if I should guess which rotation is the best
     static boolean rotateRight = true; // if I should rotate right or left
     static MapLocation lastObstacleFound = null; // latest obstacle I've found in my way
     static int minDistToTarget = 99999; // minimum distance I've been to the enemy while going around an obstacle
@@ -301,40 +299,6 @@ public class Navigation {
             // - It's not passable
 
             lastObstacleFound = newLoc;
-            if (shouldGuessRotation) {
-                shouldGuessRotation = false;
-                // Rotate left and right and find the first dir that you can move in
-                Direction dirL = dir;
-                for (int j = 8; j-- > 0;) {
-                    if (rc.canMove(dirL))
-                        break;
-                    dirL = dirL.rotateLeft();
-                }
-
-                Direction dirR = dir;
-                for (int j = 8; j-- > 0;) {
-                    if (rc.canMove(dirR))
-                        break;
-                    dirR = dirR.rotateRight();
-                }
-
-                // Check which results in a location closer to the target
-                MapLocation locL = myLoc.add(dirL);
-                MapLocation locR = myLoc.add(dirR);
-
-                int lDist = distance(target, locL);
-                int rDist = distance(target, locR);
-                int lDistSq = target.distanceSquaredTo(locL);
-                int rDistSq = target.distanceSquaredTo(locR);
-
-                if (lDist < rDist) {
-                    rotateRight = false;
-                } else if (rDist < lDist) {
-                    rotateRight = true;
-                } else {
-                    rotateRight = rDistSq < lDistSq;
-                }
-            }
 
 
             if (rc.canMove(dir)) {
@@ -406,7 +370,7 @@ public class Navigation {
         lastObstacleFound = null;
         minDistToTarget = 99999;
         visited.clear();
-        shouldGuessRotation = true;
+
 
 //        for (int i = 7; i-- > 0;){
 //            last8LocVisited[i] = 0xFFFF;
