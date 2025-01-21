@@ -64,6 +64,10 @@ public class Tower {
             savedNearbyPaintTower = rc.getLocation();
         }
 
+        int numPurged = Memory.purgeOutdatedActiveLocations(rc.getRoundNum());
+        if (numPurged > 0) {
+            System.out.println("Tower purged " + numPurged + " outdated activeLocations!");
+        }
         handleComms(rc);
 
         rc.setIndicatorString("savedPaintTwr: " + savedNearbyPaintTower);
@@ -187,7 +191,7 @@ public class Tower {
                 int baseMsg = MessageType.generateBlankMessage(MessageType.TOWER_FRONTIER_ASSIGNMENT);
                 baseMsg |= (assignedLoc.x << 6 | assignedLoc.y);
 
-                System.out.println("contacting rbt @ , w/: " + ri.getLocation() + ", " + Integer.toBinaryString(baseMsg));
+                // System.out.println("contacting rbt @ , w/: " + ri.getLocation() + ", " + Integer.toBinaryString(baseMsg));
                 rc.sendMessage(ri.getLocation(), baseMsg);
                 recentRobotsContacted.addInt(ri.getID());
             }

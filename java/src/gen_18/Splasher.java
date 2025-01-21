@@ -433,10 +433,13 @@ public class Splasher {
      */
     private static void moveIfPossible(RobotController rc) throws GameActionException {
 
+        if (wanderTarget == null) {
+            System.out.println("[1] WTF?????????? wdir/duty: " + wanderDirection + "/" + Memory.currentDuty);
+        }
+
         if (!rc.isMovementReady()) {
             return;
         }
-
 
         // check if its possible to reach it
         if (wanderTarget != null && rc.canSenseLocation(wanderTarget)){
@@ -445,13 +448,9 @@ public class Splasher {
             }
         }
 
-        Direction mainDirection = wanderDirection != null? wanderDirection : rc.getLocation().directionTo(wanderTarget);
-
-        // chance to go in diff direction (UNLESS RETREATING - BEELINE IF THIS IS THE CASE)
-        Direction newDirection = randomizeMovement(mainDirection);
-        // System.out.println("DAMPENED: supposed/actual: " + mainDirection + " / " + newDirection);
-
-        MapLocation target = rc.getLocation().add(newDirection);
+        if (wanderTarget == null) {
+            System.out.println("[2] WTF?????????? wdir/duty: " + wanderDirection + "/" + Memory.currentDuty);
+        }
 
         if (wanderDirection == null){
             if (!Navigation.weightedBugNav(rc, wanderTarget, Global.splasher, true)){
