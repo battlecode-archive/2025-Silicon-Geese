@@ -58,6 +58,8 @@ public class Global {
     public static int roundsBeforeAttackingRandomEmpties = 50;
     public static int srpXOffset = 2;
     public static int srpYOffset = 2;
+    public static int spawnMoppersRound;
+    public static int spawnSplashersRound;
 
 
     public static void initializeGlobalsAndNav (RobotController rc) throws GameActionException {
