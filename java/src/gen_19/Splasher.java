@@ -460,7 +460,6 @@ public class Splasher {
 
         if (wanderDirection == null){
             if (!Navigation.weightedBugNav(rc, wanderTarget, Global.splasherPathfindParams, true)){
-                rc.setIndicatorString("CAN T MOVE");
                 wanderTarget = pickRandomWanderTarget(rc);
             }
             else if (rc.getLocation().distanceSquaredTo(wanderTarget)<2){
@@ -469,16 +468,15 @@ public class Splasher {
 
         } else {
             if (!Navigation.weightedBugNav(rc, target, Global.splasherPathfindParams, true)){
-                rc.setIndicatorString("CAN T MOVE");
                 pickRandomWanderTarget(rc);
             }
         }
 
         if (wanderTarget != null && rc.getLocation().distanceSquaredTo(wanderTarget) < DIST_TO_TARGET_TO_CHANGE_OFF) {
-            System.out.println("reached target(s): " + wanderTarget + " | duty: " + Memory.currentDuty + "... picking new wanderTarget & abandoning duty");
+            // System.out.println("reached target(s): " + wanderTarget + " | duty: " + Memory.currentDuty + "... picking new wanderTarget & abandoning duty");
             Memory.abandonCurrentDuty();
             wanderTarget = pickRandomWanderTarget(rc);
-            System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
+            // System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
         }
     }
 

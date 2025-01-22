@@ -70,7 +70,7 @@ public class Memory {
 
     /** Adds the pair to <code>activeLocations</code>. Also handles pointer increment stuff */
     public static void addLocationAndAgeToTowerMemory(MapLocation loc, int birthRound) {
-        System.out.println("adding to activeLocs mem!!!! @" + activeLocationsPointer);
+        // System.out.println("adding to activeLocs mem!!!! @" + activeLocationsPointer);
         activeLocations[activeLocationsPointer] = loc;
         activeLocationCreationRoundNums[activeLocationsPointer] = birthRound;
         incrementActiveLocationsPtr();

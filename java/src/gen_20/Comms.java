@@ -27,7 +27,7 @@ public class Comms {
                             (msg.getBytes() >>> 6) & 0b111111,
                             msg.getBytes() & 0b111111
                     );
-                    System.out.println("GOT ASSIGNMENT! " + Memory.currentDuty);
+                    // System.out.println("GOT ASSIGNMENT! " + Memory.currentDuty);
 
                 // paint tower msgs
                 case PAINT_TOWER_GOSSIP:

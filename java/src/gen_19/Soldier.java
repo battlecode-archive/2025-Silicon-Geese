@@ -249,10 +249,10 @@ public class Soldier {
 
         if (rc.getLocation().distanceSquaredTo(towerLoc) > 9 && rc.canMove(dirTowardsTower)){
             rc.move(dirTowardsTower);
-            rc.attack(towerLoc);
+//            if (rc.canAttack(towerLoc)) rc.attack(towerLoc);
         }
         else {
-            rc.attack(towerLoc);
+            if (rc.canAttack(towerLoc)) rc.attack(towerLoc);
             if (rc.canMove(dirTowardsTower.opposite())) {
                 rc.move(dirTowardsTower.opposite());
             }

@@ -475,10 +475,10 @@ public class Splasher {
         }
 
         if (wanderTarget != null && rc.getLocation().distanceSquaredTo(wanderTarget) < DIST_TO_TARGET_TO_CHANGE_OFF) {
-            System.out.println("reached target(s): " + wanderTarget + " | duty: " + Memory.currentDuty + "... picking new wanderTarget & abandoning duty");
+            // System.out.println("reached target(s): " + wanderTarget + " | duty: " + Memory.currentDuty + "... picking new wanderTarget & abandoning duty");
             Memory.abandonCurrentDuty();
             wanderTarget = pickRandomWanderTarget(rc);
-            System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
+            // System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
         }
     }
 

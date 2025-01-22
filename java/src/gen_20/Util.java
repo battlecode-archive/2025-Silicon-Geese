@@ -83,8 +83,6 @@ public class Util {
             return DEFENSE;
         }
 
-        if (Memory.fallbackPaintRefillTower == null) return PAINT;
-
         if (Global.mapSize < Global.maxMapSizeForPaintTowerFirst && rc.getNumberTowers() == 2) return PAINT;
 
         // table towers | paint | money

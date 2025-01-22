@@ -57,14 +57,14 @@ public class Navigation {
         if (target == null) return false;
         if(rc.getLocation().equals(target)){
             resetPathfinding();
-            System.out.println("232 RESET PATHFINDING " + target);
+            // System.out.println("232 RESET PATHFINDING " + target);
             return false;
         }
 
         // different target? ==> previous data does not help!
         if (prevTarget == null || target.distanceSquaredTo(prevTarget) > 0) {
             resetPathfinding();
-            System.out.println("239 RESET PATHFINDING " + target);
+            // System.out.println("239 RESET PATHFINDING " + target);
         }
 
 
@@ -78,7 +78,7 @@ public class Navigation {
         int code = getCode(rc, target);
         if (visited.containsInt(code)) {
             resetPathfinding();
-            System.out.println("253 RESET PATHFINDING " + target);
+            // System.out.println("253 RESET PATHFINDING " + target);
         }
         visited.addInt(code);
 
@@ -178,8 +178,13 @@ public class Navigation {
             else dir = dir.rotateLeft();
         }
 
-        if (bestDir != null && bestLocValue < 100)
-            rc.move(bestDir);
+        if (bestDir != null && bestLocValue < 100) {
+            if (rc.canMove(bestDir)) {
+                rc.move(bestDir);
+            } else {
+                return false;
+            }
+        }
 
         return true;
     }

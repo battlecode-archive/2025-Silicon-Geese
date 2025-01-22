@@ -70,14 +70,10 @@ public class Tower {
             savedNearbyPaintTower = rc.getLocation();
         }
 
-        int numPurged = Memory.purgeOutdatedActiveLocations(rc.getRoundNum());
-        if (numPurged > 0) {
-            System.out.println("Tower purged " + numPurged + " outdated activeLocations!");
-        }
+        Memory.purgeOutdatedActiveLocations(rc.getRoundNum());
         handleComms(rc);
 
         rc.setIndicatorString("savedPaintTwr: " + savedNearbyPaintTower);
-
 
         // pick open place
         if (rc.getRoundNum() % 2 == 0){
