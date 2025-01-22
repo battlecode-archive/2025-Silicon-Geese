@@ -211,10 +211,10 @@ public class Soldier {
         }
 
 
-        // Try to paint beneath us as we walk to avoid paint penalties.
-        // Avoiding wasting paint by re-painting our own tiles.
+        // Paint ruins as we walk if there is ememy paint nearby (might not be better somehow????)
         MapInfo currentTile = rc.senseMapInfo(rc.getLocation());
-        if (currentTile.getPaint() == PaintType.EMPTY && RobotPlayer.canAttackSafely(rc, rc.getLocation())) {
+        if (currentTile.getPaint() == PaintType.EMPTY && RobotPlayer.canAttackSafely(rc, rc.getLocation()) && flaggedRuin != null
+            && currentTile.getMapLocation().isWithinDistanceSquared(flaggedRuin.getMapLocation(), 4)) {
             rc.attack(rc.getLocation());
         }
 
@@ -300,24 +300,24 @@ public class Soldier {
                             rc.completeTowerPattern(UnitType.LEVEL_ONE_PAINT_TOWER, assignedRuin.getMapLocation());
                             lastAssignedRuin = assignedRuin;
                             assignedRuin = null;
-                            return;
-                        } else { return; }
+                        }
+                        return;
 
                     case MONEY:
                         if (rc.canCompleteTowerPattern(UnitType.LEVEL_ONE_MONEY_TOWER, assignedRuin.getMapLocation())){
                             rc.completeTowerPattern(UnitType.LEVEL_ONE_MONEY_TOWER, assignedRuin.getMapLocation());
                             lastAssignedRuin = assignedRuin;
                             assignedRuin = null;
-                            return;
-                        } else { return; }
+                        }
+                        return;
 
                     case DEFENSE:
                         if (rc.canCompleteTowerPattern(UnitType.LEVEL_ONE_DEFENSE_TOWER, assignedRuin.getMapLocation())){
                             rc.completeTowerPattern(UnitType.LEVEL_ONE_DEFENSE_TOWER, assignedRuin.getMapLocation());
                             lastAssignedRuin = assignedRuin;
                             assignedRuin = null;
-                            return;
-                        } else { return; }
+                        }
+                        return;
 
                     default:
 
@@ -338,7 +338,7 @@ public class Soldier {
                 return true;
             }
 
-            if (assignedRuin != null && rc.isMovementReady() && tooFarRuinTile == null){
+            if (rc.isMovementReady() && tooFarRuinTile == null){
                 Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.normalPathfindParams, true);
             }
 

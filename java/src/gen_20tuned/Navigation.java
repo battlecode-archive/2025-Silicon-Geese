@@ -17,7 +17,7 @@ public class Navigation {
     static FastSet visited = new FastSet();
     static char[] last8LocVisited = new char[12];
 
-    
+
 
     public static void husseinWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
         // the american government has prevented me from using gaussians so snad
