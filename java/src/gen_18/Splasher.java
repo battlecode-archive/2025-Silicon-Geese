@@ -586,6 +586,6 @@ public class Splasher {
     }
 
     private static String getIndicatorString(RobotController rc) {
-        return "d/t/rt/dty/twr/ruin: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + (Memory.currentDuty == null? "[x]" : Memory.currentDuty) + "/" + (Memory.nearbyRefillTower == null? "[x]" : Memory.nearbyRefillTower) + "/" + targetRuin;
+        return "d/t/rt/dty/twr/ruin: " + wanderDirection + "/" + wanderTarget + "/" + retreating + "/" + (Memory.currentDuty == null? "[x]" : Memory.currentDuty) + "/" + (Memory.nearbyRefillTower == null? "[x]" : Memory.nearbyRefillTower.getLocation()) + "/" + targetRuin;
     }
 }
