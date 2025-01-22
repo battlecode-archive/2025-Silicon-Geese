@@ -101,8 +101,6 @@ public class Mopper {
                 } else {
                     safeTile = null;
                 }
-            } else if (safeTile == null){
-                safeTile = null;
             }
 
 
@@ -188,8 +186,6 @@ public class Mopper {
 //                            rc.setIndicatorString("line 122");
                             assignedNonTowerTile = null;
                             Navigation.lastLeftInBugNav = null;
-                        } else {
-//                            rc.setIndicatorString("line 125");
                         }
                     }
                 } else {
