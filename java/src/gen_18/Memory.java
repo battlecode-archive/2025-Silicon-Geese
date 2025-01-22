@@ -73,7 +73,7 @@ public class Memory {
 
     /** Adds the pair to <code>activeLocations</code>. Also handles pointer increment stuff */
     public static void addLocationAndAgeToTowerMemory(MapLocation loc, int birthRound) {
-        System.out.println("adding to activeLocs mem!!!! @" + activeLocationsPointer);
+        // System.out.println("adding to activeLocs mem!!!! @" + activeLocationsPointer);
         activeLocations[activeLocationsPointer] = loc;
         activeLocationCreationRoundNums[activeLocationsPointer] = birthRound;
         incrementActiveLocationsPtr();
@@ -89,12 +89,12 @@ public class Memory {
         int i = activeLocationsPointer;
         do {
             int age = currRound - activeLocationCreationRoundNums[i];
-            if (age > gen_17.FrontierSnapshot.ROUNDS_TILL_EXPIRATION && activeLocations[i] != null) {
+            if (age > FrontierSnapshot.ROUNDS_TILL_EXPIRATION && activeLocations[i] != null) {
                 activeLocations[i] = null;
                 lastNullInActiveLocations = i;
                 totalPurged++;
             }
-            i = (i + 1) % gen_17.Memory.TOWER_FRONTIER_MEMORY_CAPACITY;
+            i = (i + 1) % Memory.TOWER_FRONTIER_MEMORY_CAPACITY;
         }
         while (i != activeLocationsPointer); // while not looped all the way back ground
 

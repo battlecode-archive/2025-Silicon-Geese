@@ -77,7 +77,7 @@ public class Memory {
 
     /** Adds the pair to <code>activeLocations</code>. Also handles pointer increment stuff */
     public static void addLocationAndAgeToTowerMemory(MapLocation loc, int birthRound) {
-        System.out.println("adding to activeLocs mem!!!! @" + activeLocationsPointer);
+        // System.out.println("adding to activeLocs mem!!!! @" + activeLocationsPointer);
         activeLocations[activeLocationsPointer] = loc;
         activeLocationCreationRoundNums[activeLocationsPointer] = birthRound;
         incrementActiveLocationsPtr();
@@ -122,7 +122,7 @@ public class Memory {
         int moddedIndex = randomNonnullIndex % activeLocations.length;
 
         // checking
-        System.out.println("activeLocs: " + Arrays.toString(activeLocations) + " last/start/end/final: " + lastNullInActiveLocations + "/" + startIdx + "/" + (activeLocationsPointer + (startIdx >= activeLocationsPointer? activeLocations.length : 0)) + "/" + moddedIndex);
+        // System.out.println("activeLocs: " + Arrays.toString(activeLocations) + " last/start/end/final: " + lastNullInActiveLocations + "/" + startIdx + "/" + (activeLocationsPointer + (startIdx >= activeLocationsPointer? activeLocations.length : 0)) + "/" + moddedIndex);
 
         return activeLocations[moddedIndex];
     }
