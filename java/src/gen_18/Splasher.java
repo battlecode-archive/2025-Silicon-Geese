@@ -464,10 +464,11 @@ public class Splasher {
 
         if (wanderDirection == null){
             if (!Navigation.weightedBugNav(rc, wanderTarget, Global.splasher, true)){
-                rc.setIndicatorString("CAN T MOVE");
+                rc.setIndicatorString("[splasher] weightedBugNav returned false, picking new wanderTarget...");
                 wanderTarget = pickRandomWanderTarget(rc);
             }
             else if (rc.getLocation().distanceSquaredTo(wanderTarget)<2){
+                rc.setIndicatorString("[splasher] distance to wanderTarget < 2, picking new wanderTarget...");
                 wanderTarget = pickRandomWanderTarget(rc);
             }
 

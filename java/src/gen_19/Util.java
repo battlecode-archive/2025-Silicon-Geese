@@ -246,6 +246,26 @@ public class Util {
     }
 
     /**
+     * "Blurs" a location uniformly, basically assigning a chance to return a value thats close to,
+     * but not exactly <code>tile</code>.<br>
+     * The range of possible values is sampled from a square extending <code>blurSize</code>
+     * units in each direction of <code>tile</code>. If some of those are off the map, they
+     * will not be picked.
+     */
+    public static MapLocation blurLocation(RobotController rc, MapLocation tile, int blurSize) {
+        int leftBound = Math.max(0, tile.x - blurSize);
+        int rightBound = Math.min(rc.getMapWidth(), tile.x + blurSize);
+
+        int bottomBound = Math.max(0, tile.y - blurSize);
+        int topBound = Math.min(rc.getMapHeight(), tile.y + blurSize);
+
+        int randX = Global.rng.nextInt(leftBound, rightBound);
+        int randY = Global.rng.nextInt(bottomBound, topBound);
+
+        return new MapLocation(randX, randY);
+    }
+
+    /**
      * Returns true if it appears that the ruin at this location has some of its requirements
      * filled in with ally paint. This only checks the cloest square from the ruin to us.
      * ALso, assumes <code>ruin</code> is a valid MapLocation that we can see.

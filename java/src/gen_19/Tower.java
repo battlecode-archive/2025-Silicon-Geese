@@ -5,6 +5,11 @@ import battlecode.common.*;
 import static gen_19.Global.GenericTowerType.MONEY;
 
 public class Tower {
+
+    /** The amount by which frontier locations are "blurred" (spread out randomly) in comms to robots
+     * (top ten misinformation) */
+    public static final int COMMS_BLUR_RADIUS = 5;
+
     static int spawnCounter = 0; // number of times this tower has spawned something
 
     static Direction nextSpawnDir;
@@ -192,7 +197,6 @@ public class Tower {
                 int baseMsg = MessageType.generateBlankMessage(MessageType.TOWER_FRONTIER_ASSIGNMENT);
                 baseMsg |= (assignedLoc.x << 6 | assignedLoc.y);
 
-                System.out.println("contacting rbt @ , w/: " + ri.getLocation() + ", " + Integer.toBinaryString(baseMsg));
                 rc.sendMessage(ri.getLocation(), baseMsg);
                 recentRobotsContacted.addInt(ri.getID());
             }
@@ -204,6 +208,7 @@ public class Tower {
             rc.broadcastMessage(paintTowerGossipMsg);
             for (RobotInfo ri : nearbyAllies) {
                 if (rc.canSendMessage(ri.getLocation())) {
+                    // IMPORTANT - DO NOT BLUR THESE LOCATIONS!!!!!!!!!!!!!!!!!!!!!!!!!!
                     rc.sendMessage(ri.getLocation(), paintTowerGossipMsg);
                 }
             }
