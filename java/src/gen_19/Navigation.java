@@ -52,7 +52,7 @@ public class Navigation {
     }
 
 
-    static boolean weightedBugNav(RobotController rc, MapLocation target, float[] costs, boolean avoidTowers) throws GameActionException{
+    static boolean weightedBugNav(RobotController rc, MapLocation target, PathfindParams pathfindParams, boolean avoidTowers) throws GameActionException{
         if (!rc.isMovementReady()) return false;
         if (target == null) return false;
         if(rc.getLocation().equals(target)){
@@ -126,7 +126,9 @@ public class Navigation {
             if (rc.canMove(dir)) {
                 float thisCost = 0;
 
-                // cost calculations;
+                // cost calculations; // go to Global class to see what index corresponds to what
+                // these aren't params so that it's easier to tune all function calls
+                // theres probably still a cleaner way
                 for (int j = numRobots; --j >= 0; ) {
                     if (avoidTowers){
                         //Check if space is in range of ememy tower
@@ -135,8 +137,11 @@ public class Navigation {
                         }
                     }
 
-                    if (nearbyRobots[j].getTeam() == rc.getTeam() &&  nearbyRobots[j].getType().isRobotType() && nearbyRobots[j].getLocation().distanceSquaredTo(newLoc)<=2){
-                        thisCost += costs[6];
+                    if (nearbyRobots[j].getTeam() == rc.getTeam() &&  nearbyRobots[j].getType().isRobotType()){
+                        if (nearbyRobots[j].getLocation().distanceSquaredTo(newLoc)<=2){
+                            thisCost += pathfindParams.allyRobotCost;
+                        }
+
                     }
                 }
 
@@ -147,20 +152,20 @@ public class Navigation {
                     MapLocation twoTileAhead = newLoc.add(dir);
                     if (rc.onTheMap(twoTileAhead)){
                         MapInfo aheadTile = rc.senseMapInfo(twoTileAhead);
-                        if (!aheadTile.getPaint().isEnemy() && aheadTile.isPassable()){ tileSparsityBuff = costs[5]; }
+                        if (!aheadTile.getPaint().isEnemy() && aheadTile.isPassable()){ tileSparsityBuff = pathfindParams.tileSparsityBuff; }
                     }
-
                 }
 
-                thisCost += costs[getNavCostIndex(newLocInfo)] - tileSparsityBuff;
-                thisCost += (12 - charInArray(last8LocVisited, encodeTile(newLoc))) * costs[3];
+                thisCost += getTileTypeCost(newLocInfo, pathfindParams);
+                thisCost -= tileSparsityBuff;
+                thisCost += (12 - charInArray(last8LocVisited, encodeTile(newLoc))) * pathfindParams.repeatPositionCost; // notice this is a multiplication for repeated position cost - didn't feel like complicating with if statements or smth
 
                 int thisDistance = distance(target, newLoc);
                 if (thisDistance < minDistToTarget){
-                    thisCost -= costs[4]; // distance buff
+                    thisCost -= pathfindParams.closerTileBuff; // distance buff
+                } else if (thisDistance > minDistToTarget) {
+
                 }
-//                System.out.println(thisCost);
-//                System.out.println(charInArray(last8LocVisited, encodeTile(newLoc)));
 
                 // TODO: will find a direction no matter what. what if in some cases we shouldn't move?
                 if (thisCost < bestLocValue){
@@ -173,14 +178,22 @@ public class Navigation {
             else dir = dir.rotateLeft();
         }
 
-        if (bestDir != null)
+        if (bestDir != null && bestLocValue < 100)
             rc.move(bestDir);
 
         return true;
     }
 
-    static int getNavCostIndex(MapInfo tile){
+    static float getTileTypeCost(MapInfo tile, PathfindParams pathfindParams){
         return switch (tile.getPaint()){
+            case ALLY_PRIMARY, ALLY_SECONDARY -> pathfindParams.allyTileCost;
+            case ENEMY_PRIMARY, ENEMY_SECONDARY -> pathfindParams.enemyTileCost;
+            default -> pathfindParams.emptyTileCost;
+        };
+    }
+
+    static int getNavCostIndex(MapInfo tile){
+        return switch (tile.getPaint()) {
             case ALLY_PRIMARY, ALLY_SECONDARY -> 0;
             case ENEMY_PRIMARY, ENEMY_SECONDARY -> 2;
             default -> 1;
@@ -193,10 +206,6 @@ public class Navigation {
         minDistToTarget = 99999;
         visited.clear();
 
-
-//        for (int i = 7; i-- > 0;){
-//            last8LocVisited[i] = 0xFFFF;
-//        }
     }
 
     static int getCode(RobotController rc, MapLocation target) {

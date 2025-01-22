@@ -137,7 +137,7 @@ public class Soldier {
 
                     // if it didn't complete pattern, go to the center of it
                     if (!didComplete){
-                        Navigation.weightedBugNav(rc, assignedSRPCenter.getMapLocation(), Global.normal, false);
+                        Navigation.weightedBugNav(rc, assignedSRPCenter.getMapLocation(), Global.normalPathfindParams, false);
                     }
 
                 }
@@ -156,13 +156,13 @@ public class Soldier {
 
             // other wise go to it  but check if attacked already
             else if (rc.isActionReady()) {
-                Navigation.weightedBugNav(rc, targetNonTowerTile.getMapLocation(), Global.normal, true);
+                Navigation.weightedBugNav(rc, targetNonTowerTile.getMapLocation(), Global.normalPathfindParams, true);
             }
         }
 
 
         else if (targetNonTowerTile != null && !targetNonTowerTile.getMark().isAlly() && nearestSafeTile != null && rc.getLocation().distanceSquaredTo(nearestSafeTile.getMapLocation()) >= 20) {
-            if (!Navigation.weightedBugNav(rc, nearestSafeTile.getMapLocation(), Global.normal, false)) {
+            if (!Navigation.weightedBugNav(rc, nearestSafeTile.getMapLocation(), Global.normalPathfindParams, false)) {
                 nearestSafeTile = null;
                 Navigation.lastLeftInBugNav = null;
             } else {
@@ -192,11 +192,11 @@ public class Soldier {
 
         if (rc.isMovementReady() && assignedRuin == null) {
             rc.setIndicatorString("Wander Target " + Navigation.wanderTarget + " " + Navigation.lastLeftInBugNav);
-            Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.normal, true);
+            Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.normalPathfindParams, true);
         }
         // try to reach assigned tile if not already
         else if (rc.isMovementReady() && assignedRuin != null && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation())>6){
-            Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.normal, false);
+            Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.normalPathfindParams, false);
         }
 
 
@@ -232,7 +232,7 @@ public class Soldier {
 
         //Not close enough to the tower
         if (distanceSq > 18){
-            Navigation.weightedBugNav(rc, towerLoc, Global.attack, false); // Whatever this is, hopefully it gets closers to the tower
+            Navigation.weightedBugNav(rc, towerLoc, Global.attackPathfindParams, false); // Whatever this is, hopefully it gets closers to the tower
             return;
         }
 
@@ -292,7 +292,7 @@ public class Soldier {
 
         if (rc.getNumberTowers() < 25) {
             if (rc.getChips() > 750 && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation()) >= GameConstants.BUILD_TOWER_RADIUS_SQUARED && rc.senseNearbyRobots(assignedRuin.getMapLocation(), GameConstants.BUILD_TOWER_RADIUS_SQUARED, rc.getTeam()).length < 1){
-                Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.normal, false);
+                Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.normalPathfindParams, false);
             }
             else {
                 switch (towerType){
@@ -340,12 +340,12 @@ public class Soldier {
             }
 
             if (assignedRuin != null && rc.isMovementReady() && tooFarRuinTile == null){
-                Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.normal, true);
+                Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.normalPathfindParams, true);
             }
 
             rc.setIndicatorString("line340 towering" + farthestRuinTile + " " + tooFarRuinTile);
 
-            if (farthestRuinTile == null && tooFarRuinTile != null && Navigation.weightedBugNav(rc, tooFarRuinTile.getMapLocation(), Global.normal, false)){
+            if (farthestRuinTile == null && tooFarRuinTile != null && Navigation.weightedBugNav(rc, tooFarRuinTile.getMapLocation(), Global.normalPathfindParams, false)){
                 // toofartowertile we can't attack yet so try to move there
                 rc.setIndicatorString("have too far tile! " + tooFarRuinTile.getMapLocation());
                 Global.GenericTowerType toweryType = towerTypeRn;

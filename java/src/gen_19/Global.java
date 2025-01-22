@@ -34,19 +34,18 @@ public class Global {
     public static int maxMapSizeForPaintTowerFirst = 700;
     public static int maxMapSizeForDefenseTowerInMiddle = 700;
     public static int defenseTowerSpawnDistanceFromCenter = 100; // sqrt of this is the actual tile distance
-
+    public static int mapSizeToSpawnMopperFirst = 2000;
 
     // pathfinding costs presets
-
-    // its a little weird
-    // FORMATTING : AllyTileCost / EmptyTileCost / EnemyTileCost / RepeatedPositionCost, LessDistanceBuff / TileSparsityBuff / AllyRobotCost
     // rn setting distance buff to 0 is good
     // value other than 0 causes them to get in loops of last 8 positions
     // THIS AFFECTS THE GAME ALOT SO TUNE WELL PLEASE!
-    public static float[] attack = {0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.05f};
-    public static float[] normal = {-0.1f, 0.0f, 0.1f, 2.0f, 0.4f, 0.1f, 0.05f};
-    public static float[] mopper = {-0.1f, 0.1f, 0.5f, 2.0f, 0.0f, 0.1f, 0.02f}; // need to be scared af
-    public static float[] splasher = {.0f, .0f, 0.0f, 2.0f, 2.0f, 0.2f, .05f}; // these need to be slightly suicidal
+    public static PathfindParams attackPathfindParams = new PathfindParams(0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.05f);
+    public static PathfindParams normalPathfindParams = new PathfindParams(-0.1f, 0.0f, 0.1f, 2.0f, 0.4f, 0.1f, 0.05f);
+    public static PathfindParams mopperPathfindParams = new PathfindParams(-0.1f, 0.1f, 0.5f, 2.0f, 0.0f, 0.1f, 0.02f);
+    public static PathfindParams splasherPathfindParams = new PathfindParams(0.0f, 0.0f, 0.0f, 2.0f, 2.0f, 0.2f, 0.05f);
+
+
 
     // mopppers
     public static int robotSwingThreshold = 1; // + 1 of this needed to swing

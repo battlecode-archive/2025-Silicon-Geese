@@ -82,11 +82,11 @@ public class RobotPlayer {
             }
             if (rc.isMovementReady() && distance > 2) {
                 if (tryToSafelyMove){
-                    Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normal, true);
+                    Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normalPathfindParams, true);
                     refilling = true;
                     return true;
                 } else {
-                    if (Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normal, false)){
+                    if (Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normalPathfindParams, false)){
 //                         rc.setIndicatorString("Moving to refill!");
                         rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
                         refilling = true;
@@ -113,7 +113,7 @@ public class RobotPlayer {
                 }
 
                 MapLocation bee = rc.getLocation().subtract(rc.getLocation().directionTo(Memory.nearbyRefillTowerLocation));
-                Navigation.weightedBugNav(rc, bee, Global.normal, true);
+                Navigation.weightedBugNav(rc, bee, Global.normalPathfindParams, true);
 
                 if (Memory.nearbyRefillTower.getPaintAmount() < 50 && Memory.nearbyRefillTower.getType() != UnitType.LEVEL_ONE_PAINT_TOWER) {
                     Memory.nearbyRefillTowerLocation = Memory.fallbackPaintRefillTowerLocation == null ? null : Memory.fallbackPaintRefillTowerLocation;

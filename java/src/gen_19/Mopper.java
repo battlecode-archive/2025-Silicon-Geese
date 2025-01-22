@@ -165,11 +165,11 @@ public class Mopper {
                     Navigation.lastLeftInBugNav = null;
                 }
                 else {
-                    Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.normal, true);
+                    Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.normalPathfindParams, true);
                 }
 
             } else if (assignedNonTowerTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) >= 1) {
-                Navigation.weightedBugNav(rc, safeTile.getMapLocation(), Global.normal, true);
+                Navigation.weightedBugNav(rc, safeTile.getMapLocation(), Global.normalPathfindParams, true);
 
             }
 
@@ -184,7 +184,7 @@ public class Mopper {
                 if (rc.canSenseLocation(assignedNonTowerTile.getMapLocation()) && rc.canSenseLocation(rc.getLocation().add(dir))){
                     if(rc.senseMapInfo(rc.getLocation().add(dir)).getPaint().isAlly()) {
                         // don't move into it immediately?
-                        if(rc.isActionReady() && !Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.normal, true)){
+                        if(rc.isActionReady() && !Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.normalPathfindParams, true)){
 //                            rc.setIndicatorString("line 122");
                             assignedNonTowerTile = null;
                             Navigation.lastLeftInBugNav = null;
@@ -204,7 +204,7 @@ public class Mopper {
                 rc.setIndicatorString("WANDERING " + Navigation.wanderTarget);
 
                 if (Memory.currentDuty != null){
-                    Navigation.weightedBugNav(rc, Memory.currentDuty, Global.mopper, true);
+                    Navigation.weightedBugNav(rc, Memory.currentDuty, Global.mopperPathfindParams, true);
 
                     if (rc.canSenseLocation(Navigation.wanderTarget)) {
                         if (!rc.senseMapInfo(Navigation.wanderTarget).isPassable())  {
@@ -216,7 +216,7 @@ public class Mopper {
                         }
                     }
                 } else {
-                    Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopper, true);
+                    Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperPathfindParams, true);
                 }
 
 
