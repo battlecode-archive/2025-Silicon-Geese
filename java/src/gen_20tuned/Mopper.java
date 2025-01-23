@@ -3,12 +3,9 @@ package gen_20tuned;
 import battlecode.common.*;
 
 public class Mopper {
-    static MapInfo assignedRuin;
-    static MapInfo assignedTile;
-    static int assignedSoldierToFollow;
 
     static MapInfo assignedNonTowerTile;
-    static MapInfo safeTile;
+    static MapInfo ememyTileToRuin;
 
     static int[] swingCheck = new int[4];
 
@@ -18,11 +15,171 @@ public class Mopper {
     public static FastSet towersContactedAboutFrontier = new FastSet();
 
     public static void runMopper(RobotController rc) throws GameActionException {
-        Surroundings.updateCachedSurroundings(rc);
         Comms.checkMessagesAndUpdateMemory(rc);
         RobotPlayer.scanRefillTower(rc);
+        mopAttack(rc);
 
 
+        retreating = RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/5, (int) (rc.getType().paintCapacity/2.5),  true);
+
+//        if (retreating) {
+//            // if in here:
+//            boolean gotBetterSnapshot = Memory.updateFrontierSnapshotIfBetter(rc, Memory.nearbyRefillTowerLocation);
+//            if (gotBetterSnapshot) {
+//                // System.out.println("SPLASHER @ " + rc.getLocation() + " got better snapshot: " + Memory.currentStoredSnapshot);
+//                towersContactedAboutFrontier.clear();
+//            }
+//        } this block of code is buggy and throws errors
+
+        handleSendingMessages(rc);
+
+        if (rc.isMovementReady()) {
+
+            RobotInfo[] ris;
+            int minDistanceToRuin = 999;
+            MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
+
+            //Stick with one target until its done
+            if (assignedNonTowerTile == null){
+                for (MapInfo mapInfo : mapInfos) {
+                    //Find the closest ruin (without a tower) and set it as a target
+                    if (mapInfo.hasRuin() && !rc.canSenseRobotAtLocation(mapInfo.getMapLocation()) &&rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < minDistanceToRuin) {
+                        minDistanceToRuin = rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation());
+                        assignedNonTowerTile = mapInfo;
+                    }
+                }
+            }
+
+            /* 1. Go to the closet ruin, attacking along the way.
+               2. Once ememy tile on ruin pattern found, go to that tile and mop it
+             */
+            if (assignedNonTowerTile != null) {
+                if (rc.canSenseRobotAtLocation(assignedNonTowerTile.getMapLocation())){
+                    assignedNonTowerTile = null;
+                    ememyTileToRuin = null;
+                }
+                else {
+                    updateEmemyTileToRuin(rc);
+                    if (ememyTileToRuin == null){
+                        rc.setIndicatorString("NAVIGATING TO" + assignedNonTowerTile);
+                        Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.mopperPathfindParams, true);
+                    }
+                    else{
+                        rc.setIndicatorString("NAVIGATING TO" + ememyTileToRuin);
+                        Navigation.weightedBugNav(rc, ememyTileToRuin.getMapLocation(), Global.mopperPathfindParams, true);
+                    }
+                    tryAttack(rc);
+                }
+            }
+            //Couldn't find a ruin
+            else {
+                Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
+                rc.setIndicatorString("WANDERING " + Navigation.wanderTarget);
+
+                if (Memory.currentDuty != null){
+                    Navigation.weightedBugNav(rc, Memory.currentDuty, Global.mopperPathfindParams, true);
+
+                    if (rc.canSenseLocation(Navigation.wanderTarget)) {
+                        if (!rc.senseMapInfo(Navigation.wanderTarget).isPassable())  {
+                            Navigation.wanderTarget = null;
+                            Navigation.lastLeftInBugNav = null;
+                        } else if (rc.getLocation().equals(Navigation.wanderTarget)) {
+                            Navigation.wanderTarget = null;
+                            Navigation.lastLeftInBugNav = null;
+                        }
+                    }
+                    tryAttack(rc);
+                } else {
+                    Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperPathfindParams, true);
+                    tryAttack(rc);
+                }
+
+            }
+
+            // at the end cuz i dont want to prioritize action on this
+            // crappy mopper refill?
+            ris = rc.senseNearbyRobots(-1, rc.getTeam());
+            for (RobotInfo ri : ris){
+                if (ri.getType().isRobotType()){
+                    if (ri.getType() == UnitType.MOPPER){
+                        int transferAmount = rc.getPaint() - (rc.getPaint() + ri.getPaintAmount()) / 2;
+                        if (rc.getPaint() > ri.getPaintAmount() && rc.canTransferPaint(ri.getLocation(), transferAmount)){
+                            rc.transferPaint(ri.getLocation(), transferAmount);
+                        }
+                    }
+                    else {
+                        int transferAmount = Math.min(rc.getPaint()-30, ri.getType().paintCapacity-ri.getPaintAmount());
+                        if (transferAmount > 20){
+                            if (rc.canTransferPaint(ri.getLocation(), transferAmount)){
+                                rc.transferPaint(ri.getLocation(), transferAmount);
+                            }
+                        }
+                    }
+                }
+            }
+
+
+        }
+    }
+
+    private static void updateEmemyTileToRuin(RobotController rc) throws GameActionException {
+        if (ememyTileToRuin == null){
+            MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
+            for (MapInfo mapInfo : mapInfos) {
+                if (mapInfo.getPaint().isEnemy() && mapInfo.getMapLocation().isWithinDistanceSquared(assignedNonTowerTile.getMapLocation(), 8)) {
+                    ememyTileToRuin = mapInfo;
+                    break;
+                }
+            }
+            return;
+        }
+        if (rc.canSenseLocation(ememyTileToRuin.getMapLocation())) {
+            ememyTileToRuin = rc.senseMapInfo(ememyTileToRuin.getMapLocation());
+        }
+        if (ememyTileToRuin.getPaint() != PaintType.ENEMY_PRIMARY && ememyTileToRuin.getPaint() != PaintType.ENEMY_SECONDARY){
+            ememyTileToRuin = null;
+        }
+
+    }
+
+    //Attack the tile based on if its within range of the targeted ruin(if it exists) and if there is an ememy bot
+    static void tryAttack(RobotController rc) throws GameActionException{
+        MapInfo[] tiles = rc.senseNearbyMapInfos(2);
+        //min weight to attack is 1
+        int maxWeight = 0;
+        MapInfo attackTile = null;
+        for (MapInfo tile : tiles){
+            int weight = 0;
+
+            if (!tile.isPassable()){
+                continue;
+            }
+            if (tile.getPaint().isEnemy()){
+                weight += checkIfTileInTowerPattern(tile) ? 3 : 1;
+                System.out.println(tile.getMapLocation());
+            }
+            RobotInfo senseRobot = rc.senseRobotAtLocation(tile.getMapLocation());
+            //If robot is an opp
+            if (senseRobot != null && senseRobot.getTeam().opponent() == rc.getTeam()){
+                weight += 2;
+            }
+
+            if (maxWeight < weight){
+                maxWeight = weight;
+                attackTile = tile;
+            }
+        }
+        if (attackTile != null && rc.canAttack(attackTile.getMapLocation())){
+            rc.attack(attackTile.getMapLocation());
+        }
+
+    }
+
+    static boolean checkIfTileInTowerPattern(MapInfo tile){
+        return (assignedNonTowerTile != null && assignedNonTowerTile.getMapLocation().isWithinDistanceSquared(tile.getMapLocation(), 8));
+    }
+
+    private static void mopAttack(RobotController rc) throws GameActionException {
         if (rc.isActionReady()){
             // attack!
             // iterate through directions?
@@ -70,224 +227,9 @@ public class Mopper {
 
             swingCheck[0] = 0; swingCheck[1] = 0; swingCheck[2] = 0; swingCheck[3] = 0;
         }
-
-
-
-
-        retreating = RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/5, (int) (rc.getType().paintCapacity/2.5),  true);
-
-        if (retreating) {
-            // if in here:
-            boolean gotBetterSnapshot = Memory.updateFrontierSnapshotIfBetter(rc, Memory.nearbyRefillTowerLocation);
-            if (gotBetterSnapshot) {
-                // System.out.println("SPLASHER @ " + rc.getLocation() + " got better snapshot: " + Memory.currentStoredSnapshot);
-                towersContactedAboutFrontier.clear();
-            }
-        }
-
-        handleSendingMessages(rc);
-
-
-        if (rc.isMovementReady()) {
-            MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
-
-            MapInfo tempTile = null;
-
-            // resense the safetile
-            if (safeTile != null && rc.canSenseLocation(safeTile.getMapLocation())) {
-                MapInfo tempSafeTile = rc.senseMapInfo(safeTile.getMapLocation());
-                if (tempSafeTile.getPaint().isAlly()) {
-                    safeTile = tempSafeTile;
-                } else {
-                    safeTile = null;
-                }
-            } else if (safeTile == null){
-            }
-
-
-            boolean overrideFoundTile = false;
-            boolean foundTile = false;
-
-            RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-
-
-
-            for (MapInfo mapInfo : mapInfos) {
-                if (mapInfo.getPaint().isAlly()) {
-                    if (safeTile != null && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(safeTile.getMapLocation())) {
-                        safeTile = mapInfo;
-                    } else if (safeTile == null) {
-                        safeTile = mapInfo;
-                    }
-
-                }
-
-                // TODO fix this jawn. because now we don't stupod
-                // also check if there is an enemy tile on an ally marked spot
-                // if so clear it dumass
-
-                if (assignedNonTowerTile == null) {
-                    boolean enemyTower = false;
-                    for (RobotInfo ri : ris){
-                        if (ri.getType().isTowerType() && ri.getLocation().distanceSquaredTo(mapInfo.getMapLocation())<ri.getType().actionRadiusSquared){
-                            enemyTower = true;
-                            break;
-                        }
-                    }
-
-                    if (tempTile != null && !enemyTower && mapInfo.getPaint().isEnemy() && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(tempTile.getMapLocation())){
-                        tempTile = mapInfo;
-                        foundTile = true;
-                    } else if (tempTile == null) {
-                        // not found still just so that it sstarts
-                        tempTile = mapInfo;
-                    }
-                }
-
-            }
-
-            if (tempTile != null && foundTile) {
-                assignedNonTowerTile = tempTile;
-            }
-
-
-
-
-            if (assignedNonTowerTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) < 1) {
-                rc.setIndicatorString("NAVIGATING TO ASSIGNED NON TOWER 1");
-                if (rc.canAttack(assignedNonTowerTile.getMapLocation())){
-                    rc.attack(assignedNonTowerTile.getMapLocation());
-                    assignedNonTowerTile = null;
-                    Navigation.lastLeftInBugNav = null;
-                }
-                else {
-                    Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.normalPathfindParams, true);
-                }
-
-            } else if (assignedNonTowerTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) >= 1) {
-                Navigation.weightedBugNav(rc, safeTile.getMapLocation(), Global.normalPathfindParams, true);
-
-            }
-
-
-            // instead of following solder maybe have center bias navigation?
-            // and check if its navigating on ally tiles?
-
-            if (assignedNonTowerTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) < 15) {
-                rc.setIndicatorString("NAVIGATING TO ASSIGNED NOW TOWER");
-                Direction dir = rc.getLocation().directionTo(assignedNonTowerTile.getMapLocation());
-
-                if (rc.canSenseLocation(assignedNonTowerTile.getMapLocation()) && rc.canSenseLocation(rc.getLocation().add(dir))){
-                    if(rc.senseMapInfo(rc.getLocation().add(dir)).getPaint().isAlly()) {
-                        // don't move into it immediately?
-                        if(rc.isActionReady() && !Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.normalPathfindParams, true)){
-//                            rc.setIndicatorString("line 122");
-                            assignedNonTowerTile = null;
-                            Navigation.lastLeftInBugNav = null;
-                        }
-                    }
-                } else {
-                    assignedNonTowerTile = null;
-                    Navigation.lastLeftInBugNav = null;
-                }
-            }
-
-
-            else {
-                Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
-                rc.setIndicatorString("WANDERING " + Navigation.wanderTarget);
-
-                if (Memory.currentDuty != null){
-                    Navigation.weightedBugNav(rc, Memory.currentDuty, Global.mopperPathfindParams, true);
-
-                    if (rc.canSenseLocation(Navigation.wanderTarget)) {
-                        if (!rc.senseMapInfo(Navigation.wanderTarget).isPassable())  {
-                            Navigation.wanderTarget = null;
-                            Navigation.lastLeftInBugNav = null;
-                        } else if (rc.getLocation().equals(Navigation.wanderTarget)) {
-                            Navigation.wanderTarget = null;
-                            Navigation.lastLeftInBugNav = null;
-                        }
-                    }
-                } else {
-                    Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperPathfindParams, true);
-                }
-
-
-            }
-
-
-            // at the end cuz i dont want to prioritize action on this
-            // crappy mopper refill?
-            ris = rc.senseNearbyRobots(-1, rc.getTeam());
-            for (RobotInfo ri : ris){
-                if (ri.getType().isRobotType()){
-                    if (ri.getType() == UnitType.MOPPER){
-                        int transferAmount = rc.getPaint() - (rc.getPaint() + ri.getPaintAmount()) / 2;
-                        if (rc.getPaint() > ri.getPaintAmount() && rc.canTransferPaint(ri.getLocation(), transferAmount)){
-                            rc.transferPaint(ri.getLocation(), transferAmount);
-                        }
-                    }
-                    else {
-                        int transferAmount = Math.min(rc.getPaint()-30, ri.getType().paintCapacity-ri.getPaintAmount());
-                        if (transferAmount > 20){
-                            if (rc.canTransferPaint(ri.getLocation(), transferAmount)){
-                                rc.transferPaint(ri.getLocation(), transferAmount);
-                            }
-                        }
-                    }
-                }
-            }
-
-
-        }
     }
 
 
-
-    static boolean attemptAttackOrMove(RobotController rc, MapInfo mapInfo) throws GameActionException {
-        if(rc.canAttack(mapInfo.getMapLocation())) {
-            rc.attack(mapInfo.getMapLocation());
-            return true;
-        } else {
-            Direction dir = rc.getLocation().directionTo(mapInfo.getMapLocation());
-            if (rc.canMove(dir)) {
-                rc.move(dir);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    static void findSoldier(RobotController rc) throws GameActionException {
-        RobotInfo[] robotInfos = rc.senseNearbyRobots(-1, rc.getTeam());
-        for (RobotInfo robotInfo : robotInfos) {
-            if (robotInfo.type == UnitType.SOLDIER) {
-                Direction dir = rc.getLocation().directionTo(robotInfo.getLocation());
-                if (rc.canMove(dir)) {
-                    rc.move(dir);
-                    assignedSoldierToFollow = robotInfo.getID();
-                    break;
-                }
-            }
-        }
-    }
-
-    static void followSoldier(RobotController rc) throws GameActionException{
-        if (assignedSoldierToFollow < 10000) {
-            findSoldier(rc);
-        } else if (rc.canSenseRobot(assignedSoldierToFollow)) {
-            if (rc.isMovementReady()) {
-                Direction dir = rc.getLocation().directionTo(rc.senseRobot(assignedSoldierToFollow).getLocation());
-                if (rc.canMove(dir))  {
-                    rc.move(dir);
-                }
-            }
-        } else {
-            assignedSoldierToFollow = 0;
-            findSoldier(rc);
-        }
-    }
 
     private static void handleSendingMessages(RobotController rc) throws GameActionException {
         // sending message to towers if any are in reach

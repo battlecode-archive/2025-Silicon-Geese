@@ -42,7 +42,7 @@ public class Global {
     // THIS AFFECTS THE GAME ALOT SO TUNE WELL PLEASE!
     public static PathfindParams attackPathfindParams = new PathfindParams(0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.05f);
     public static PathfindParams normalPathfindParams = new PathfindParams(-0.1f, 0.0f, 0.1f, 2.0f, 0.4f, 0.1f, 0.05f);
-    public static PathfindParams mopperPathfindParams = new PathfindParams(-0.1f, 0.1f, 0.5f, 2.0f, 0.0f, 0.1f, 0.02f);
+    public static PathfindParams mopperPathfindParams = new PathfindParams(-0.1f, 0.1f, 0.5f, 2.0f, 0.1f, 0.1f, 0.02f);
     public static PathfindParams splasherPathfindParams = new PathfindParams(0.0f, 0.0f, 0.0f, 2.0f, 2.0f, 0.2f, 0.05f);
 
 

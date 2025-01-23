@@ -52,9 +52,8 @@ public class Soldier {
             int cartX = mapLoc.x - Global.mapCenter.x;
             int cartY = mapLoc.y - Global.mapCenter.y;
 
-            // if 0, set to 1
-            cartX = cartX == 0? 1 : cartX;
-            cartY = cartY == 0? 1 : cartY;
+            cartX = cartX == 0 ? -1 : cartX;
+            cartY = cartY == 0 ? -1 : cartY;
 
             //60% to go to opposite quadrant (most likely ememy towers)
             int ranInt = Global.rng.nextInt(100);
@@ -80,7 +79,7 @@ public class Soldier {
                     Global.mapCenter.translate(rc.getMapWidth() / 4 * -1, 0)};
             int index = rc.getID() % 4;
             //Don't set as target if the target location is too close to our current location
-            while (possibleSpawnLoc[index].isWithinDistanceSquared(rc.getLocation(), (int) Math.min(rc.getMapHeight() * .25, rc.getMapWidth() * .25))) {
+            while (possibleSpawnLoc[index % 4].isWithinDistanceSquared(rc.getLocation(), (int) Math.min(rc.getMapHeight() * .25, rc.getMapWidth() * .25))) {
                 index++;
             }
             Navigation.wanderTarget = possibleSpawnLoc[index];
