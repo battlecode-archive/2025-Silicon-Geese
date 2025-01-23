@@ -71,7 +71,7 @@ public class Mopper {
                 if (rc.canSenseRobotAtLocation(assignedNonTowerTile.getMapLocation())){
                     assignedNonTowerTile = null;
                     ememyTileToRuin = null;
-                    Navigation.wanderTarget = getMopperWanderLoc(rc);
+                    Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
                     tryAttack(rc);
                 }
                 else {
@@ -95,7 +95,7 @@ public class Mopper {
                 }
                 if (!assignedNonTowerTile.getPaint().isEnemy()){
                     assignedNonTowerTile = null;
-                    Navigation.wanderTarget = getMopperWanderLoc(rc);
+                    Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
                     tryAttack(rc);
                 }
                 else {
@@ -110,7 +110,7 @@ public class Mopper {
                 //Wandering for too long? Pick a different target
                 if (Navigation.wanderTarget == null || numOfTurnsWandered >= Math.max(rc.getMapHeight(), rc.getMapWidth())) {
                     numOfTurnsWandered =0;
-                    Navigation.wanderTarget = getMopperWanderLoc(rc);
+                    Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
                 }
                 rc.setIndicatorString("WANDERING " + Navigation.wanderTarget);
 
