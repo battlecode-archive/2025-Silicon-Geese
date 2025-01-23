@@ -1,10 +1,8 @@
-package gen_20tuned;
+package gen_22;
 
 import battlecode.common.*;
 
 import java.util.Arrays;
-
-import static gen_20tuned.Global.GenericTowerType.MONEY;
 
 public class Tower {
 
@@ -215,12 +213,6 @@ public class Tower {
         }
     }
 
-    static void disintegrateIfUseless(RobotController rc) throws GameActionException{
-        if (rc.getChips() > 5000 && rc.senseNearbyRobots(-1, rc.getTeam()).length > 0 && Util.getGenericTowerType(rc) == MONEY && rc.getPaint() < 50 && rc.getRoundNum() > 150 && rc.getNumberTowers() >= 8){
-            rc.disintegrate();
-            return;
-        }
-    }
 
     static void attemptBuild(RobotController rc) throws GameActionException {
         // Always build soliders in the first 8 rounds

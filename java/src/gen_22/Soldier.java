@@ -1,4 +1,4 @@
-package gen_20tuned;
+package gen_22;
 
 import battlecode.common.*;
 
@@ -77,7 +77,7 @@ public class Soldier {
             //midpoints of each quadrant axis, see comment above rng in Global
             MapLocation[] possibleSpawnLoc = new MapLocation[]{Global.mapCenter.translate(0, rc.getMapHeight() / 4), Global.mapCenter.translate(0, rc.getMapHeight() / 4 * -1), Global.mapCenter.translate(rc.getMapWidth() / 4, 0),
                     Global.mapCenter.translate(rc.getMapWidth() / 4 * -1, 0)};
-            int index = rc.getID() % 4;
+            int index = rc.getRoundNum() % 4;
             //Don't set as target if the target location is too close to our current location
             while (possibleSpawnLoc[index % 4].isWithinDistanceSquared(rc.getLocation(), (int) Math.min(rc.getMapHeight() * .25, rc.getMapWidth() * .25))) {
                 index++;
@@ -108,7 +108,7 @@ public class Soldier {
 
 
         if (rc.getPaint()>5){
-            if(rc.getPaint() > 100 && rc.getHealth() > 35) {
+            if(rc.getPaint() > 50 && rc.getHealth() > 35) {
                 //scan for opponent paint/chip towers to attack
                 RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
                 for (RobotInfo ri : ris) {

@@ -1,4 +1,4 @@
-package gen_20tuned;
+package gen_22;
 
 public enum TileType {
     EMPTY(0b000),

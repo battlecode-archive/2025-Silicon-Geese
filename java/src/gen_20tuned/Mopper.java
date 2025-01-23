@@ -156,7 +156,6 @@ public class Mopper {
             }
             if (tile.getPaint().isEnemy()){
                 weight += checkIfTileInTowerPattern(tile) ? 3 : 1;
-                System.out.println(tile.getMapLocation());
             }
             RobotInfo senseRobot = rc.senseRobotAtLocation(tile.getMapLocation());
             //If robot is an opp

@@ -1,4 +1,4 @@
-package gen_20tuned;
+package gen_22;
 
 import battlecode.common.*;
 
@@ -6,6 +6,7 @@ public class Mopper {
 
     static MapInfo assignedNonTowerTile;
     static MapInfo ememyTileToRuin;
+    static int numOfTurnsWandered = 0;
 
     static int[] swingCheck = new int[4];
 
@@ -14,10 +15,16 @@ public class Mopper {
     /** Stores locations of the towers that have receieved our curr frontier msg */
     public static FastSet towersContactedAboutFrontier = new FastSet();
 
+    public static void initMopper(RobotController rc){
+        //wander Target is being set from outside this class?
+        Navigation.wanderTarget = null;
+    }
+
     public static void runMopper(RobotController rc) throws GameActionException {
         Comms.checkMessagesAndUpdateMemory(rc);
         RobotPlayer.scanRefillTower(rc);
         mopAttack(rc);
+
 
 
         retreating = RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/5, (int) (rc.getType().paintCapacity/2.5),  true);
@@ -37,14 +44,21 @@ public class Mopper {
 
             RobotInfo[] ris;
             int minDistanceToRuin = 999;
+            int minDistanceToEmemyPaint =999;
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
 
-            //Stick with one target until its done
-            if (assignedNonTowerTile == null){
+            //Stick with one target until its done, priortize ruins over ememy paint
+            if (!isRuin(rc, assignedNonTowerTile)){
                 for (MapInfo mapInfo : mapInfos) {
+                    int distanceToMapInfo = rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation());
                     //Find the closest ruin (without a tower) and set it as a target
-                    if (mapInfo.hasRuin() && !rc.canSenseRobotAtLocation(mapInfo.getMapLocation()) &&rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < minDistanceToRuin) {
-                        minDistanceToRuin = rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation());
+                    if (isRuin(rc, mapInfo) && distanceToMapInfo < minDistanceToRuin) {
+                        minDistanceToRuin = distanceToMapInfo;
+                        assignedNonTowerTile = mapInfo;
+                    }
+                    //Find a ememy paint tile if a ruin hasn't been found yet
+                    else if (!isRuin(rc, assignedNonTowerTile) && mapInfo.getPaint().isEnemy() && distanceToMapInfo < minDistanceToEmemyPaint){
+                        minDistanceToEmemyPaint = distanceToMapInfo;
                         assignedNonTowerTile = mapInfo;
                     }
                 }
@@ -53,10 +67,12 @@ public class Mopper {
             /* 1. Go to the closet ruin, attacking along the way.
                2. Once ememy tile on ruin pattern found, go to that tile and mop it
              */
-            if (assignedNonTowerTile != null) {
+            if (isRuin(rc, assignedNonTowerTile)) {
                 if (rc.canSenseRobotAtLocation(assignedNonTowerTile.getMapLocation())){
                     assignedNonTowerTile = null;
                     ememyTileToRuin = null;
+                    Navigation.wanderTarget = getMopperWanderLoc(rc);
+                    tryAttack(rc);
                 }
                 else {
                     updateEmemyTileToRuin(rc);
@@ -71,14 +87,36 @@ public class Mopper {
                     tryAttack(rc);
                 }
             }
-            //Couldn't find a ruin
+            //Targeting ememy tile outside of ruin
+            else if (assignedNonTowerTile != null && !isRuin(rc, assignedNonTowerTile)){
+                //Update target tile whenever we can
+                if (rc.canSenseLocation(assignedNonTowerTile.getMapLocation())){
+                    assignedNonTowerTile = rc.senseMapInfo(assignedNonTowerTile.getMapLocation());
+                }
+                if (!assignedNonTowerTile.getPaint().isEnemy()){
+                    assignedNonTowerTile = null;
+                    Navigation.wanderTarget = getMopperWanderLoc(rc);
+                    tryAttack(rc);
+                }
+                else {
+                    rc.setIndicatorString("NAVIGATING TO" + assignedNonTowerTile);
+                    Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.mopperPathfindParams, true);
+                    tryAttack(rc);
+                }
+
+            }
+            //Couldn't find a ruin or ememy paint
             else {
-                Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
+                //Wandering for too long? Pick a different target
+                if (Navigation.wanderTarget == null || numOfTurnsWandered >= Math.max(rc.getMapHeight(), rc.getMapWidth())) {
+                    numOfTurnsWandered =0;
+                    Navigation.wanderTarget = getMopperWanderLoc(rc);
+                }
                 rc.setIndicatorString("WANDERING " + Navigation.wanderTarget);
 
                 if (Memory.currentDuty != null){
                     Navigation.weightedBugNav(rc, Memory.currentDuty, Global.mopperPathfindParams, true);
-
+                    numOfTurnsWandered++;
                     if (rc.canSenseLocation(Navigation.wanderTarget)) {
                         if (!rc.senseMapInfo(Navigation.wanderTarget).isPassable())  {
                             Navigation.wanderTarget = null;
@@ -91,6 +129,7 @@ public class Mopper {
                     tryAttack(rc);
                 } else {
                     Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperPathfindParams, true);
+                    numOfTurnsWandered++;
                     tryAttack(rc);
                 }
 
@@ -119,6 +158,38 @@ public class Mopper {
             }
 
 
+        }
+    }
+    //hasRuin returns true even with a tower
+    private static boolean isRuin(RobotController rc, MapInfo mapInfo) {
+        if (mapInfo == null){
+            return false;
+        }
+        return mapInfo.hasRuin() && !rc.canSenseRobotAtLocation(mapInfo.getMapLocation());
+    }
+
+    private static MapLocation getMopperWanderLoc(RobotController rc){
+        //Divide the map into 4 quadrants
+        MapLocation mapLoc = rc.getLocation();
+        int cartX = mapLoc.x - Global.mapCenter.x;
+        int cartY = mapLoc.y - Global.mapCenter.y;
+
+        cartX = cartX == 0 ? -1 : cartX;
+        cartY = cartY == 0 ? -1 : cartY;
+
+        //Stay away from opposite quadrant (most likely ememy towers)
+        int ranInt = Global.rng.nextInt(100);
+        if (ranInt < 30){
+            return new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
+        }
+        else if (ranInt < 60){
+            return new MapLocation(cartX * -1 / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
+        }
+        else if (ranInt < 90){
+            return Global.mapCenter;
+        }
+        else {
+            return new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
         }
     }
 
@@ -156,7 +227,6 @@ public class Mopper {
             }
             if (tile.getPaint().isEnemy()){
                 weight += checkIfTileInTowerPattern(tile) ? 3 : 1;
-                System.out.println(tile.getMapLocation());
             }
             RobotInfo senseRobot = rc.senseRobotAtLocation(tile.getMapLocation());
             //If robot is an opp

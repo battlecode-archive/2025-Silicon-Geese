@@ -1,4 +1,4 @@
-package gen_20tuned;
+package gen_22;
 
 import battlecode.common.*;
 
@@ -27,7 +27,7 @@ public class RobotPlayer {
                 case SOLDIER:
                     Soldier.initSoldier(rc); break;
                 case MOPPER:
-                    break;
+                    Mopper.initMopper(rc); break;
                 default: Tower.initTower(rc); break;
             }
         }

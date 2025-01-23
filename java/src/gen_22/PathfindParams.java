@@ -1,4 +1,4 @@
-package gen_20tuned;
+package gen_22;
 
 public class PathfindParams {
     float allyTileCost;

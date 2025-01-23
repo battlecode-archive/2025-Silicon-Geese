@@ -1,8 +1,8 @@
-package gen_20tuned;
+package gen_22;
 
 import battlecode.common.*;
 
-import static gen_20tuned.Global.GenericTowerType.*;
+import static gen_22.Global.GenericTowerType.*;
 
 public class Util {
 

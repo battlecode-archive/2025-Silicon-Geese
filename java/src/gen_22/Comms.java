@@ -1,4 +1,4 @@
-package gen_20tuned;
+package gen_22;
 
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
