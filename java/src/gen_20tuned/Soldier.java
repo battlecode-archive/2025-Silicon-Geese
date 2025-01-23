@@ -52,6 +52,10 @@ public class Soldier {
             int cartX = mapLoc.x - Global.mapCenter.x;
             int cartY = mapLoc.y - Global.mapCenter.y;
 
+            // if 0, set to 1
+            cartX = cartX == 0? 1 : cartX;
+            cartY = cartY == 0? 1 : cartY;
+
             //60% to go to opposite quadrant (most likely ememy towers)
             int ranInt = Global.rng.nextInt(100);
             if (ranInt < 60){

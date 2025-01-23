@@ -137,6 +137,7 @@ public class Navigation {
         return false;
     }
 
+    // old lol
     static boolean weightedBugNav0(RobotController rc, MapLocation target, PathfindParams pathfindParams, boolean avoidTowers) throws GameActionException{
         if (!rc.isMovementReady()) return false;
         if (target == null) return false;

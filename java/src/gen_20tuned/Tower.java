@@ -2,6 +2,8 @@ package gen_20tuned;
 
 import battlecode.common.*;
 
+import java.util.Arrays;
+
 import static gen_20tuned.Global.GenericTowerType.MONEY;
 
 public class Tower {
@@ -75,7 +77,7 @@ public class Tower {
         Memory.purgeOutdatedActiveLocations(rc.getRoundNum());
         handleComms(rc);
 
-        rc.setIndicatorString("savedPaintTwr: " + savedNearbyPaintTower);
+        rc.setIndicatorString("PtTwr: " + savedNearbyPaintTower + " / actLocs: " + Arrays.toString(gen_20tuned_2.Memory.activeLocations));
 
         // pick open place
         if (rc.getRoundNum() % 2 == 0){

@@ -18,6 +18,8 @@ public class Surroundings {
     /** Stores the raw RobotInfo[] returned by senseNearbyRobots, fetched at the beginning of our turn */
     public static RobotInfo[] cachedNearbyRobots;
 
+    public static MapLocation[] cachedNearbyRuins;
+
     /**
      * updates the static field `cachedSurroundings`.
      * For splashers: <br>
@@ -43,6 +45,10 @@ public class Surroundings {
 
         lastRoundCached = rc.getRoundNum();
         locationCachedFrom = rc.getLocation();
+    }
+
+    public static void updateCachedNearbyRuins(RobotController rc) throws GameActionException {
+        cachedNearbyRuins = rc.senseNearbyRuins(-1);
     }
 
     /**
