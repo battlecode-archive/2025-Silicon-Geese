@@ -102,7 +102,6 @@ public class Mopper {
                     safeTile = null;
                 }
             } else if (safeTile == null){
-                safeTile = null;
             }
 
 
@@ -151,9 +150,6 @@ public class Mopper {
                 assignedNonTowerTile = tempTile;
             }
 
-            if (assignedNonTowerTile != null){
-//                rc.setIndicatorString("NonTowerTile " + assignedNonTowerTile.getMapLocation());
-            }
 
 
 
@@ -188,8 +184,6 @@ public class Mopper {
 //                            rc.setIndicatorString("line 122");
                             assignedNonTowerTile = null;
                             Navigation.lastLeftInBugNav = null;
-                        } else {
-//                            rc.setIndicatorString("line 125");
                         }
                     }
                 } else {
