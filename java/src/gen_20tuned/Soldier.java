@@ -52,17 +52,22 @@ public class Soldier {
             int cartX = mapLoc.x - Global.mapCenter.x;
             int cartY = mapLoc.y - Global.mapCenter.y;
 
+            cartX = cartX == 0 ? -1 : cartX;
+            cartY = cartY == 0 ? -1 : cartY;
+
             //60% to go to opposite quadrant (most likely ememy towers)
             int ranInt = Global.rng.nextInt(100);
+            boolean b = cartX * -1 / Math.abs(cartX) == -1;
+            boolean b1 = cartY * -1 / Math.abs(cartY) == -1;
             if (ranInt < 60){
                 //Negative quadrant? Go to coord 0. Positive? Go to the other side
-                Navigation.wanderTarget = new MapLocation(cartX * -1 / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
+                Navigation.wanderTarget = new MapLocation(b ? 0 : rc.getMapWidth()-1, b1 ? 0 : rc.getMapHeight()-1);
             }
             else if (ranInt < 75){
-                Navigation.wanderTarget = new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
+                Navigation.wanderTarget = new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, b1 ? 0 : rc.getMapHeight()-1);
             }
             else if (ranInt < 90){
-                Navigation.wanderTarget = new MapLocation(cartX * -1 / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
+                Navigation.wanderTarget = new MapLocation(b ? 0 : rc.getMapWidth()-1, cartY / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
             }
             else {
                 Navigation.wanderTarget = new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
@@ -71,12 +76,11 @@ public class Soldier {
 
         }
         else {
-            //midpoints of each quadrant axis, see comment above rng in Global
             MapLocation[] possibleSpawnLoc = new MapLocation[]{Global.mapCenter.translate(0, rc.getMapHeight() / 4), Global.mapCenter.translate(0, rc.getMapHeight() / 4 * -1), Global.mapCenter.translate(rc.getMapWidth() / 4, 0),
                     Global.mapCenter.translate(rc.getMapWidth() / 4 * -1, 0)};
             int index = rc.getID() % 4;
             //Don't set as target if the target location is too close to our current location
-            while (possibleSpawnLoc[index].isWithinDistanceSquared(rc.getLocation(), (int) Math.min(rc.getMapHeight() * .25, rc.getMapWidth() * .25))) {
+            while (possibleSpawnLoc[index % 4].isWithinDistanceSquared(rc.getLocation(), (int) Math.min(rc.getMapHeight() * .25, rc.getMapWidth() * .25))) {
                 index++;
             }
             Navigation.wanderTarget = possibleSpawnLoc[index];
