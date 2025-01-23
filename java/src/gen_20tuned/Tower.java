@@ -77,7 +77,7 @@ public class Tower {
         Memory.purgeOutdatedActiveLocations(rc.getRoundNum());
         handleComms(rc);
 
-        rc.setIndicatorString("PtTwr: " + savedNearbyPaintTower + " / actLocs: " + Arrays.toString(gen_20tuned_2.Memory.activeLocations));
+        rc.setIndicatorString("PtTwr: " + savedNearbyPaintTower + " / actLocs: " + Arrays.toString(Memory.activeLocations));
 
         // pick open place
         if (rc.getRoundNum() % 2 == 0){
