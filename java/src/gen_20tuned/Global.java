@@ -8,6 +8,7 @@ import battlecode.common.RobotController;
 import java.util.Random;
 
 public class Global {
+    //This seed gives 0,1,2,3,0,1,2,3 when nextInt bounds set to 4
     public static final Random rng = new Random();
     public static MapLocation mapCenter;
     public static int mapSize;
