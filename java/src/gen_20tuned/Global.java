@@ -8,7 +8,6 @@ import battlecode.common.RobotController;
 import java.util.Random;
 
 public class Global {
-    //This seed gives 0,1,2,3,0,1,2,3 when nextInt bounds set to 4
     public static final Random rng = new Random();
     public static MapLocation mapCenter;
     public static int mapSize;
@@ -33,7 +32,8 @@ public class Global {
 
     // map based parameters
     public static int maxMapSizeForPaintTowerFirst = 700;
-    public static double defenseTowerSpawnDistanceFromCenter = .11; // percent of diameter from the center
+    public static double defenseTowerSpawnDistanceFromCenter = .07; // percent of diameter from the center
+    public static double defenseTowerSpawnDistanceFromCenterSmall = .125; //
 
 
     // pathfinding costs presets

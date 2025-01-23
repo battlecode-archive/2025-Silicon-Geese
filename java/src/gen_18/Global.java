@@ -21,6 +21,8 @@ public class Global {
             Direction.WEST,
             Direction.NORTHWEST,
     };
+    public static int defenseTowerSpawnDistanceFromCenterSmall;
+
 
     public enum GenericTowerType {
         NONE,
