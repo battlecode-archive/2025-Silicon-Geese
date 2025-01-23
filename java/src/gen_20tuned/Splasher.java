@@ -8,10 +8,6 @@ public class Splasher {
 
     public static final Random rng = new Random();
 
-    public static final int MAX_PAINT = 300;
-    public static final int MAX_HEALTH = 150;
-    public static final float LOW_PAINT_RETREAT_THRESHOLD = 0.2f;
-    public static final float LOW_HEALTH_RETREAT_THRESHOLD = 0.3f;
 
     public static final int[] SPLASHER_OVERWRITEABLE_IDXS = {
             /*-18,*/
