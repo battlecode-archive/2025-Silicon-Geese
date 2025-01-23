@@ -262,25 +262,25 @@ public class Tower {
     static void upgradeTower(RobotController rc) throws GameActionException{
 
         if (rc.getType() == UnitType.LEVEL_ONE_PAINT_TOWER){ // try to favor upgrading paint first
-            if (rc.getChips() > 2500 && rc.canUpgradeTower(rc.getLocation())){
+            if (rc.getChips() > 3500 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
                 nextRobotType = 2;
             }
         } else if (rc.getType() == UnitType.LEVEL_ONE_MONEY_TOWER){
-            if (rc.getChips() > 3000 && rc.canUpgradeTower(rc.getLocation())){
+            if (rc.getChips() > 4000 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
             }
         } else if (rc.getType() == UnitType.LEVEL_ONE_DEFENSE_TOWER){
-            if (rc.getChips() > 3500 && rc.canUpgradeTower(rc.getLocation())){
+            if (rc.getChips() > 2500 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
             }
         } else if (rc.getType() == UnitType.LEVEL_TWO_PAINT_TOWER){
-            if (rc.getChips() > 5000 && rc.canUpgradeTower(rc.getLocation())){
+            if (rc.getChips() > 7000 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
                 nextRobotType = 2;
             }
         } else if (rc.getType() == UnitType.LEVEL_TWO_MONEY_TOWER){
-            if (rc.getChips() > 6000 && rc.canUpgradeTower(rc.getLocation())){
+            if (rc.getChips() > 8000 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
             }
         } else if (rc.getType() == UnitType.LEVEL_TWO_DEFENSE_TOWER){

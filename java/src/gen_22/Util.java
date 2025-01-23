@@ -88,8 +88,6 @@ public class Util {
                 Math.abs(mapInfo.getMapLocation().y - Global.mapCenter.y) <= maxDeltaFromCenterY) {
             return DEFENSE;
         }
-        if (Global.mapSize < Global.maxMapSizeForPaintTowerFirst && rc.getNumberTowers() == 2) return PAINT;
-
         // table towers | paint | money
         // 2 1 1
         // 3 1 2
@@ -101,13 +99,12 @@ public class Util {
         // 9 3 6
         // 10 3 7
 
-        if (rc.getNumberTowers() >= 10 && Global.mapSize <= 1600) return PAINT;
+        if (rc.getNumberTowers() >= 10 && rc.getNumberTowers() <= 13) return PAINT;
 
         // ya i know its mod 4 == 0
         if (rc.getNumberTowers() == 4) return PAINT;
         if (rc.getNumberTowers() == 7) return PAINT;
-        if (rc.getNumberTowers() == 12) return PAINT;
-        if (rc.getNumberTowers() == 16) return PAINT;
+
 
         else return MONEY;
     }
