@@ -32,6 +32,7 @@ public class Soldier {
     static Global.GenericTowerType towerTypeRn;
 
 
+
     /** Stores locations of the towers that have receieved our curr frontier msg */
     public static FastSet towersContactedAboutFrontier = new FastSet();
 
@@ -41,21 +42,45 @@ public class Soldier {
 
 
     public static void initSoldier(RobotController rc) throws GameActionException {
+        //Start going to corners to attack/check blind spots early game solders didn't check
+        boolean goToCorners = rc.getRoundNum() > (Global.mapSize < 1000 ? 120 : 160);
 
-        if (!bullyMode){
-            RobotInfo[] ris = rc.senseNearbyRobots();
-            for (RobotInfo ri : ris){
-                if (ri.getType().isTowerType()){
-                    MapLocation relLoc = rc.getLocation().translate(ri.getLocation().x, ri.getLocation().y);
-                    if (relLoc.x != 0){
-                        Navigation.wanderTarget = new MapLocation(rc.getMapWidth()/2, rc.getLocation().y);
-                    } else if (relLoc.y != 0){
-                        Navigation.wanderTarget = new MapLocation(rc.getLocation().x, rc.getMapHeight()/2);
-                    }
-                }
+
+        if (goToCorners){
+            //Divide the map into 4 quadrants
+            MapLocation mapLoc = rc.getLocation();
+            int cartX = mapLoc.x - Global.mapCenter.x;
+            int cartY = mapLoc.y - Global.mapCenter.y;
+
+            //60% to go to opposite quadrant (most likely ememy towers)
+            int ranInt = Global.rng.nextInt(100);
+            if (ranInt < 60){
+                //Negative quadrant? Go to coord 0. Positive? Go to the other side
+                Navigation.wanderTarget = new MapLocation(cartX * -1 / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
             }
-        }
+            else if (ranInt < 75){
+                Navigation.wanderTarget = new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
+            }
+            else if (ranInt < 90){
+                Navigation.wanderTarget = new MapLocation(cartX * -1 / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
+            }
+            else {
+                Navigation.wanderTarget = new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
+            }
 
+
+        }
+        else {
+            //midpoints of each quadrant axis, see comment above rng in Global
+            MapLocation[] possibleSpawnLoc = new MapLocation[]{Global.mapCenter.translate(0, rc.getMapHeight() / 4), Global.mapCenter.translate(0, rc.getMapHeight() / 4 * -1), Global.mapCenter.translate(rc.getMapWidth() / 4, 0),
+                    Global.mapCenter.translate(rc.getMapWidth() / 4 * -1, 0)};
+            int index = rc.getID() % 4;
+            //Don't set as target if the target location is too close to our current location
+            while (possibleSpawnLoc[index].isWithinDistanceSquared(rc.getLocation(), (int) Math.min(rc.getMapHeight() * .25, rc.getMapWidth() * .25))) {
+                index++;
+            }
+            Navigation.wanderTarget = possibleSpawnLoc[index];
+        }
     }
 
     public static void runSoldier(RobotController rc) throws GameActionException {
@@ -211,10 +236,10 @@ public class Soldier {
         }
 
 
-        // Try to paint beneath us as we walk to avoid paint penalties.
-        // Avoiding wasting paint by re-painting our own tiles.
+        // Paint ruins as we walk if there is ememy paint nearby (might not be better somehow????)
         MapInfo currentTile = rc.senseMapInfo(rc.getLocation());
-        if (currentTile.getPaint() == PaintType.EMPTY && RobotPlayer.canAttackSafely(rc, rc.getLocation())) {
+        if (currentTile.getPaint() == PaintType.EMPTY && RobotPlayer.canAttackSafely(rc, rc.getLocation()) && flaggedRuin != null
+            && currentTile.getMapLocation().isWithinDistanceSquared(flaggedRuin.getMapLocation(), 4)) {
             rc.attack(rc.getLocation());
         }
 
@@ -300,24 +325,24 @@ public class Soldier {
                             rc.completeTowerPattern(UnitType.LEVEL_ONE_PAINT_TOWER, assignedRuin.getMapLocation());
                             lastAssignedRuin = assignedRuin;
                             assignedRuin = null;
-                            return;
-                        } else { return; }
+                        }
+                        return;
 
                     case MONEY:
                         if (rc.canCompleteTowerPattern(UnitType.LEVEL_ONE_MONEY_TOWER, assignedRuin.getMapLocation())){
                             rc.completeTowerPattern(UnitType.LEVEL_ONE_MONEY_TOWER, assignedRuin.getMapLocation());
                             lastAssignedRuin = assignedRuin;
                             assignedRuin = null;
-                            return;
-                        } else { return; }
+                        }
+                        return;
 
                     case DEFENSE:
                         if (rc.canCompleteTowerPattern(UnitType.LEVEL_ONE_DEFENSE_TOWER, assignedRuin.getMapLocation())){
                             rc.completeTowerPattern(UnitType.LEVEL_ONE_DEFENSE_TOWER, assignedRuin.getMapLocation());
                             lastAssignedRuin = assignedRuin;
                             assignedRuin = null;
-                            return;
-                        } else { return; }
+                        }
+                        return;
 
                     default:
 
@@ -338,7 +363,7 @@ public class Soldier {
                 return true;
             }
 
-            if (assignedRuin != null && rc.isMovementReady() && tooFarRuinTile == null){
+            if (rc.isMovementReady() && tooFarRuinTile == null){
                 Navigation.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.normalPathfindParams, true);
             }
 

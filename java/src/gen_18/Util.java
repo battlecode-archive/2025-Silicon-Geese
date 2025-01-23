@@ -77,18 +77,17 @@ public class Util {
      * @return
      */
     public static Global.GenericTowerType getTypeTowerToBuild(RobotController rc, MapInfo mapInfo) {
-        // uncomment if you want defense towers near the middle for small map?
-        if (mapInfo != null && rc.getMapHeight() * rc.getMapWidth() < Global.maxMapSizeForDefenseTowerInMiddle &&
-                mapInfo.getMapLocation().distanceSquaredTo(new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2))<Global.defenseTowerSpawnDistanceFromCenter){
-            return DEFENSE;
+        if (Global.mapSize < 1000) {
+            if (mapInfo != null && mapInfo.getMapLocation().distanceSquaredTo(new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2)) < Global.defenseTowerSpawnDistanceFromCenterSmall) {
+                return DEFENSE;
+            }
+        }
+        else {
+            if (mapInfo != null && mapInfo.getMapLocation().distanceSquaredTo(new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2)) < Global.defenseTowerSpawnDistanceFromCenter) {
+                return DEFENSE;
+            }
         }
 
-//        int chips = rc.getChips();
-//
-//        chipRate = Math.max(chips - prevNumberOfChips, 0);
-//        System.out.println("ChipRateRatio " + chipRate/rc.getNumberTowers());
-//
-//        prevNumberOfChips = chips;
 
         if (Global.mapSize < Global.maxMapSizeForPaintTowerFirst && rc.getNumberTowers() == 2) return PAINT;
 

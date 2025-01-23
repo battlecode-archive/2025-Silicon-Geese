@@ -114,11 +114,7 @@ public class Tower {
         for (RobotInfo ri : ris){
             if (ri.getTeam() != rc.getTeam()){
                 if (ri.getType() == UnitType.SPLASHER){
-                    if (toAttack != null && ri.getHealth() < toAttack.getHealth()){
-                        toAttack = ri;
-                    } else {
-                        toAttack = ri;
-                    }
+                    toAttack = ri;
                 } else if (toAttack == null && ri.getType() == UnitType.SOLDIER){
                     toAttack = ri;
                 }

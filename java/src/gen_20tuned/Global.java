@@ -32,7 +32,8 @@ public class Global {
 
     // map based parameters
     public static int maxMapSizeForPaintTowerFirst = 700;
-    public static double defenseTowerSpawnDistanceFromCenter = .125; // percent of diameter from the center
+    public static double defenseTowerSpawnDistanceFromCenter = .07; // percent of diameter from the center
+    public static double defenseTowerSpawnDistanceFromCenterSmall = .125; //
 
 
     // pathfinding costs presets

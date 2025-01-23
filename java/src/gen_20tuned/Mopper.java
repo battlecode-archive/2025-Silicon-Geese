@@ -101,6 +101,7 @@ public class Mopper {
                 } else {
                     safeTile = null;
                 }
+            } else if (safeTile == null){
             }
 
 
@@ -149,9 +150,6 @@ public class Mopper {
                 assignedNonTowerTile = tempTile;
             }
 
-            if (assignedNonTowerTile != null){
-//                rc.setIndicatorString("NonTowerTile " + assignedNonTowerTile.getMapLocation());
-            }
 
 
 

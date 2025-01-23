@@ -18,15 +18,6 @@ public class Navigation {
     static char[] last8LocVisited = new char[12];
 
 
-    public static void wander(RobotController rc) throws GameActionException {
-
-        int halfSize = Math.max(rc.getMapHeight(), rc.getMapWidth()) / 2;
-        int maxDistance = halfSize * halfSize;
-
-        while (wanderTarget == null || rc.canSenseLocation(wanderTarget) || spawnLocation.distanceSquaredTo(wanderTarget) > maxDistance) {
-            wanderTarget = new MapLocation(Global.rng.nextInt(rc.getMapWidth()), Global.rng.nextInt(rc.getMapHeight()));
-        }
-    }
 
     public static void husseinWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
         // the american government has prevented me from using gaussians so snad

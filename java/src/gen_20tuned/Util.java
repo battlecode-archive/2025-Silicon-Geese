@@ -74,14 +74,20 @@ public class Util {
      * @return
      */
     public static Global.GenericTowerType getTypeTowerToBuild(RobotController rc, MapInfo mapInfo) {
-        // uncomment if you want defense towers near the middle for small map?
-        long maxDeltaFromCenterX = Math.round(Global.defenseTowerSpawnDistanceFromCenter * rc.getMapWidth());
-        long maxDeltaFromCenterY = Math.round(Global.defenseTowerSpawnDistanceFromCenter * rc.getMapHeight());
+        long maxDeltaFromCenterX;
+        long maxDeltaFromCenterY;
+        if (Global.mapSize < 1000) {
+            maxDeltaFromCenterX = Math.round(Global.defenseTowerSpawnDistanceFromCenterSmall * rc.getMapWidth());
+            maxDeltaFromCenterY = Math.round(Global.defenseTowerSpawnDistanceFromCenterSmall * rc.getMapHeight());
+        }
+        else{
+            maxDeltaFromCenterX = Math.round(Global.defenseTowerSpawnDistanceFromCenter * rc.getMapWidth());
+            maxDeltaFromCenterY = Math.round(Global.defenseTowerSpawnDistanceFromCenter * rc.getMapHeight());
+        }
         if (mapInfo != null && Math.abs(mapInfo.getMapLocation().x - Global.mapCenter.x) <= maxDeltaFromCenterX &&
-                Math.abs(mapInfo.getMapLocation().y - Global.mapCenter.y) <= maxDeltaFromCenterY){
+                Math.abs(mapInfo.getMapLocation().y - Global.mapCenter.y) <= maxDeltaFromCenterY) {
             return DEFENSE;
         }
-
         if (Global.mapSize < Global.maxMapSizeForPaintTowerFirst && rc.getNumberTowers() == 2) return PAINT;
 
         // table towers | paint | money
