@@ -1,7 +1,7 @@
 package gen_20tuned_3;
 
 import battlecode.common.*;
-import gen_20tuned_2.Surroundings;
+import gen_20tuned_3.Surroundings;
 
 import static gen_20tuned_3.Global.GenericTowerType.*;
 
@@ -237,7 +237,7 @@ public class Util {
         }
 
         for (int idx : DIRECTIONAL_HORIZON_IDXS[idxInHorizonsArray]) {
-            if (gen_20tuned_2.Surroundings.cachedSurroundings[idx] != null && (gen_20tuned_2.Surroundings.cachedSurroundings[idx].getPaint() == PaintType.ENEMY_PRIMARY || Surroundings.cachedSurroundings[idx].getPaint() == PaintType.ENEMY_SECONDARY)) {
+            if (Surroundings.cachedSurroundings[idx] != null && (Surroundings.cachedSurroundings[idx].getPaint() == PaintType.ENEMY_PRIMARY || Surroundings.cachedSurroundings[idx].getPaint() == PaintType.ENEMY_SECONDARY)) {
                 count++;
             }
         }
