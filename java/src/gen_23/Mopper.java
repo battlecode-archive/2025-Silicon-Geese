@@ -80,13 +80,14 @@ public class Mopper {
                 else {
                     updateEmemyTileToRuin(rc);
                     if (ememyTileToRuin == null){
-                        rc.setIndicatorString("NAVIGATING TO" + assignedNonTowerTile);
+                        rc.setIndicatorString("NAVIGATING TO (no tile)" + assignedNonTowerTile);
                         amountOfTimeAtRuin++;
-                        Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperWanderPathfindParams, true);
+                        Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.mopperWanderPathfindParams, true);
                     }
                     else{
                         rc.setIndicatorString("NAVIGATING TO" + ememyTileToRuin);
                         Navigation.weightedBugNav(rc, ememyTileToRuin.getMapLocation(), Global.mopperPathfindParams, true);
+                        amountOfTimeAtRuin = 0;
                     }
                     tryAttack(rc);
                 }
@@ -100,7 +101,7 @@ public class Mopper {
                 if (!assignedNonTowerTile.getPaint().isEnemy()){
                     assignedNonTowerTile = null;
                     Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
-                    Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperWanderPathfindParams, true);
+                    boolean test =Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperWanderPathfindParams, true);
                     tryAttack(rc);
                 }
                 else {

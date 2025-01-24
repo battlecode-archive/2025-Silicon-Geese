@@ -43,7 +43,7 @@ public class Soldier {
 
     public static void initSoldier(RobotController rc) throws GameActionException {
         //Start going to corners to attack/check blind spots early game solders didn't check
-        boolean goToCorners = rc.getRoundNum() > (Global.mapSize < 1000 ? 120 : 160);
+        boolean goToCorners = rc.getRoundNum() > (Global.mapSize < 1000 ? 100 : 160);
 
 
         if (goToCorners){
