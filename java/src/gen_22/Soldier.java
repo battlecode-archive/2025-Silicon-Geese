@@ -74,16 +74,33 @@ public class Soldier {
 
         }
         else {
-            //midpoints of each quadrant axis, see comment above rng in Global
-            MapLocation[] possibleSpawnLoc = new MapLocation[]{Global.mapCenter.translate(0, rc.getMapHeight() / 4), Global.mapCenter.translate(0, rc.getMapHeight() / 4 * -1), Global.mapCenter.translate(rc.getMapWidth() / 4, 0),
-                    Global.mapCenter.translate(rc.getMapWidth() / 4 * -1, 0)};
-            int index = rc.getRoundNum() % 4;
+            //North, NorthEast, East...
+            MapLocation[] possibleSpawnLoc = new MapLocation[]{ Global.mapCenter.translate(0, rc.getMapHeight() / 4),
+                    new MapLocation(rc.getMapWidth()-1, rc.getMapHeight()-1),
+                    Global.mapCenter.translate(rc.getMapWidth() / 4, 0),
+                    new MapLocation(rc.getMapWidth()-1, 0),
+                    Global.mapCenter.translate(0, rc.getMapHeight() / 4 * -1),
+                    new MapLocation(0, 0),
+                    Global.mapCenter.translate(rc.getMapHeight() / 4 * -1, 0),
+                    new MapLocation(0, rc.getMapHeight()-1)
+                    };
+            int offset = (searchDirArray(rc.getLocation().directionTo(Global.mapCenter)) + rc.getRoundNum() -1) % 8;
             //Don't set as target if the target location is too close to our current location
-            while (possibleSpawnLoc[index % 4].isWithinDistanceSquared(rc.getLocation(), (int) Math.min(rc.getMapHeight() * .25, rc.getMapWidth() * .25))) {
-                index++;
+            while (possibleSpawnLoc[offset % 8].isWithinDistanceSquared(rc.getLocation(), (int) Math.pow(Math.min(rc.getMapHeight() * .25, rc.getMapWidth() * .25), 2.0))) {
+                offset++;
             }
-            Navigation.wanderTarget = possibleSpawnLoc[index];
+            Navigation.wanderTarget = possibleSpawnLoc[offset % 8];
         }
+    }
+
+    private static int searchDirArray(Direction direction) {
+        for (int i = 7; --i >= 0;){
+            if (Global.directions[i].equals(direction)){
+                return i;
+            }
+        }
+        //Uh oh!
+        return 0;
     }
 
     public static void runSoldier(RobotController rc) throws GameActionException {
