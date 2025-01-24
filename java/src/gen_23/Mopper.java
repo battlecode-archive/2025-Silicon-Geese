@@ -14,6 +14,7 @@ public class Mopper {
 
     /** Stores locations of the towers that have receieved our curr frontier msg */
     public static FastSet towersContactedAboutFrontier = new FastSet();
+    public static int amountOfTimeAtRuin;
 
     public static void initMopper(RobotController rc){
         //wander Target is being set from outside this class?
@@ -27,7 +28,7 @@ public class Mopper {
 
 
 
-        retreating = RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/5, (int) (rc.getType().paintCapacity/2.5),  true);
+        retreating = RobotPlayer.attemptMopperRefill(rc, rc.getType().paintCapacity/5, (int) (rc.getType().paintCapacity/2.5),  true);
 
 //        if (retreating) {
 //            // if in here:
@@ -48,7 +49,8 @@ public class Mopper {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
 
             //Stick with one target until its done, priortize ruins over ememy paint
-            if (!isRuin(rc, assignedNonTowerTile)){
+            //Also make sure that we don't go to the same ruin if we are moving away from one
+            if (!isRuin(rc, assignedNonTowerTile) && (amountOfTimeAtRuin > 9 || amountOfTimeAtRuin == 0)){
                 for (MapInfo mapInfo : mapInfos) {
                     int distanceToMapInfo = rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation());
                     //Find the closest ruin (without a tower) and set it as a target
@@ -68,7 +70,8 @@ public class Mopper {
                2. Once ememy tile on ruin pattern found, go to that tile and mop it
              */
             if (isRuin(rc, assignedNonTowerTile)) {
-                if (rc.canSenseRobotAtLocation(assignedNonTowerTile.getMapLocation())){
+                //Dont spend too long if no ememy paint near tower
+                if (rc.canSenseRobotAtLocation(assignedNonTowerTile.getMapLocation()) && amountOfTimeAtRuin > 5){
                     assignedNonTowerTile = null;
                     ememyTileToRuin = null;
                     Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
@@ -78,7 +81,8 @@ public class Mopper {
                     updateEmemyTileToRuin(rc);
                     if (ememyTileToRuin == null){
                         rc.setIndicatorString("NAVIGATING TO" + assignedNonTowerTile);
-                        Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.mopperPathfindParams, true);
+                        amountOfTimeAtRuin++;
+                        Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperWanderPathfindParams, true);
                     }
                     else{
                         rc.setIndicatorString("NAVIGATING TO" + ememyTileToRuin);
@@ -96,11 +100,12 @@ public class Mopper {
                 if (!assignedNonTowerTile.getPaint().isEnemy()){
                     assignedNonTowerTile = null;
                     Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
+                    Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperWanderPathfindParams, true);
                     tryAttack(rc);
                 }
                 else {
-                    rc.setIndicatorString("NAVIGATING TO" + assignedNonTowerTile);
-                    Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.mopperPathfindParams, true);
+                    rc.setIndicatorString("wander NAVIGATING TO" + assignedNonTowerTile);
+                    Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.mopperWanderPathfindParams, true);
                     tryAttack(rc);
                 }
 
@@ -128,9 +133,12 @@ public class Mopper {
                     }
                     tryAttack(rc);
                 } else {
-                    Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperPathfindParams, true);
+                    Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperWanderPathfindParams, true);
                     numOfTurnsWandered++;
                     tryAttack(rc);
+                }
+                if(amountOfTimeAtRuin != 0){
+                    amountOfTimeAtRuin++;
                 }
 
             }

@@ -154,8 +154,6 @@ public class Navigation {
                 int thisDistance = distance(target, newLoc);
                 if (thisDistance < minDistToTarget){
                     thisCost -= pathfindParams.closerTileBuff; // distance buff
-                } else if (thisDistance > minDistToTarget) {
-
                 }
 
                 // TODO: will find a direction no matter what. what if in some cases we shouldn't move?

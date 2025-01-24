@@ -60,6 +60,8 @@ public class Soldier {
             if (ranInt < 60){
                 //Negative quadrant? Go to coord 0. Positive? Go to the other side
                 Navigation.wanderTarget = new MapLocation(cartX * -1 / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
+                //Use paint for attacking the tower
+                Global.roundsBeforeAttackingRandomEmpties = 2001;
             }
             else if (ranInt < 75){
                 Navigation.wanderTarget = new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);

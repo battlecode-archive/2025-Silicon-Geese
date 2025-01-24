@@ -547,7 +547,6 @@ public class Splasher {
 
         if (wanderDirection == null){
             if (!Navigation.weightedBugNav(rc, wanderTarget, Global.splasherPathfindParams, true)){
-                rc.setIndicatorString("CAN T MOVE");
                 wanderTarget = pickRandomWanderTarget(rc);
                 Memory.locationsReachedSinceLastTargetChange.clear();
             }
@@ -558,7 +557,6 @@ public class Splasher {
 
         } else {
             if (!Navigation.weightedBugNav(rc, target, Global.splasherPathfindParams, true)){
-                rc.setIndicatorString("CAN T MOVE");
                 pickRandomWanderTarget(rc);
             }
         }

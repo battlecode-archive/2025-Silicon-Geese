@@ -186,4 +186,94 @@ public class RobotPlayer {
         return rc.canAttack(loc);
     }
 
+
+    //Fuck this too many statements to go through
+    public static boolean attemptMopperRefill(RobotController rc, int paintRefillTrigger, int paintRefillStopper, boolean tryToSafelyMove) throws GameActionException {
+        if (rc.getPaint() >= paintRefillStopper) {
+            refilling = false;
+            return false;
+        }
+
+        if (Memory.nearbyRefillTowerLocation == null && Memory.fallbackPaintRefillTowerLocation != null) {
+            Memory.nearbyRefillTowerLocation = Memory.fallbackPaintRefillTowerLocation;
+            Memory.nearbyRefillTower = Memory.fallbackPaintRefillTower;
+        } else if (Memory.nearbyRefillTowerLocation == null) {
+            refilling = false;
+            return false;
+        }
+
+        int distance = rc.getLocation().distanceSquaredTo(Memory.nearbyRefillTowerLocation);
+
+        if (refilling || rc.getPaint() < paintRefillTrigger || (overrideRefill && rc.getPaint() < rc.getType().paintCapacity / 2)) {
+            rc.setIndicatorString("Trying refill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
+            if (rc.canSenseLocation(Memory.nearbyRefillTowerLocation)){
+                if (rc.canSenseRobotAtLocation(Memory.nearbyRefillTowerLocation)){
+                    Memory.nearbyRefillTower = rc.senseRobotAtLocation(Memory.nearbyRefillTowerLocation);
+                } else {
+                    Memory.nearbyRefillTower = Memory.fallbackPaintRefillTower;
+                    rc.setIndicatorString("nearbyRefillTower gone!");
+                    refilling = true;
+                    return true;
+                }
+            }
+            if (rc.isMovementReady() && distance > 2) {
+                if (tryToSafelyMove){
+                    Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.mopperWanderPathfindParams, true);
+                    refilling = true;
+                    return true;
+                } else {
+                    if (Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.mopperWanderPathfindParams, false)){
+                        rc.setIndicatorString("Moving to refill!");
+                        rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
+                        refilling = true;
+                        return true;
+                    }
+                }
+                rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
+            }
+            else if (!rc.isMovementReady() && distance > 2){
+                refilling = true;
+                return true;
+            }
+            else {
+                Memory.nearbyRefillTower = rc.senseRobotAtLocation(Memory.nearbyRefillTowerLocation);
+                int transferAmount;
+                if (!overrideRefill){
+                    transferAmount = Math.min(rc.getType().paintCapacity - rc.getPaint(), Memory.nearbyRefillTower.getPaintAmount());
+                } else {
+                    transferAmount = Math.min(50, Memory.nearbyRefillTower.getPaintAmount());
+                }
+
+                if (rc.canTransferPaint(Memory.nearbyRefillTowerLocation, -transferAmount)) {
+                    rc.transferPaint(Memory.nearbyRefillTowerLocation, -transferAmount);
+                }
+
+                MapLocation bee = rc.getLocation().subtract(rc.getLocation().directionTo(Memory.nearbyRefillTowerLocation));
+                Navigation.weightedBugNav(rc, bee, Global.mopperWanderPathfindParams, true);
+
+                if (Memory.nearbyRefillTower.getPaintAmount() < 50 && Memory.nearbyRefillTower.getType() != UnitType.LEVEL_ONE_PAINT_TOWER) {
+                    Memory.nearbyRefillTowerLocation = Memory.fallbackPaintRefillTowerLocation == null ? null : Memory.fallbackPaintRefillTowerLocation;
+                    Memory.nearbyRefillTower = Memory.fallbackPaintRefillTower == null ? null : Memory.fallbackPaintRefillTower;
+                }
+
+
+                overrideRefill = false;
+
+                if (rc.getPaint() > paintRefillStopper){
+                    refilling = false;
+                }
+
+                return false;
+            }
+//                System.out.println("failed refil");
+        }
+        else {
+            refilling = false;
+            overrideRefill = false;
+        }
+        refilling = false;
+        return false;
+    }
+
+
 }
