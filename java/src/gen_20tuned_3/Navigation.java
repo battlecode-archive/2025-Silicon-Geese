@@ -91,6 +91,9 @@ public class Navigation {
         // Note that we have to try at most 16 times since we can switch orientation in
         // the middle of the loop. (It can be done more efficiently)
 
+        if (Surroundings.cachedNearbyRobots == null) {
+            Surroundings.updateCachedNearbyRobots(rc);
+        }
         int numRobots = Surroundings.cachedNearbyRobots.length;
 
         Direction bestDir = null;
