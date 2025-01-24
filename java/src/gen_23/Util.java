@@ -340,4 +340,11 @@ public class Util {
         MapLocation closestTile = ruin.add(ruin.directionTo(rc.getLocation()));
         return rc.senseRobotAtLocation(ruin) != null || (rc.senseRobotAtLocation(ruin) == null && rc.senseMapInfo(closestTile).getPaint().isAlly());
     }
+
+    public static Global.GenericTowerType specificToGenericTowerType(UnitType type) {
+        return switch (type){
+            case UnitType.LEVEL_ONE_PAINT_TOWER, UnitType.LEVEL_TWO_PAINT_TOWER, UnitType.LEVEL_THREE_PAINT_TOWER -> PAINT;
+            default -> null;
+        };
+    }
 }

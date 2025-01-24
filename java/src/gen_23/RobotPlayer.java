@@ -2,6 +2,8 @@ package gen_23;
 
 import battlecode.common.*;
 
+import static gen_23.Global.GenericTowerType.PAINT;
+
 public class RobotPlayer {
 
     static int turnCount = 0;
@@ -61,7 +63,15 @@ public class RobotPlayer {
     }
 
     public static boolean attemptRefill(RobotController rc, int paintRefillTrigger, int paintRefillStopper, boolean tryToSafelyMove) throws GameActionException {
-        if (rc.getPaint() >= paintRefillStopper || Memory.nearbyRefillTowerLocation == null){
+        if (rc.getPaint() >= paintRefillStopper) {
+            refilling = false;
+            return false;
+        }
+
+        if (Memory.nearbyRefillTowerLocation == null && Memory.fallbackPaintRefillTowerLocation != null) {
+            Memory.nearbyRefillTowerLocation = Memory.fallbackPaintRefillTowerLocation;
+            Memory.nearbyRefillTower = Memory.fallbackPaintRefillTower;
+        } else if (Memory.nearbyRefillTowerLocation == null) {
             refilling = false;
             return false;
         }
@@ -69,13 +79,13 @@ public class RobotPlayer {
         int distance = rc.getLocation().distanceSquaredTo(Memory.nearbyRefillTowerLocation);
 
         if (refilling || rc.getPaint() < paintRefillTrigger || (overrideRefill && rc.getPaint() < rc.getType().paintCapacity / 2)) {
-//                rc.setIndicatorString("Trying refill " + nearbyRefillTower.getLocation().toString());
+            rc.setIndicatorString("Trying refill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
             if (rc.canSenseLocation(Memory.nearbyRefillTowerLocation)){
                 if (rc.canSenseRobotAtLocation(Memory.nearbyRefillTowerLocation)){
                     Memory.nearbyRefillTower = rc.senseRobotAtLocation(Memory.nearbyRefillTowerLocation);
                 } else {
                     Memory.nearbyRefillTower = Memory.fallbackPaintRefillTower;
-//                        rc.setIndicatorString("nearbyRefillTower gone!");
+                    rc.setIndicatorString("nearbyRefillTower gone!");
                     refilling = true;
                     return true;
                 }
@@ -87,10 +97,10 @@ public class RobotPlayer {
                     return true;
                 } else {
                     if (Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normalPathfindParams, false)){
-//                         rc.setIndicatorString("Moving to refill!");
+                        rc.setIndicatorString("Moving to refill!");
                         rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
                         refilling = true;
-                     return true;
+                        return true;
                     }
                 }
                 rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
@@ -151,7 +161,7 @@ public class RobotPlayer {
         RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam());
         for (RobotInfo ri : ris) {
             if (ri.getType().isTowerType()) {
-                if (ri.getTeam() == rc.getTeam() && ri.getType() == UnitType.LEVEL_ONE_PAINT_TOWER /*&& ri.getPaintAmount() > 50   try to keep paint tower? */ ) {
+                if (ri.getTeam() == rc.getTeam() && Util.specificToGenericTowerType(ri.getType()) == PAINT /*&& ri.getPaintAmount() > 50   try to keep paint tower? */ ) {
                     Memory.fallbackPaintRefillTowerLocation = ri.getLocation();
                     Memory.fallbackPaintRefillTower = ri;
                     newTower = ri;
