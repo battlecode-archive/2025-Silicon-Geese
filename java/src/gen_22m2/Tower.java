@@ -240,7 +240,7 @@ public class Tower {
         }
     }
 
-    /** For rounds 6 - 80.
+    /**
      * Returns the unit type we should currently try to build. doesnt actually build the robot.
      */
     public static UnitType getNextSpawn(RobotController rc) {
