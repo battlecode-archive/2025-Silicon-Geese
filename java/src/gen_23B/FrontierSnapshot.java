@@ -1,4 +1,4 @@
-package gen_22m2;
+package gen_23B;
 
 import battlecode.common.*;
 
@@ -50,7 +50,7 @@ public class FrontierSnapshot {
         MapLocation farthestEnemyTile = null;
         int farthestEnemyTileDist = Integer.MIN_VALUE;
 
-        for (MapInfo mi : rc.senseNearbyMapInfos()) {
+        for (MapInfo mi : Surroundings.rawSensedSurroundings) {
             if (mi.getPaint().isEnemy()) {
                 int sqDist = mi.getMapLocation().distanceSquaredTo(intendedRetreatSpot);
                 if (sqDist > farthestEnemyTileDist) {

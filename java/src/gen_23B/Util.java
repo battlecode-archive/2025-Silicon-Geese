@@ -1,8 +1,9 @@
-package gen_22m2;
+package gen_23B;
 
 import battlecode.common.*;
+import gen_23B.Surroundings;
 
-import static gen_22m2.Global.GenericTowerType.*;
+import static gen_23B.Global.GenericTowerType.*;
 
 public class Util {
 
@@ -40,6 +41,18 @@ public class Util {
             {false, false, true, false, false},
             {true, false, false, false, true},
             {true, true, false, true, true}
+    };
+
+    public static final int[][] DIRECTIONAL_HORIZON_IDXS = {
+            /* C  */ {30, 31, 42, 39, 40, 41, 48, 49, 50},
+            /* W  */ {10, 18, 19, 27, 28, 36, 37, 45, 46, 54, 55, 64},
+            /* NW */ { 2,  3,  4, 10, 11, 12, 18, 19, 20, 27, 28, 36},
+            /* N  */ { 2,  3,  4,  5,  6, 10, 11, 12, 13, 14, 15, 16},
+            /* NE */ { 4,  5,  6, 14, 15, 16, 24, 25, 26, 34, 35, 44},
+            /* E  */ {16, 25, 26, 34, 35, 43, 44, 52, 53, 61, 62, 70},
+            /* SE */ {44, 52, 53, 60, 61, 62, 68, 69, 70, 76, 77, 78},
+            /* S  */ {64, 65, 66, 67, 68, 69, 70, 74, 75, 76, 77, 78},
+            /* SW */ {36, 45, 46, 54, 55, 56, 64, 65, 66, 74, 75, 76},
     };
 
     public static boolean getTowerPatternColor (MapInfo ruin, MapInfo tile, Global.GenericTowerType towerType){
@@ -263,6 +276,49 @@ public class Util {
         int randY = Global.rng.nextInt(bottomBound, topBound);
 
         return new MapLocation(randX, randY);
+    }
+
+    /** Searches cached surroundings in the direction of `dir`.<br>
+     * If dir is a cardinal, searches the 1x5 and 1x7 strips on the edge of our vision in that dir.<br>
+     * If dir is diagonal, searches 12 blocks in a staircase-like pattern on that edge<br>
+     * If dir is center, searches the 3x3 area centered on us.<br>
+     *
+     * <code>
+     * Cardinal dirs  |  Diagonals
+     *     XXXXX         XXX..<br>
+     *    XXXXXXX       XXX....<br>
+     *   .........     XXX......<br>
+     *   .........     XX.......<br>
+     *   .........     X........<br>
+     *   .........     .........<br>
+     *   .........     .........<br>
+     *    .......       .......<br>
+     *     .....         .....
+     * </code>
+     *
+     */
+    public static int numEnemyTilesInDirection(RobotController rc, Direction dir) {
+        int count = 0;
+        int idxInHorizonsArray;
+        switch (dir) {
+            case WEST -> idxInHorizonsArray=1;
+            case NORTHWEST -> idxInHorizonsArray=2;
+            case NORTH -> idxInHorizonsArray=3;
+            case NORTHEAST -> idxInHorizonsArray=4;
+            case EAST -> idxInHorizonsArray=5;
+            case SOUTHEAST -> idxInHorizonsArray=6;
+            case SOUTH -> idxInHorizonsArray=7;
+            case SOUTHWEST -> idxInHorizonsArray=8;
+            default -> idxInHorizonsArray=0; // center
+        }
+
+        for (int idx : DIRECTIONAL_HORIZON_IDXS[idxInHorizonsArray]) {
+            if (Surroundings.cachedSurroundings[idx] != null && (Surroundings.cachedSurroundings[idx].getPaint().isEnemy())) {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     /**

@@ -1,4 +1,4 @@
-package gen_22m2;
+package gen_23B;
 
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
@@ -16,6 +16,7 @@ public class Memory {
      * */
     public static FastSet explored;
 
+    public static CountSet locationsReachedSinceLastTargetChange = new CountSet();
 
     /** stores the current "message" (SNAPSHOT) that HASN'T BEEN SENT OUT YET,
      * but we will once we can, or until it gets replaced by one we deem better. */
