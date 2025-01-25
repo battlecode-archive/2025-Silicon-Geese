@@ -83,9 +83,18 @@ public class RobotPlayer {
             if (rc.canSenseLocation(Memory.nearbyRefillTowerLocation)){
                 if (rc.canSenseRobotAtLocation(Memory.nearbyRefillTowerLocation)){
                     Memory.nearbyRefillTower = rc.senseRobotAtLocation(Memory.nearbyRefillTowerLocation);
+                    Memory.nearbyRefillTowerLocation = Memory.nearbyRefillTower.getLocation();
                 } else {
                     Memory.nearbyRefillTower = Memory.fallbackPaintRefillTower;
-                    rc.setIndicatorString("nearbyRefillTower gone!");
+                    Memory.nearbyRefillTowerLocation = Memory.fallbackPaintRefillTowerLocation;
+
+                    // senseRobot here failed,
+                    if (rc.canSenseLocation(Memory.nearbyRefillTowerLocation) && !rc.canSenseRobotAtLocation(Memory.nearbyRefillTowerLocation)) {
+                        System.out.println("RIP TOWER... " + Memory.nearbyRefillTowerLocation);
+                        refilling = false;
+                        return false;
+                    }
+
                     refilling = true;
                     return true;
                 }

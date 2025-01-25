@@ -414,7 +414,7 @@ public class Splasher {
     /** Returns attack eval threshold based on situation */
     private static void updateAttackEvalThreshold(RobotController rc) {
         // count num of nearby empty tiles.
-        if (gen_22m2.Surroundings.cachedNearbyRuins != null && gen_22m2.Surroundings.cachedNearbyRuins.length > 0) {
+        if (Surroundings.cachedNearbyRuins != null && Surroundings.cachedNearbyRuins.length > 0) {
             currAttackEvalThreshold = BASE_ATTACK_EVAL_THRESHOLD - 1;
         } else {
             currAttackEvalThreshold = BASE_ATTACK_EVAL_THRESHOLD;
