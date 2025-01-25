@@ -435,7 +435,7 @@ public class Splasher {
                 Memory.locationsReachedSinceLastTargetChange.clear();
                 // System.out.println("[updateWanderTarget]: dir is null, but we have active duty!! responding to " + Memory.currentDuty);
             } else if (wanderTarget == null
-            /*|| Memory.locationsReachedSinceLastTargetChange.getCountOfLocation(rc.getLocation()) >= 5*/) {
+            || Memory.locationsReachedSinceLastTargetChange.getCountOfLocation(rc.getLocation()) >= 5) {
 
                 if (wanderTarget != null) {
                     System.out.println("Splasher got stuck!! Target was " + wanderTarget);
