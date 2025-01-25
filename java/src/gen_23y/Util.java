@@ -1,11 +1,8 @@
-package gen_23;
+package gen_23y;
 
 import battlecode.common.*;
-import gen_23.Surroundings;
 
-import java.util.Arrays;
-
-import static gen_23.Global.GenericTowerType.*;
+import static gen_23y.Global.GenericTowerType.*;
 
 public class Util {
 

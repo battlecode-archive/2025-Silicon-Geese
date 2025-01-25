@@ -1,4 +1,4 @@
-package gen_23;
+package gen_23y;
 
 public enum MessageType {
     FRONTIER_SNAPSHOT(0b00),

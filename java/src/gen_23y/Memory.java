@@ -1,4 +1,4 @@
-package gen_23;
+package gen_23y;
 
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;

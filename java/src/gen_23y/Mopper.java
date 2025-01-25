@@ -1,8 +1,6 @@
-package gen_23;
+package gen_23y;
 
 import battlecode.common.*;
-
-import java.awt.*;
 
 public class Mopper {
 

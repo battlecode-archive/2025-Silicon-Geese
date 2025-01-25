@@ -1,4 +1,4 @@
-package gen_23;
+package gen_23y;
 
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;

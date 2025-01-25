@@ -1,4 +1,4 @@
-package gen_23;
+package gen_23y;
 
 /** Keeps track of how "confident" a unit is in their wanderTarget being promising.
  * The general idea is that randomly generated ones are unreliable and should be overruled

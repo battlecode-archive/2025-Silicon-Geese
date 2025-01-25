@@ -1,4 +1,4 @@
-package gen_23;
+package gen_23y;
 
 public enum TileType {
     EMPTY(0b000),
