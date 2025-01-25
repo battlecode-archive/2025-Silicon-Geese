@@ -79,6 +79,21 @@ public class Util {
         return NONE;
     }
 
+    /**
+     * returns true if a splasher whose attack is centered at `tile` should
+     * attack with secondary color instead of primary. Use secondary when
+     * x%4 and y%4 are one of these pairs: (1,1), (3,1), (3,3), (1,3)
+     */
+    public static boolean shouldTileBeSecondaryColor(MapLocation tile) {
+        int xMod4 = tile.x % 4;
+        int yMod4 = tile.y % 4;
+        return (
+                (xMod4 == 2 && yMod4 == 2) || // centers
+                        ((xMod4 == 0) && yMod4 != 2) || // top and bottom rows
+                        ((yMod4 == 0) && xMod4 != 2) // left and right cols
+        );
+    }
+
 
     /**
      * Returns the tower type to build. Tune distribution here.

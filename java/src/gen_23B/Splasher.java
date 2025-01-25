@@ -518,6 +518,7 @@ public class Splasher {
             // if we have a duty (received msg that we are responding to, go!!!)
             if (Memory.currentDuty != null) {
                 wanderTarget = Memory.currentDuty;
+                wanderDirectionConfidence = WanderConfidence.FROM_COMMS;
                 // System.out.println("[updateWanderTarget]: dir is null, but we have active duty!! responding to " + Memory.currentDuty);
             } else if (wanderTarget == null) {
                 setWanderTargetToNewRandom(rc);

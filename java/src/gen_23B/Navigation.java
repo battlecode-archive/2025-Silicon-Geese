@@ -172,6 +172,7 @@ public class Navigation {
         if (bestDir != null && bestLocValue < 100) {
             if (rc.canMove(bestDir)) {
                 rc.move(bestDir);
+                Memory.locationsReachedSinceLastTargetChange.addLocation(rc.getLocation());
             } else {
                 return false;
             }
