@@ -2,6 +2,8 @@ package gen_23;
 
 import battlecode.common.*;
 
+import java.awt.*;
+
 public class Mopper {
 
     static MapInfo assignedNonTowerTile;
@@ -45,24 +47,40 @@ public class Mopper {
 
             RobotInfo[] ris;
             int minDistanceToRuin = 999;
-            int minDistanceToEmemyPaint =999;
+            int lowestPaintEmemy = 999;
+            int minDistanceToEmemyPaint = 999;
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
+            boolean foundRobot = false;
 
-            //Stick with one target until its done, priortize ruins over ememy paint
+            //Stick with one ruin until its done, priortize ruins over ememy over paint
             //Also make sure that we don't go to the same ruin if we are moving away from one
-            if (!isRuin(rc, assignedNonTowerTile) && (amountOfTimeAtRuin > 9 || amountOfTimeAtRuin == 0)){
+            if (!isRuin(rc, assignedNonTowerTile)){
                 for (MapInfo mapInfo : mapInfos) {
                     int distanceToMapInfo = rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation());
                     //Find the closest ruin (without a tower) and set it as a target
-                    if (isRuin(rc, mapInfo) && distanceToMapInfo < minDistanceToRuin) {
+                    if (isRuin(rc, mapInfo) && distanceToMapInfo < minDistanceToRuin && (amountOfTimeAtRuin > 9 || amountOfTimeAtRuin == 0)) {
                         minDistanceToRuin = distanceToMapInfo;
                         assignedNonTowerTile = mapInfo;
                     }
-                    //Find a ememy paint tile if a ruin hasn't been found yet
-                    else if (!isRuin(rc, assignedNonTowerTile) && mapInfo.getPaint().isEnemy() && distanceToMapInfo < minDistanceToEmemyPaint){
+                    //Find a ememy robot on ally paint (NOT A TOWER)
+                    else if (!isRuin(rc, assignedNonTowerTile) && rc.canSenseRobotAtLocation(mapInfo.getMapLocation()) && distanceToMapInfo < lowestPaintEmemy && mapInfo.getPaint().isAlly()){
+                        RobotInfo robot = rc.senseRobotAtLocation(mapInfo.getMapLocation());
+                        UnitType type = robot.getType();
+                        if (!type.canUpgradeType() && robot.getPaintAmount() < lowestPaintEmemy && robot.getTeam() != rc.getTeam()) {
+                            lowestPaintEmemy = distanceToMapInfo;
+                            assignedNonTowerTile = mapInfo;
+                            foundRobot = true;
+                        }
+                    }
+                    //Find a ememy paint tile if a ruin or ememy hasn't been found yet
+                    else if (!isRuin(rc, assignedNonTowerTile) && mapInfo.getPaint().isEnemy() && distanceToMapInfo < minDistanceToEmemyPaint && !foundRobot){
                         minDistanceToEmemyPaint = distanceToMapInfo;
                         assignedNonTowerTile = mapInfo;
                     }
+                }
+                //Nothing found or ememy bot is gone
+                if (minDistanceToRuin == 999 && lowestPaintEmemy == 999 & minDistanceToEmemyPaint == 999){
+                    assignedNonTowerTile = null;
                 }
             }
 
@@ -92,24 +110,17 @@ public class Mopper {
                     tryAttack(rc);
                 }
             }
+            //Targeting ememy on ally paint
+            else if (assignedNonTowerTile != null && !isRuin(rc, assignedNonTowerTile) && foundRobot){
+                rc.setIndicatorString("wander NAVIGATING TO" + assignedNonTowerTile);
+                Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.mopperWanderPathfindParams, true);
+                tryAttack(rc);
+            }
             //Targeting ememy tile outside of ruin
             else if (assignedNonTowerTile != null && !isRuin(rc, assignedNonTowerTile)){
-                //Update target tile whenever we can
-                if (rc.canSenseLocation(assignedNonTowerTile.getMapLocation())){
-                    assignedNonTowerTile = rc.senseMapInfo(assignedNonTowerTile.getMapLocation());
-                }
-                if (!assignedNonTowerTile.getPaint().isEnemy()){
-                    assignedNonTowerTile = null;
-                    Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
-                    boolean test =Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperWanderPathfindParams, true);
-                    tryAttack(rc);
-                }
-                else {
-                    rc.setIndicatorString("wander NAVIGATING TO" + assignedNonTowerTile);
-                    Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.mopperWanderPathfindParams, true);
-                    tryAttack(rc);
-                }
-
+                rc.setIndicatorString("NAVIGATING TO" + assignedNonTowerTile);
+                Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.mopperPathfindParams, true);
+                tryAttack(rc);
             }
             //Couldn't find a ruin or ememy paint
             else {
