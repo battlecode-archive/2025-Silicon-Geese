@@ -21,7 +21,7 @@ public class CountSet {
     public int addLocation(MapLocation tile) {
         int prevBytecode = Clock.getBytecodeNum();
         int ret = _add(encodeTile(tile));
-        System.out.println("COUNTSET ADD: " + (Clock.getBytecodeNum() - prevBytecode));
+        // System.out.println("COUNTSET ADD: " + (Clock.getBytecodeNum() - prevBytecode));
         return ret;
     }
     public boolean containsLocation(MapLocation tile) {
@@ -50,7 +50,7 @@ public class CountSet {
             counts.append((char) 1);
             return 1;
         } else { // already in here, add 1 to count
-            int prevCount = set.charAt(index);
+            int prevCount = counts.charAt(index);
             counts.replace(index, index+1, String.valueOf((char) (prevCount + 1)));
             return prevCount + 1;
         }

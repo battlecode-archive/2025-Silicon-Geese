@@ -190,7 +190,7 @@ public class Soldier {
                 // so its just gonna go for some empty squares nearby
                 else {
                     rc.setIndicatorString("attacked empty ");
-                    rc.attack(targetNonTowerTile.getMapLocation(), false);
+                    rc.attack(targetNonTowerTile.getMapLocation(), Util.shouldUseSecondaryColor(targetNonTowerTile.getMapLocation()));
                 }
 
                 targetNonTowerTile = null;
@@ -260,7 +260,7 @@ public class Soldier {
         MapInfo currentTile = rc.senseMapInfo(rc.getLocation());
         if (currentTile.getPaint() == PaintType.EMPTY && RobotPlayer.canAttackSafely(rc, rc.getLocation()) && flaggedRuin != null
             && currentTile.getMapLocation().isWithinDistanceSquared(flaggedRuin.getMapLocation(), 4)) {
-            rc.attack(rc.getLocation());
+            rc.attack(rc.getLocation(), Util.shouldUseSecondaryColor(rc.getLocation()));
         }
 
     }

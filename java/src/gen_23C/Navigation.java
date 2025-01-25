@@ -1,7 +1,7 @@
 package gen_23C;
 
 import battlecode.common.*;
-import gen_23B.Memory;
+import gen_23C.Memory;
 
 
 public class Navigation {

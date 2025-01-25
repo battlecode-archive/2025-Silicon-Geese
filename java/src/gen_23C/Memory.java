@@ -4,7 +4,6 @@ import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
-import gen_23A.CountSet;
 
 /** deals with stuff that bots remember (e.g. frontier location, where paint towers are at, etc. */
 public class Memory {

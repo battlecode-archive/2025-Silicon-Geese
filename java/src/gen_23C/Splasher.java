@@ -435,10 +435,11 @@ public class Splasher {
                 Memory.locationsReachedSinceLastTargetChange.clear();
                 // System.out.println("[updateWanderTarget]: dir is null, but we have active duty!! responding to " + Memory.currentDuty);
             } else if (wanderTarget == null
-            || Memory.locationsReachedSinceLastTargetChange.getCountOfLocation(rc.getLocation()) >= 3) {
+            /*|| Memory.locationsReachedSinceLastTargetChange.getCountOfLocation(rc.getLocation()) >= 5*/) {
 
                 if (wanderTarget != null) {
                     System.out.println("Splasher got stuck!! Target was " + wanderTarget);
+                    System.out.println("^ count was " + Memory.locationsReachedSinceLastTargetChange.getCountOfLocation(rc.getLocation()));
                 }
 
                 wanderTarget = pickRandomWanderTarget(rc);
@@ -460,7 +461,8 @@ public class Splasher {
         // check if its possible to reach it
         if (wanderTarget != null && rc.canSenseLocation(wanderTarget)){
             if (!rc.senseMapInfo(wanderTarget).isPassable()){
-                pickRandomWanderTarget(rc);
+                wanderTarget = pickRandomWanderTarget(rc);
+                Memory.locationsReachedSinceLastTargetChange.clear();
             }
         }
 
@@ -501,6 +503,7 @@ public class Splasher {
             if (!bugNavResult){
                 rc.setIndicatorString("CAN T MOVE");
                 pickRandomWanderTarget(rc);
+                Memory.locationsReachedSinceLastTargetChange.clear();
             }
         }
 
@@ -508,6 +511,7 @@ public class Splasher {
             // System.out.println("reached target(s): " + wanderTarget + " | duty: " + Memory.currentDuty + "... picking new wanderTarget & abandoning duty");
             Memory.abandonCurrentDuty();
             wanderTarget = pickRandomWanderTarget(rc);
+            Memory.locationsReachedSinceLastTargetChange.clear();
             // System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
         }
     }
