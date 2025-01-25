@@ -414,7 +414,7 @@ public class Splasher {
     /** Returns attack eval threshold based on situation */
     private static void updateAttackEvalThreshold(RobotController rc) {
         // count num of nearby empty tiles.
-        if (gen_23y.Surroundings.cachedNearbyRuins != null && gen_23y.Surroundings.cachedNearbyRuins.length > 0) {
+        if (Surroundings.cachedNearbyRuins != null && Surroundings.cachedNearbyRuins.length > 0) {
             currAttackEvalThreshold = BASE_ATTACK_EVAL_THRESHOLD - 1;
         } else {
             currAttackEvalThreshold = BASE_ATTACK_EVAL_THRESHOLD;
@@ -500,8 +500,8 @@ public class Splasher {
             // while attempting to go to wanderTarget, just pick a new one...
             // this ones obviously unreachable for our depressed nav
             else if (wanderTarget == null
-            /*|| (wanderTargetConfidence.strictlyLessThan(WanderConfidence.FROM_COMMS) && Memory.locationsReachedSinceLastTargetChange.getCountOfLocation(rc.getLocation()) >= 3)
-            || Memory.locationsReachedSinceLastTargetChange.getCountOfLocation(rc.getLocation()) >= 5*/) {
+            || (wanderTargetConfidence.strictlyLessThan(WanderConfidence.FROM_COMMS) && Memory.locationsReachedSinceLastTargetChange.getCountOfLocation(rc.getLocation()) >= 3)
+            || Memory.locationsReachedSinceLastTargetChange.getCountOfLocation(rc.getLocation()) >= 5) {
 
                 // TODO - maybe also check if we didnt do anything productive, such as attacking,
                 // during the time we've been "stuck"? cuz if we found some good attacks

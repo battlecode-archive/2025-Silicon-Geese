@@ -25,6 +25,7 @@ public class Mopper {
         Comms.checkMessagesAndUpdateMemory(rc);
         RobotPlayer.scanRefillTower(rc);
         mopAttack(rc);
+        tryAttack(rc);
 
 
 
@@ -177,6 +178,7 @@ public class Mopper {
 
 
         }
+        tryAttack(rc);
     }
     //hasRuin returns true even with a tower
     private static boolean isRuin(RobotController rc, MapInfo mapInfo) {
