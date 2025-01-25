@@ -102,10 +102,12 @@ public class RobotPlayer {
             }
             if (rc.isMovementReady() && distance > 2) {
                 if (tryToSafelyMove){
-                    Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normalPathfindParams, true);
-                    Splasher.updateMovementReason(rc, Memory.nearbyRefillTowerLocation, "attRefill (safeMove)");
-                    refilling = true;
-                    return true;
+                    boolean bugNavResult = Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normalPathfindParams, true);
+                    if (bugNavResult) {
+                        Splasher.updateMovementReason(rc, Memory.nearbyRefillTowerLocation, "attRefill (safeMove)");
+                        refilling = true;
+                        return true;
+                    }
                 } else {
                     if (Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normalPathfindParams, false)){
                         Splasher.updateMovementReason(rc, Memory.nearbyRefillTowerLocation, "attRefill (NO SafeMove)");
