@@ -1,4 +1,4 @@
-package DONTUSE;
+package gen_o1;
 
 import battlecode.common.*;
 
@@ -16,8 +16,6 @@ public class Navigation {
     static MapLocation prevTarget = null; // previous target
     static FastSet visited = new FastSet();
     static char[] last8LocVisited = new char[12];
-
-
 
     public static void husseinWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
         // the american government has prevented me from using gaussians so snad
@@ -177,6 +175,21 @@ public class Navigation {
         }
 
         return true;
+    }
+
+    /** <important>READ!!!</important>
+     * A wrapper for <code>weightedBugNav</code> that updates some debug information <b>ON SUCCESS</b>
+     * (doesnt update any info if failed). IT WOULD BE BEST IF U GUYS COULD USE THIS FUNCTION INSTEAD
+     * OF WEIGHTEDBUGNAV, SINCE ITS HELPFUL FOR DEBUGGING.
+     */
+    public static boolean weightedBugNav_wrapper(RobotController rc, MapLocation target, PathfindParams pathfindParams, boolean avoidTowers, String reasonIfSuccess) throws GameActionException {
+        boolean bugNavResult = Navigation.weightedBugNav(rc, target, pathfindParams, avoidTowers);
+        if (bugNavResult) {
+            Debug.targetPassedIntoBugnav = target;
+            Debug.lastUpdated = rc.getRoundNum();
+            Debug.bugnavReason = reasonIfSuccess;
+        }
+        return bugNavResult;
     }
 
     static float getTileTypeCost(MapInfo tile, PathfindParams pathfindParams){

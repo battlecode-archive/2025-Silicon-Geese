@@ -1,4 +1,4 @@
-package DONTUSE;
+package gen_o1;
 
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
@@ -28,6 +28,7 @@ public class Comms {
                             msg.getBytes() & 0b111111
                     );
                     // System.out.println("GOT ASSIGNMENT! " + Memory.currentDuty);
+                    break;
 
                 // paint tower msgs
                 case PAINT_TOWER_GOSSIP:

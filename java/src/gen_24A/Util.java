@@ -1,8 +1,8 @@
-package DONTUSE;
+package gen_24A;
 
 import battlecode.common.*;
 
-import static DONTUSE.Global.GenericTowerType.*;
+import static gen_24A.Global.GenericTowerType.*;
 
 public class Util {
 

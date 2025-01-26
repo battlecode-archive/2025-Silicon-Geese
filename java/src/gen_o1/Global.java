@@ -1,4 +1,4 @@
-package DONTUSE;
+package gen_o1;
 
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;

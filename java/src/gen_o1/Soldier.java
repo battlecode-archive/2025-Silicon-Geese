@@ -1,4 +1,4 @@
-package DONTUSE;
+package gen_o1;
 
 import battlecode.common.*;
 
@@ -57,13 +57,12 @@ public class Soldier {
 
             //60% to go to opposite quadrant (most likely ememy towers)
             int ranInt = Global.rng.nextInt(100);
-            if (ranInt < 60){
+            if (ranInt < 50){
                 //Negative quadrant? Go to coord 0. Positive? Go to the other side
                 Navigation.wanderTarget = new MapLocation(cartX * -1 / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
                 //Use paint for attacking the tower
-                Global.roundsBeforeAttackingRandomEmpties = 2001;
             }
-            else if (ranInt < 75){
+            else if (ranInt < 70){
                 Navigation.wanderTarget = new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
             }
             else if (ranInt < 90){
@@ -115,7 +114,7 @@ public class Soldier {
 //        }
 
 
-        if (RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/4, 150, true)){
+        if (RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/10, 150, true)){
             return;
         }
 
