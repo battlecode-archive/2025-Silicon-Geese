@@ -14,4 +14,6 @@ public class Global {
         MONEY,
         DEFENSE
     }
+
+
 }

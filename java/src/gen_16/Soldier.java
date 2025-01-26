@@ -139,7 +139,7 @@ public class Soldier {
 
                 // if it didn't complete pattern, go to the center of it
                 if (!didComplete){
-                    NewNav.weightedBugNav(rc, closest, Global.DefaultTileWeights, false);
+                    NewNav.weightedBugNav(rc, closest, Global.DefaultTileWeights, true);
                 }
 
                 targetNonTowerTile = null;
@@ -148,7 +148,7 @@ public class Soldier {
 
             // other wise go to it  but check if attacked already, BECUZ THAT MEANS TOWERBUILDING ATTACKED ALREADY
             else if (rc.isActionReady()) {
-                if (!NewNav.weightedBugNav(rc, targetNonTowerTile.getMapLocation(), Global.DefaultTileWeights, false)){
+                if (!NewNav.weightedBugNav(rc, targetNonTowerTile.getMapLocation(), Global.DefaultTileWeights, true)){
                     targetNonTowerTile = null;
                     Navigation.lastLeftInBugNav = null;
 //                System.out.println("cant move towards empty tile");
@@ -186,21 +186,22 @@ public class Soldier {
         if (rc.isMovementReady() && assignedRuin == null) {
             rc.setIndicatorString("Wander Target " + Navigation.wanderTarget.x + " " + Navigation.wanderTarget.y);
             if (rc.getPaint() <= 5){
-                if (!Navigation.bugNavMopperScaredyCat(rc, Navigation.wanderTarget)) {
+                if (!NewNav.weightedBugNav(rc, Navigation.wanderTarget, Global.DefaultTileWeights, true)) {
                     Navigation.wanderTarget = null;
                     Navigation.lastLeftInBugNav = null;
                 }
             } else {
-                if (!Navigation.bugNavAvoidEnemy(rc, Navigation.wanderTarget)) {
+                if (!NewNav.weightedBugNav(rc, Navigation.wanderTarget, Global.DefaultTileWeights, true)) {
                     Navigation.wanderTarget = null;
                     Navigation.lastLeftInBugNav = null;
                 }
             }
 
+
         }
         // try to reach assigned tile if not already
         else if (rc.isMovementReady() && assignedRuin != null && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation())>8){
-            if (!NewNav.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.DefaultTileWeights, false)){
+            if (!NewNav.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.DefaultTileWeights, true)){
                 rc.setIndicatorString("cant reach assigned tile " + assignedRuin.getMapLocation().toString());
             }
         }
@@ -280,7 +281,7 @@ public class Soldier {
                 }
             }
 
-            NewNav.weightedBugNav(rc, Navigation.wanderTarget, Global.DefaultTileWeights, false);
+            NewNav.weightedBugNav(rc, Navigation.wanderTarget, Global.DefaultTileWeights, true);
 
             if (foundInitialEnemyTower){
                 if (RobotPlayer.canAttackSafely(rc, Navigation.wanderTarget)){
@@ -347,7 +348,8 @@ public class Soldier {
 
         if (rc.getNumberTowers() < 25) {
             if (rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation()) > GameConstants.BUILD_TOWER_RADIUS_SQUARED && rc.senseNearbyRobots(assignedRuin.getMapLocation(), GameConstants.BUILD_TOWER_RADIUS_SQUARED, rc.getTeam()).length < 1){
-                Navigation.bugNavAvoidEnemy(rc, assignedRuin.getMapLocation());
+                //Navigation.bugNavAvoidEnemy(rc, assignedRuin.getMapLocation());
+                NewNav.weightedBugNav(rc, assignedRuin.getMapLocation(), Global.DefaultTileWeights, true);
             }
             else {
                 switch (towerType){
@@ -404,7 +406,7 @@ public class Soldier {
             }
 
 
-            if (farthestRuinTile == null && tooFarRuinTile != null && NewNav.weightedBugNav(rc, tooFarRuinTile.getMapLocation(), Global.DefaultTileWeights, false)){
+            if (farthestRuinTile == null && tooFarRuinTile != null && NewNav.weightedBugNav(rc, tooFarRuinTile.getMapLocation(), Global.DefaultTileWeights, true)){
                 // toofartowertile we can't attack yet so try to move there
                 Global.GenericTowerType toweryType = towerTypeRn;
                 MapLocation colorMark = assignedRuin.getMapLocation().add(Direction.EAST);

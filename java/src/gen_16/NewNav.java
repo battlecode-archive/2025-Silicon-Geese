@@ -151,11 +151,15 @@ public class NewNav {
         //THIS part scans surrounding 8 tiles to find one with the lowest 'cost' (closest to target & highest weight)
         for(int j = 8; j-- > 0;){
             MapLocation newLocation = myLoc.add(tempDir);
-            double weight = weights[tileToWeightIndex(rc.senseMapInfo(newLocation))]; //higher weight = better
+
 
             // ignore walls and tiles outside map
-            if(!rc.onTheMap(newLocation))
+            if(!rc.onTheMap(newLocation)) {
+                tempDir = tempDir.rotateRight();
                 continue;
+            }
+
+            double weight = weights[tileToWeightIndex(rc.senseMapInfo(newLocation))]; //higher weight = better
             int dist = target.distanceSquaredTo(newLocation);
 
             boolean enemyTower = false;
