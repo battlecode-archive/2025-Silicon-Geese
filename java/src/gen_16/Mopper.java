@@ -10,23 +10,70 @@ public class Mopper {
     static MapInfo assignedNonTowerTile;
     static MapInfo safeTile;
 
+    static int[] swingCheck = new int[4];
+
     public static void runMopper(RobotController rc) throws GameActionException {
-        // shitty mopper refill?
-        RobotInfo[] ris = rc.senseNearbyRobots(2);
-        for (RobotInfo ri : ris){
-            if (ri.getType() == UnitType.SOLDIER){
-                int transferAmount = Math.min(rc.getPaint()-15, ri.getType().paintCapacity-ri.getPaintAmount());
-                if (transferAmount > 0){
-                    if (rc.canTransferPaint(ri.getLocation(), transferAmount)){
-                        rc.transferPaint(ri.getLocation(), transferAmount);
+        Comms.checkMessagesAndUpdateMemory(rc);
+        RobotPlayer.scanRefillTower(rc);
+
+
+        if (rc.isActionReady()){
+            // attack!
+            // iterate through directions?
+            // radius sqrt(7) so that basically 5x5 without the corners
+            RobotInfo[] swingables = rc.senseNearbyRobots(7, rc.getTeam().opponent());
+            int swingableLength = swingables.length;
+            for (int i = swingableLength; --i >= 0;){
+                if (swingables[i].getType().isTowerType()) continue;
+                if (swingables[i].getLocation().x > rc.getLocation().x){
+                    swingCheck[1]++; // right side
+                } else if (swingables[i].getLocation().x < rc.getLocation().x){
+                    swingCheck[3]++; // left side
+                }
+
+                if (swingables[i].getLocation().y > rc.getLocation().y){
+                    swingCheck[0]++; // above
+                } else if (swingables[i].getLocation().y < rc.getLocation().y){
+                    swingCheck[2]++; // below
+                }
+            }
+            int maxIndex = 3;
+            for (int i = 3; --i>=0;){
+                if (swingCheck[i] > swingCheck[maxIndex]){
+                    maxIndex = i;
+                }
+            }
+//            if (swingCheck[maxIndex] <= 0) maxIndex = 10; // make it out of bounds so that we don't try to attack
+
+            // only worth if there is more one robot
+            if (swingCheck[maxIndex]> Global.robotSwingThreshold){
+                rc.setIndicatorString("about to swing!");
+                if (rc.canMopSwing(Global.directions[maxIndex*2])){
+                    rc.mopSwing(Global.directions[maxIndex*2]);
+                    rc.setIndicatorString("swung!");
+                } else {
+                    for (int i = 4; --i>=0;){
+                        if (swingCheck[i] > Global.robotSwingThreshold && rc.canMopSwing(Global.directions[i*2])) {
+                            rc.mopSwing(Global.directions[i*2]);
+                            rc.setIndicatorString("swung!");
+                            break;
+                        }
                     }
                 }
             }
+
+            swingCheck[0] = 0; swingCheck[1] = 0; swingCheck[2] = 0; swingCheck[3] = 0;
         }
 
-        if(RobotPlayer.attemptRefill(rc, true)){
+
+
+
+        if(RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity/5, (int) (rc.getType().paintCapacity/2.5),  true)){
             return;
         };
+
+
+
 
         if (rc.isMovementReady()) {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
@@ -46,10 +93,12 @@ public class Mopper {
             }
 
 
-            boolean overrideFoundTile= false;
+            boolean overrideFoundTile = false;
             boolean foundTile = false;
 
-            ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+            RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+
+
 
             for (MapInfo mapInfo : mapInfos) {
                 if (mapInfo.getPaint().isAlly()) {
@@ -80,7 +129,7 @@ public class Mopper {
                             }
                         }
 
-                        if (tempTile != null && !enemyTower && mapInfo.getPaint() != PaintType.EMPTY && mapInfo.getPaint().isEnemy() && !mapInfo.hasRuin() && mapInfo.isPassable() && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(tempTile.getMapLocation())){
+                        if (tempTile != null && !enemyTower && mapInfo.getPaint().isEnemy() && rc.getLocation().distanceSquaredTo(mapInfo.getMapLocation()) < rc.getLocation().distanceSquaredTo(tempTile.getMapLocation())){
                             tempTile = mapInfo;
                             foundTile = true;
                         } else if (tempTile == null) {
@@ -97,7 +146,7 @@ public class Mopper {
             }
 
             if (assignedNonTowerTile != null){
-                rc.setIndicatorString("NonTowerTile " + assignedNonTowerTile.getMapLocation());
+//                rc.setIndicatorString("NonTowerTile " + assignedNonTowerTile.getMapLocation());
             }
 
 
@@ -112,15 +161,15 @@ public class Mopper {
                     assignedNonTowerTile = null;
                     Navigation.lastLeftInBugNav = null;
                 } else {
-                    rc.setIndicatorString("line 105");
+//                    rc.setIndicatorString("line 105");
                 }
             } else if (assignedNonTowerTile != null && safeTile != null && rc.getLocation().distanceSquaredTo(safeTile.getMapLocation()) >= 1) {
-                if (!NewNav.weightedBugNav(rc, safeTile.getMapLocation(), Global.DefaultTileWeights, false)) {
+                if (!Navigation.bugNav(rc, safeTile.getMapLocation())) {
 //                    rc.setIndicatorString("safetile " + safeTile.toString());
                     safeTile = null;
                     Navigation.lastLeftInBugNav = null;
                 } else {
-                    rc.setIndicatorString("line 110");
+//                    rc.setIndicatorString("line 110");
                 }
             }
 
@@ -133,12 +182,13 @@ public class Mopper {
 
                 if (rc.canSenseLocation(assignedNonTowerTile.getMapLocation()) && rc.canSenseLocation(rc.getLocation().add(dir))){
                     if(rc.senseMapInfo(rc.getLocation().add(dir)).getPaint().isAlly()) {
-                        if(!Navigation.bugNavMopperScaredyCat(rc, assignedNonTowerTile.getMapLocation())){
+                        // don't move into it immediately?
+                        if(rc.isActionReady() && !Navigation.bugNavMopperScaredyCat(rc, assignedNonTowerTile.getMapLocation())){
 //                            rc.setIndicatorString("line 122");
                             assignedNonTowerTile = null;
                             Navigation.lastLeftInBugNav = null;
                         } else {
-                            rc.setIndicatorString("line 125");
+//                            rc.setIndicatorString("line 125");
                         }
                     }
                 } else {
@@ -149,7 +199,7 @@ public class Mopper {
 
 
             else {
-                Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()<30 ? 3 : 7, rc.getMapHeight()<30 ? 3 : 7);
+                Navigation.biasedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
                 Direction dir = rc.getLocation().directionTo(Navigation.wanderTarget);
                 if (rc.canSenseLocation(rc.getLocation().add(dir))) {
                     if (!Navigation.bugNavMopperScaredyCat(rc, Navigation.wanderTarget)){
@@ -177,7 +227,30 @@ public class Mopper {
                 }
             }
 
-            RobotPlayer.scanRefillTower(rc);
+
+            // at the end cuz i dont want to prioritize action on this
+            // crappy mopper refill?
+            ris = rc.senseNearbyRobots(-1, rc.getTeam());
+            for (RobotInfo ri : ris){
+                if (ri.getType().isRobotType()){
+                    if (ri.getType() == UnitType.MOPPER){
+                        int transferAmount = rc.getPaint() - (rc.getPaint() + ri.getPaintAmount()) / 2;
+                        if (rc.getPaint() > ri.getPaintAmount() && rc.canTransferPaint(ri.getLocation(), transferAmount)){
+                            rc.transferPaint(ri.getLocation(), transferAmount);
+                        }
+                    }
+                    else {
+                        int transferAmount = Math.min(rc.getPaint()-30, ri.getType().paintCapacity-ri.getPaintAmount());
+                        if (transferAmount > 20){
+                            if (rc.canTransferPaint(ri.getLocation(), transferAmount)){
+                                rc.transferPaint(ri.getLocation(), transferAmount);
+                            }
+                        }
+                    }
+                }
+            }
+
+
         }
     }
 

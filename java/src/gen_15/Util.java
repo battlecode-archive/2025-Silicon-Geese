@@ -89,10 +89,10 @@ public class Util {
 //
 //        prevNumberOfChips = chips;
 
-        if (rc.getNumberTowers() == 3) return PAINT;
+        if (rc.getNumberTowers() == 4) return PAINT;
 //        if (rc.getNumberTowers() == 4) return PAINT;
-        if (rc.getNumberTowers() == 9) return PAINT;
-        if (rc.getNumberTowers() == 15) return PAINT;
+        if (rc.getNumberTowers() == 8) return PAINT;
+        if (rc.getNumberTowers() == 13) return PAINT;
 
 
 //        if (rc.getNumberTowers() > 6) return PAINT;
@@ -137,6 +137,7 @@ public class Util {
             case ENEMY_PRIMARY, ENEMY_SECONDARY: return TileType.ENEMY_COLOR;
             default: break;
         }
+
 
         // should be an unpaintable tile here
         if (mi.hasRuin()) {
@@ -245,19 +246,5 @@ public class Util {
         };
     }
 
-
-    public static MapLocation srp(RobotController rc, MapInfo[] mapInfos) throws GameActionException{
-        // not == 0 because we're cool and totally don't copy other teams :]
-        if ((rc.getLocation().x + rc.getLocation().y) % 2 == 1){
-            for (MapInfo mi : mapInfos){
-                if (mi.hasRuin() || mi.isWall() ) break;
-            }
-
-            // if you made it here i think ur gay - i mean there should be a valid center brutha
-            return rc.getLocation();
-        }
-
-        return null;
-    }
 
 }

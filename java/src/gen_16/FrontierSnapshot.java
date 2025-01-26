@@ -1,12 +1,14 @@
 package gen_16;
 
-import battlecode.common.MapLocation;
-import battlecode.common.Message;
-import battlecode.common.RobotController;
+import battlecode.common.*;
 
 public class FrontierSnapshot {
 
     public static final int ROUNDS_TILL_EXPIRATION = 50;
+    /** how high the eval of a FrontierReportMessage needs to be for the tower
+     * to evan attempt to broadcast it (bad messages are counterproductive, prob
+     * just lead robots to go somewhere useless */
+    static final int GOOD_MESSAGE_EVAL_THRESHOLD = 25;
 
     public int rawContent;
 
@@ -27,7 +29,58 @@ public class FrontierSnapshot {
     /** Create a new CustomMessage wrapper from a Message obj */
     public FrontierSnapshot(Message rawMessage, int currRoundNum) {
         this.rawMessage = rawMessage;
+        this.rawContent = rawMessage.getBytes();
         snapshotCreationRoundNum = currRoundNum - (rawMessage.getBytes() & 0b1111111); // last couple bytes reserved for age
+    }
+
+    public static int generate(RobotController rc, MapLocation intendedRetreatTowerLoc) throws GameActionException {
+        int msg = MessageType.generateBlankMessage(MessageType.FRONTIER_SNAPSHOT);
+
+        int numEnemyTilesSpotted = 0;
+
+        MapLocation intendedRetreatSpot = intendedRetreatTowerLoc == null? rc.getLocation() : intendedRetreatTowerLoc;
+
+        // keep track of the farthest tile from our intended retreat spot.
+        // this lets us give more useful info to receivers of our msg
+        // (if the closest enemy tile gets patched up by the time backup arrives,
+        // then the backup guys will prob get lost again. however if we pick a
+        // far tile, then the backup guys will either stop to fight if the frontier
+        // has pushed closer, or go just a bit farther to find the frontier instead
+        // of getting lost again
+        MapLocation farthestEnemyTile = null;
+        int farthestEnemyTileDist = Integer.MIN_VALUE;
+
+        for (MapInfo mi : Surroundings.rawSensedSurroundings) {
+            if (mi.getPaint().isEnemy()) {
+                int sqDist = mi.getMapLocation().distanceSquaredTo(intendedRetreatSpot);
+                if (sqDist > farthestEnemyTileDist) {
+                    farthestEnemyTileDist = sqDist;
+                    farthestEnemyTile = mi.getMapLocation();
+                }
+                numEnemyTilesSpotted++;
+            }
+        }
+
+        // if no enemy tiles then this snapshot isnt even worth sending lmao
+        // checking farthestTile == null just removes a nullPtrException warning (intelliJ stupod)
+        if (numEnemyTilesSpotted == 0 || farthestEnemyTile == null) {
+            return MessageType.generateBlankMessage(MessageType.NULL_MESSAGE);
+        }
+
+        // encoding location (12 bits)
+        msg |= farthestEnemyTile.x << 24;
+        msg |= farthestEnemyTile.y << 18;
+
+        int numEnemyRobotsSpotted = rc.senseNearbyRobots(-1, rc.getTeam().opponent()).length;
+
+        // max out at 6 bits so they dont corrupt location data
+        numEnemyTilesSpotted = Math.min(numEnemyTilesSpotted, 63);
+        numEnemyRobotsSpotted = Math.min(numEnemyRobotsSpotted, 63);
+
+        msg |= numEnemyTilesSpotted << 12;
+        msg |= numEnemyRobotsSpotted << 6;
+
+        return msg;
     }
 
     /**
@@ -54,25 +107,18 @@ public class FrontierSnapshot {
      * respondents should be attempting to go to.
      */
     public MapLocation getTargetLocation() {
-        int xpos = (this.getRawContent() & 0b01111110000000000000000000000000) >>> 25;
-        int ypos = (this.getRawContent() & 0b00000001111110000000000000000000) >>> 19;
-
-        return new MapLocation(xpos, ypos);
+        return new MapLocation(
+                (this.getRawContent() & 0b00_111111_000000_000000_000000_000000) >>> 24,
+                (this.getRawContent() & 0b00_000000_111111_000000_000000_000000) >>> 18
+        );
     }
 
     public int getNumEnemyTilesSpotted() {
-        return (this.getRawContent() & 0b00000000000001111110000000000000) >>> 13;
-    }
-    public int getNumEnemyRobotsSpotted() {
-        return (this.getRawContent() & 0b00000000000000000001111110000000) >>> 7;
+        return (this.getRawContent() & 0b00_000000_000000_111111_000000_000000) >>> 12;
     }
 
-    /**
-     * get the raw .getRound() data from the battleCode Message object (i think #rounds since the message was actually
-     * sent from the robot to a tower)
-     */
-    public int getRoundSentFromRobot() {
-        return this.rawMessage.getRound();
+    public int getNumEnemyRobotsSpotted() {
+        return (this.getRawContent() & 0b00_000000_000000_000000_111111_000000) >>> 6;
     }
 
     /**
@@ -142,12 +188,12 @@ public class FrontierSnapshot {
     }
 
     /** Updates the byte of the message with the new value as of the curr round;
-     * as a reminder the last 7 bits store HOW LONG AGO the msg was created.
+     * as a reminder the last 6 bits store HOW LONG AGO the msg was created.
      * CALL THIS BEFORE SENDING THE MESSAGE!!!!!!! */
     public void updateAge(int currRoundNum) {
-        // and-ing w/ 0b1111111 is just a safeguard to prevent corruption of the higher bits
-        // in case some dumbo does this on a long expired message (where age is > 127 and cant
-        // be stored in just the last 7 bits, and it overflows to the next couple bits)
-        this.rawContent |= ((currRoundNum - this.snapshotCreationRoundNum) & 0b1111111);
+        // and-ing w/ 0b111111 is just a safeguard to prevent corruption of the higher bits
+        // in case some dumbo does this on a long expired message (where age is > 63 and cant
+        // be stored in just the last 6 bits, and it overflows to the next couple bits)
+        this.rawContent |= ((currRoundNum - this.snapshotCreationRoundNum) & 0b111111);
     }
 }

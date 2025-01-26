@@ -1,14 +1,6 @@
-# Battlecode 2025 Scaffold
+# silicon geese battlecode 2025
 
-This is the Battlecode 2025 scaffold, containing starter code and useful scripts for running and compiling your bot.
+team motto reminder: 
+#### WE HEREBY SWEAR BY LIFE AND BLOOD THAT, FROM DUSK TO DAWN, THROUGH LIFE AND DEATH, WE WILL LOCK IN WITH ALL OUR HUMANLY STRENGTH. WE DIVE DEEP INTO THE RESERVOIRS OF DIVINE WILLPOWER. WE WILL TOPPLE THE COMPETITION AS A THUNDERSTORM BLAZES THROUGH LAND, WHILE THE UNIVERSE SINGS OUR TRIUMPHANT BALLAD. WE WILL SHINE WITH THE ENERGY OF A MYRIAD SUNS AND BRING DEVASTATION TO REALM OF THE BATTLECODERS.
 
-**We are using a rewritten version of the client this year, so please let teh devs know 
-if you encounter any issues or have any feedback!**
-
-### Project Structure
-
-- `java/`
-   Scaffold for the Java engine. If Java is your preferred language, please use this 
-   subdirectory and follow the README file included there.
-- `python/`
-   Scaffold for the Python engine. If Python is your preferred language, please use this subdirectory and follow the README file included there.
+![image](https://github.com/user-attachments/assets/0d567a57-db1a-4b06-896b-ea67e730e0c0)

@@ -193,7 +193,7 @@ public class Tower {
 
         // broadcast best message, only if its actually good
         if (bestMessage != null) {
-            System.out.println("twr@" + rc.getLocation() + ": broadcast " + bestMessage + " (eval: " + bestMessageEval + ")");
+            // System.out.println("twr@" + rc.getLocation() + ": broadcast " + bestMessage + " (eval: " + bestMessageEval + ")");
             for (RobotInfo ri : nearbyRobots) {
                 if (ri.getID() != bestMessage.getSenderID() && rc.canSendMessage(ri.getLocation())) {
                     rc.sendMessage(ri.getLocation(), bestMessage.getRawContent());

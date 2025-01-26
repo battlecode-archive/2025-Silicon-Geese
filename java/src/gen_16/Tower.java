@@ -4,9 +4,7 @@ import battlecode.common.*;
 
 import static gen_16.Global.GenericTowerType.MONEY;
 
-
 public class Tower {
-
     static int spawnCounter = 0; // number of times this tower has spawned something
 
     static Direction nextSpawnDir;
@@ -14,9 +12,12 @@ public class Tower {
     static boolean rightSide = false;
     static boolean topSide = false;
 
-    // what if we just implement a custom hash function that just uses the id lmao
-    // too lazg to implement probing as of now tho
-    static SBSet recentMessageSenders = new SBSet();
+    static int nextRobotType = 0;
+
+
+    static FastSet recentMessageSenders = new FastSet();
+    public static MapLocation savedNearbyPaintTower;
+
 
     public static void initTower(RobotController rc){
 
@@ -53,11 +54,17 @@ public class Tower {
     }
 
     public static void runTower(RobotController rc) throws GameActionException{
+        // if tower itself is a paint, then `savedNearbyPaintTower` should be itself lol
+        if (Util.getGenericTowerType(rc) == Global.GenericTowerType.PAINT) {
+            savedNearbyPaintTower = rc.getLocation();
+        }
 
         handleComms(rc);
 
+        rc.setIndicatorString("savedPaintTwr: " + savedNearbyPaintTower);
+
+
         // pick open place
-        // COW POWER SPAWN PLACEMENT?
         if (rc.getRoundNum() % 2 == 0){
             nextSpawnDir = nextSpawnDir.rotateRight().rotateRight();
             nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
@@ -79,56 +86,7 @@ public class Tower {
             System.out.println("No build robot location");
 
 
-        // Pick a random robot type to build.
-        if (rc.getRoundNum() < 8 && nextSpawnLoc != null) {
-            int nextRobotType = 0;
-            if (rc.getMapHeight()*rc.getMapWidth()<3000){
-                nextRobotType = spawnCounter % 3;
-            } else {
-                nextRobotType = spawnCounter % 2;
-            }
-
-
-            if ((nextRobotType == 1 || nextRobotType == 0) && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)){
-                rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
-                // System.out.println("BUILT A SOLDIER");
-                spawnCounter += 1;
-            }
-            else if ((nextRobotType == 2) && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
-                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
-                // System.out.println("BUILT A SPLASHER");
-                spawnCounter += 1;
-            }
-        } else if (nextSpawnLoc != null){
-            boolean checkForMoney = (rc.getChips() > UnitType.LEVEL_ONE_PAINT_TOWER.moneyCost + 100);
-//            boolean checkForMoney = true;
-
-            if (rc.getMapWidth()*rc.getMapHeight()>=3000 && rc.getRoundNum() < 125){
-                if (checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
-                    // assign random initial direction
-                    rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
-                    // System.out.println("BUILT A SOLDIER");
-                    spawnCounter += 1;
-                }
-            }
-
-            int nextRobotType = spawnCounter % 5;
-            if ((nextRobotType == 0 || nextRobotType == 2) && checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
-                // assign random initial direction
-                rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
-                // System.out.println("BUILT A SOLDIER");
-                spawnCounter += 1;
-            } else if ((nextRobotType == 1) && checkForMoney && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
-                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
-                // System.out.println("BUILT A MOPPER");
-                spawnCounter += 1;
-            } else if ((nextRobotType == 3 || nextRobotType == 4) && rc.canBuildRobot(UnitType.SPLASHER, nextSpawnLoc)) {
-                rc.buildRobot(UnitType.SPLASHER, nextSpawnLoc);
-                // System.out.println("BUILT A SPLASHER");
-                spawnCounter += 1;
-            }
-        }
-
+       if (rc.getPaint() > 100) attemptBuild(rc);
 
 //        disintegrateIfUseless(rc);
         upgradeTower(rc);
@@ -164,7 +122,7 @@ public class Tower {
             recentMessageSenders.clear(); // very dumb way but idfc
         }
 
-        RobotInfo[] nearbyRobots = rc.senseNearbyRobots(-1, rc.getTeam());
+        RobotInfo[] nearbyAllies = rc.senseNearbyRobots(-1, rc.getTeam());
 
         // check for msgs
         // towers arent using much bytecode so idc yet
@@ -176,27 +134,64 @@ public class Tower {
 
         Message[] recentMsgs = rc.readMessages(-1);
         for (Message msg : recentMsgs) {
+
             // ignore ones weve already done
             if (!recentMessageSenders.containsInt(msg.getSenderID())) {
                 recentMessageSenders.addInt(msg.getSenderID());
-                // only care abt valid, non-repeat (as far as we can tell) messages
-                FrontierSnapshot wrappedMsg = new FrontierSnapshot(msg, rc.getRoundNum());
-                // broadcast to all nearby robots IF the eval is high enough
-                int msgEval = wrappedMsg.getEvalForResponder(rc);
-                // System.out.println("^ message eval: " + Comms.evaluateWorth(rc, wrappedMsg));
-                if (msgEval > bestMessageEval) {
-                    bestMessageEval = msgEval;
-                    bestMessage = wrappedMsg;
+
+                switch (MessageType.decodeMessageType(msg.getBytes())) {
+                    case FRONTIER_SNAPSHOT:
+                        // only care abt valid, non-repeat (as far as we can tell) messages
+                        FrontierSnapshot wrappedMsg = new FrontierSnapshot(msg, rc.getRoundNum());
+                        // broadcast to all nearby robots IF the eval is high enough
+                        int msgEval = wrappedMsg.getEvalForResponder(rc);
+                        // System.out.println("^ message eval: " + Comms.evaluateWorth(rc, wrappedMsg));
+                        if (msgEval > bestMessageEval) {
+                            bestMessageEval = msgEval;
+                            bestMessage = wrappedMsg;
+                        }
+                        break;
+
+                    case PAINT_TOWER_GOSSIP:
+
+                        // idc!!!! i am already a paint tower!!!! dont ignore meeee!!!
+                        if (Util.getGenericTowerType(rc) == Global.GenericTowerType.PAINT) {
+                            break;
+                        }
+
+                        MapLocation newLocation = PaintTowerGossip.decodePaintTowerLocation(msg.getBytes());
+
+                        // System.out.println("MONEY RECVED PAINT TOWER GOSSIP " + newLocation);
+
+                        // if no saved paint tower, or new one is better:
+                        if (
+                                savedNearbyPaintTower == null ||
+                                        (rc.getLocation().distanceSquaredTo(newLocation) < rc.getLocation().distanceSquaredTo(savedNearbyPaintTower))) {
+                            savedNearbyPaintTower = newLocation;
+                        }
+                        break;
                 }
             }
         }
 
         // broadcast best message, only if its actually good
         if (bestMessage != null) {
-            System.out.println("twr@" + rc.getLocation() + ": broadcast " + bestMessage + " (eval: " + bestMessageEval + ")");
-            for (RobotInfo ri : nearbyRobots) {
+            // System.out.println("twr@" + rc.getLocation() + ": broadcast " + bestMessage + " (eval: " + bestMessageEval + ")");
+
+            for (RobotInfo ri : nearbyAllies) {
                 if (ri.getID() != bestMessage.getSenderID() && rc.canSendMessage(ri.getLocation())) {
                     rc.sendMessage(ri.getLocation(), bestMessage.getRawContent());
+                }
+            }
+        }
+
+        // gossip about paint towers
+        if (savedNearbyPaintTower != null & rc.canBroadcastMessage()) {
+            int paintTowerGossipMsg = PaintTowerGossip.generate(savedNearbyPaintTower);
+            rc.broadcastMessage(paintTowerGossipMsg);
+            for (RobotInfo ri : nearbyAllies) {
+                if (rc.canSendMessage(ri.getLocation())) {
+                    rc.sendMessage(ri.getLocation(), paintTowerGossipMsg);
                 }
             }
         }
@@ -209,22 +204,81 @@ public class Tower {
         }
     }
 
+    static void attemptBuild(RobotController rc) throws GameActionException {
+        // Pick a random robot type to build.
+        if (rc.getRoundNum() < 8 && nextSpawnLoc != null) {
+            if (rc.getMapHeight()*rc.getMapWidth()<3000){
+                nextRobotType = spawnCounter % 3;
+            } else {
+                nextRobotType = spawnCounter % 2;
+            }
+
+
+            if ((nextRobotType == 1 || nextRobotType == 0) && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)){
+                rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
+                // System.out.println("BUILT A SOLDIER");
+                spawnCounter += 1;
+            }
+            else if ((nextRobotType == 2) && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
+                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
+                // System.out.println("BUILT A SPLASHER");
+                spawnCounter += 1;
+            }
+        } else if (nextSpawnLoc != null){
+            boolean checkForMoney = (rc.getChips() > 1100);
+//            boolean checkForMoney = true;
+
+//            if (rc.getMapWidth()*rc.getMapHeight()>=3000 && rc.getRoundNum() < 125){
+//                if (checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
+//                    // assign random initial direction
+//                    rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
+//                    System.out.println("BUILT A SOLDIER");
+//                    spawnCounter += 1;
+//                }
+//            }
+
+            int nextRobotType;
+            if (rc.getType() == UnitType.LEVEL_TWO_PAINT_TOWER || rc.getType() == UnitType.LEVEL_THREE_PAINT_TOWER){
+                nextRobotType = spawnCounter % 3;
+            } else {
+                nextRobotType = spawnCounter % 2;
+            }
+
+            if ((nextRobotType == 0) && checkForMoney && rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)) {
+                // assign random initial direction
+                rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
+                // System.out.println("BUILT A SOLDIER");
+                spawnCounter += 1;
+            } else if ((nextRobotType == 1) && checkForMoney && rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc)) {
+                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
+                // System.out.println("BUILT A MOPPER");
+                spawnCounter += 1;
+            } else if ((nextRobotType == 2) && checkForMoney && rc.canBuildRobot(UnitType.SPLASHER, nextSpawnLoc)) {
+                rc.buildRobot(UnitType.SPLASHER, nextSpawnLoc);
+                // System.out.println("BUILT A SPLASHER");
+                spawnCounter += 1;
+            }
+        }
+    }
+
     static void upgradeTower(RobotController rc) throws GameActionException{
 
         if (rc.getType() == UnitType.LEVEL_ONE_PAINT_TOWER){ // try to favor upgrading paint first
+            if (rc.getChips() > 2500 && rc.canUpgradeTower(rc.getLocation())){
+                rc.upgradeTower(rc.getLocation());
+                nextRobotType = 2;
+            }
+        } else if (rc.getType() == UnitType.LEVEL_ONE_MONEY_TOWER){
             if (rc.getChips() > 3000 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
             }
-        } else if (rc.getType() == UnitType.LEVEL_ONE_MONEY_TOWER){
+        } else if (rc.getType() == UnitType.LEVEL_TWO_PAINT_TOWER){
             if (rc.getChips() > 5000 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
-            }
-        } else if (rc.getType() == UnitType.LEVEL_TWO_PAINT_TOWER){
-            if (rc.getChips() > 10000 && rc.canUpgradeTower(rc.getLocation())){
-                rc.upgradeTower(rc.getLocation());
+                nextRobotType = 2;
             }
         } else if (rc.getType() == UnitType.LEVEL_TWO_MONEY_TOWER){
-            if (rc.getChips() > 10000 && rc.canUpgradeTower(rc.getLocation())){
+            if (rc.getChips() > 6000 && rc.canUpgradeTower(rc.getLocation())){
                 rc.upgradeTower(rc.getLocation());
             }
         }

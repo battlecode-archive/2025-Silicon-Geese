@@ -6,6 +6,9 @@ import static gen_16.Global.GenericTowerType.*;
 
 public class Util {
 
+    static int prevNumberOfChips = 0;
+    static int chipRate = 0;
+
     // 0, 0 is topleft
     static boolean[][] moneyPattern = {
             {false, true, true, true, false},
@@ -32,11 +35,11 @@ public class Util {
     };
 
     static boolean[][] resourcePattern = {
-            {true, false, true, false, true},
-            {false, true, false, true, false},
-            {true, false, false, true, false},
-            {false, true, false, true, false},
-            {true, false, true, false, true}
+            {true, true, false, true, true},
+            {true, false, false, false, true},
+            {false, false, true, false, false},
+            {true, false, false, false, true},
+            {true, true, false, true, true}
     };
 
     public static boolean getTowerPatternColor (MapInfo ruin, MapInfo tile, Global.GenericTowerType towerType){
@@ -79,9 +82,22 @@ public class Util {
 //            return DEFENSE;
 //        }
 
-        // top ten macro strategy
-        // well... at least in the US rn
-        if (rc.getNumberTowers() == 3) return PAINT;
+//        int chips = rc.getChips();
+//
+//        chipRate = Math.max(chips - prevNumberOfChips, 0);
+//        System.out.println("ChipRateRatio " + chipRate/rc.getNumberTowers());
+//
+//        prevNumberOfChips = chips;
+
+        // ya i know its mod 4 == 0
+        if (rc.getNumberTowers() == 4) return PAINT;
+        if (rc.getNumberTowers() == 7) return PAINT;
+        if (rc.getNumberTowers() == 12) return PAINT;
+        if (rc.getNumberTowers() == 16) return PAINT;
+        if (rc.getNumberTowers() == 20) return PAINT;
+
+
+//        if (rc.getNumberTowers() > 6) return PAINT;
         else return MONEY;
 
     }
@@ -124,6 +140,7 @@ public class Util {
             default: break;
         }
 
+
         // should be an unpaintable tile here
         if (mi.hasRuin()) {
             RobotInfo ri = rc.senseRobotAtLocation(ml);
@@ -131,17 +148,7 @@ public class Util {
                 return TileType.RUIN;
             }
 
-            // code reaches here -> must be a tower
-            // sense nearby robots on our team.
-            // if none of them are at `ml`, then we know its an enemy tower
-            // vice versa for our towers
-            RobotInfo[] nearbyAllyRobots = rc.senseNearbyRobots(20, rc.getTeam());
-            for (RobotInfo r : nearbyAllyRobots) {
-                if (r.getLocation().equals(ml)) {
-                    return TileType.ALLY_TOWER;
-                }
-            }
-            return TileType.ENEMY_TOWER;
+            return (ri.getTeam() == rc.getTeam())? TileType.ALLY_TOWER : TileType.ENEMY_TOWER;
         }
 
         // only other possible option
@@ -153,13 +160,10 @@ public class Util {
      * (in order to properly build perfectly optimal SRPs)
      * This will always produce the same color given the same coordinates no matter what.
      */
-    public static boolean getSRPPaintColor( MapLocation tile) throws GameActionException{
-        // special center-square case: return false (primary)
-        if (remEuclid(tile.x + 3 * tile.y, 10) == 6) {
-            return false;
-        }
-
-        return (tile.x + tile.y) % 2 == 0; // sum is odd (sum%2=1): return primary(false)
+    public static boolean getSRPPaintColor(MapLocation tile, MapLocation center) throws GameActionException{
+        MapLocation relLoc = tile.translate(-center.x, -center.y);
+        if (relLoc.x < -2 || relLoc.x > 2 || relLoc.y < -2 || relLoc.y > 2) return false;
+        return resourcePattern[2 - relLoc.y][relLoc.x + 2];
     }
 
 
@@ -172,7 +176,7 @@ public class Util {
      * Returns true if this `tile` is the center of an SRP pattern.
      */
     public static boolean isSRPCenter(MapLocation tile) {
-        return remEuclid(tile.x + 3 * tile.y, 10) == 6;
+        return remEuclid(tile.x, 4) == 2 && remEuclid(tile.y, 4) == 2;
     }
 
     /**
@@ -234,19 +238,15 @@ public class Util {
         };
     }
 
-
-    public static MapLocation srpFinder3000(RobotController rc, MapInfo[] mapInfos) throws GameActionException{
-        // not == 0 because we're cool and totally don't copy other teams :]
-        if ((rc.getLocation().x + rc.getLocation().y) % 2 == 1){
-            for (MapInfo mi : mapInfos){
-                if (mi.hasRuin() || mi.isWall() ) break;
-            }
-
-            // if you made it here i think ur gay - i mean there should be a valid center brutha
-            return rc.getLocation();
-        }
-
-        return null;
+    /**
+     * Returns true if it appears that the ruin at this location has some of its requirements
+     * filled in with ally paint. This only checks the cloest square from the ruin to us.
+     * ALso, assumes <code>ruin</code> is a valid MapLocation that we can see.
+     */
+    public static boolean isRuinClaimed(RobotController rc, MapLocation ruin) throws GameActionException {
+        MapLocation closestTile = ruin.add(ruin.directionTo(rc.getLocation()));
+        return rc.senseMapInfo(closestTile).getPaint().isAlly() || rc.senseRobotAtLocation(ruin) != null;
     }
+
 
 }

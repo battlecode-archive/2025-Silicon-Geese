@@ -35,10 +35,10 @@ public class Surroundings {
 
         for (int i = mis.length; --i >= 0;) {
             cachedSurroundings[
-                40
-                - 9*(mis[i].getMapLocation().y - currLocation.y)
-                + mis[i].getMapLocation().x - currLocation.x
-            ] = mis[i];
+                    40
+                            - 9*(mis[i].getMapLocation().y - currLocation.y)
+                            + mis[i].getMapLocation().x - currLocation.x
+                    ] = mis[i];
         }
 
         lastRoundCached = rc.getRoundNum();

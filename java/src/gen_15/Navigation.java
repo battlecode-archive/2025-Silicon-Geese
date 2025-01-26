@@ -10,22 +10,6 @@ public class Navigation {
 
     public static final int maxRotations = 3;
 
-    // last 8 positions for epic gaming bugnav
-    static MapLocation[] prevPositions = new MapLocation[8];
-
-    public static void resetPrevPositions(){
-        for (int i = 8; --i >= 0;){
-            prevPositions[i] = null;
-        }
-    }
-
-    public static void pushPrevPositions(RobotController rc, MapLocation target) throws GameActionException{
-
-    }
-    // use this for all movement? so that prevPositions gets updated
-    public static void superCowBugNav(RobotController rc){
-
-    }
 
     public static void wander(RobotController rc) throws GameActionException {
 
@@ -33,21 +17,12 @@ public class Navigation {
         int maxDistance = halfSize * halfSize;
 
         while (wanderTarget == null || rc.canSenseLocation(wanderTarget) || spawnLocation.distanceSquaredTo(wanderTarget) > maxDistance) {
-            if (Comms.currentDuty != null) {
-                wanderTarget = Comms.currentDuty.getTargetLocation();
-                System.out.println("[soldier wander]: wanderTarget WAS null, but we have active duty!! responding to " + Comms.currentDuty);
-            } else {
-                wanderTarget = new MapLocation(Global.rng.nextInt(rc.getMapWidth()), Global.rng.nextInt(rc.getMapHeight()));
-            }
+            wanderTarget = new MapLocation(Global.rng.nextInt(rc.getMapWidth()), Global.rng.nextInt(rc.getMapHeight()));
         }
     }
 
     public static void biasedWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
-
-        int halfSize = Math.max(rc.getMapHeight(), rc.getMapWidth()) / 2;
-        int maxDistance = halfSize * halfSize;
-
-        while (wanderTarget == null || rc.canSenseLocation(wanderTarget) || spawnLocation.distanceSquaredTo(wanderTarget) > maxDistance || wanderTarget.equals(rc.getLocation())) {
+        while (wanderTarget == null || wanderTarget.equals(rc.getLocation())) {
             int x = (int) Global.rng.nextGaussian(target.x, xDeviation);
             int y = (int) Global.rng.nextGaussian(target.y, yDeviation);
             x = Math.clamp(x, 0, rc.getMapWidth()-1);
@@ -102,8 +77,8 @@ public class Navigation {
         RobotInfo[] ris = rc.senseNearbyRobots(-1);
         boolean enemy = false;
         for (RobotInfo ri : ris){
-            boolean enemyCheck = (ri.getTeam() == rc.getTeam() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
-            if (enemyCheck){
+            boolean allyCheck = (ri.getTeam() == rc.getTeam() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
+            if (allyCheck){
                 enemy = true;
                 break;
             }
@@ -118,8 +93,8 @@ public class Navigation {
             enemy = false;
             for (int i = maxRotations; --i >= 0;) {
                 for (RobotInfo ri : ris){
-                    boolean enemyCheck = (ri.getTeam() == rc.getTeam() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
-                    if (enemyCheck){
+                    boolean ally = (ri.getTeam() == rc.getTeam() && endPoint.distanceSquaredTo(ri.getLocation())<=2);
+                    if (ally){
                         enemy = true;
                         break;
                     }
@@ -143,6 +118,8 @@ public class Navigation {
         Direction dir = rc.getLocation().directionTo(target);
         MapLocation endPoint = rc.getLocation().add(dir);
 
+
+
 //        RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
 //        boolean enemy = false;
 //        for (RobotInfo ri : ris){
@@ -153,10 +130,14 @@ public class Navigation {
 //            }
 //        }
 
-        if (rc.canMove(dir) && !endPoint.equals(lastLeftInBugNav) && !rc.senseMapInfo(endPoint).getPaint().isEnemy()) {
+        if (!endPoint.equals(lastLeftInBugNav) && !rc.senseMapInfo(endPoint).getPaint().isEnemy()) {
             lastLeftInBugNav = rc.getLocation();
-            rc.move(dir);
-            return true;
+            if (rc.canMove(dir)) {
+                rc.move(dir);
+                return true;
+            }
+
+            return false;
         } else {
             Direction rotating = dir;
             for (int i = maxRotations; --i >= 0;) {
@@ -179,6 +160,8 @@ public class Navigation {
 
         return false;
     }
+
+
 
     public static boolean bugNavOnlyAlly(RobotController rc, MapLocation target) throws GameActionException {
         Direction dir = rc.getLocation().directionTo(target);
@@ -249,6 +232,8 @@ public class Navigation {
                 }
             }
         }
+
         return false;
     }
+
 }
