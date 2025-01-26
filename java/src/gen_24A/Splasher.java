@@ -1,4 +1,4 @@
-package DONTUSE;
+package gen_24A;
 
 import battlecode.common.*;
 

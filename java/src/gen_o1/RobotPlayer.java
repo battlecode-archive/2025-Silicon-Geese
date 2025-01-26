@@ -1,8 +1,8 @@
-package DONTUSE;
+package gen_o1;
 
 import battlecode.common.*;
 
-import static DONTUSE.Global.GenericTowerType.PAINT;
+import static gen_o1.Global.GenericTowerType.PAINT;
 
 public class RobotPlayer {
 
@@ -83,20 +83,37 @@ public class RobotPlayer {
             if (rc.canSenseLocation(Memory.nearbyRefillTowerLocation)){
                 if (rc.canSenseRobotAtLocation(Memory.nearbyRefillTowerLocation)){
                     Memory.nearbyRefillTower = rc.senseRobotAtLocation(Memory.nearbyRefillTowerLocation);
+                    Memory.nearbyRefillTowerLocation = Memory.nearbyRefillTower.getLocation();
                 } else {
                     Memory.nearbyRefillTower = Memory.fallbackPaintRefillTower;
-                    rc.setIndicatorString("nearbyRefillTower gone!");
-                    refilling = true;
-                    return true;
+                    Memory.nearbyRefillTowerLocation = Memory.fallbackPaintRefillTowerLocation;
+
+                    // senseRobot here failed,
+                    if (Memory.nearbyRefillTowerLocation != null && rc.canSenseLocation(Memory.nearbyRefillTowerLocation) && !rc.canSenseRobotAtLocation(Memory.nearbyRefillTowerLocation)) {
+                        System.out.println("RIP TOWER... " + Memory.nearbyRefillTowerLocation);
+                    }
+
+                    refilling = false;
+                    return false;
                 }
             }
             if (rc.isMovementReady() && distance > 2) {
                 if (tryToSafelyMove){
-                    Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normalPathfindParams, true);
+                    Navigation.weightedBugNav_wrapper(
+                            rc, Memory.nearbyRefillTowerLocation, Global.normalPathfindParams,
+                            true, "attRfl: can move + dist>2 + YES safeMove"
+                    );
+
                     refilling = true;
                     return true;
                 } else {
-                    if (Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.normalPathfindParams, false)){
+
+                    boolean bugNavResult = Navigation.weightedBugNav_wrapper(
+                            rc, Memory.nearbyRefillTowerLocation, Global.normalPathfindParams,
+                            false, "attRfl: can move + dist>2 + NO SafeMove"
+                    );
+
+                    if (bugNavResult) {
                         rc.setIndicatorString("Moving to refill!");
                         rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
                         refilling = true;
@@ -123,7 +140,9 @@ public class RobotPlayer {
                 }
 
                 MapLocation bee = rc.getLocation().subtract(rc.getLocation().directionTo(Memory.nearbyRefillTowerLocation));
-                Navigation.weightedBugNav(rc, bee, Global.normalPathfindParams, true);
+                Navigation.weightedBugNav_wrapper(
+                        rc, bee, Global.normalPathfindParams, true, "attRefill: bobbing (close to refill)"
+                );
 
                 if (Memory.nearbyRefillTower.getPaintAmount() < 50 && Memory.nearbyRefillTower.getType() != UnitType.LEVEL_ONE_PAINT_TOWER) {
                     Memory.nearbyRefillTowerLocation = Memory.fallbackPaintRefillTowerLocation == null ? null : Memory.fallbackPaintRefillTowerLocation;
@@ -218,11 +237,24 @@ public class RobotPlayer {
             }
             if (rc.isMovementReady() && distance > 2) {
                 if (tryToSafelyMove){
-                    Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.mopperWanderPathfindParams, true);
+
+                    Navigation.weightedBugNav_wrapper(
+                            rc, Memory.nearbyRefillTowerLocation,
+                            Global.mopperWanderPathfindParams, true,
+                            "mopperRfl: can move + dist>2 + YES SafeMove"
+                    );
+
                     refilling = true;
                     return true;
+
                 } else {
-                    if (Navigation.weightedBugNav(rc, Memory.nearbyRefillTowerLocation, Global.mopperWanderPathfindParams, false)){
+
+                    boolean bugNavResult = Navigation.weightedBugNav_wrapper(
+                            rc, Memory.nearbyRefillTowerLocation, Global.mopperWanderPathfindParams,
+                            false, "mopperRfl: can move + dist>2 + NO SafeMove"
+                    );
+
+                    if (bugNavResult) {
                         rc.setIndicatorString("Moving to refill!");
                         rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
                         refilling = true;
@@ -249,7 +281,10 @@ public class RobotPlayer {
                 }
 
                 MapLocation bee = rc.getLocation().subtract(rc.getLocation().directionTo(Memory.nearbyRefillTowerLocation));
-                Navigation.weightedBugNav(rc, bee, Global.mopperWanderPathfindParams, true);
+
+                Navigation.weightedBugNav_wrapper(
+                        rc, bee, Global.mopperWanderPathfindParams, true, "mopperRfl: bobbing (close to refill)"
+                );
 
                 if (Memory.nearbyRefillTower.getPaintAmount() < 50 && Memory.nearbyRefillTower.getType() != UnitType.LEVEL_ONE_PAINT_TOWER) {
                     Memory.nearbyRefillTowerLocation = Memory.fallbackPaintRefillTowerLocation == null ? null : Memory.fallbackPaintRefillTowerLocation;

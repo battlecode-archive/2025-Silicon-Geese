@@ -1,4 +1,4 @@
-package DONTUSE;
+package gen_o1;
 
 public enum MessageType {
     FRONTIER_SNAPSHOT(0b00),
