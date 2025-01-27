@@ -518,11 +518,13 @@ public class Splasher {
                 Memory.locationsReachedSinceLastTargetChange.clear();
             }
 
+            /* can add back later if we get freezing again
             if (wanderTarget.distanceSquaredTo(rc.getLocation()) < DIST_TO_TARGET_TO_CHANGE_OFF) {
                 wanderTarget = pickRandomWanderTarget(rc);
                 wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
                 Memory.locationsReachedSinceLastTargetChange.clear();
             }
+             */
         }
     }
 
