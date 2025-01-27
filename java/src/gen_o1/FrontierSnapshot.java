@@ -64,7 +64,7 @@ public class FrontierSnapshot {
         // if no enemy tiles then this snapshot isnt even worth sending lmao
         // checking farthestTile == null just removes a nullPtrException warning (intelliJ stupod)
         if (numEnemyTilesSpotted == 0 || farthestEnemyTile == null) {
-            return MessageType.generateBlankMessage(MessageType.NULL_MESSAGE);
+            return MessageType.NULL_MESSAGE;
         }
 
         // encoding location (12 bits)

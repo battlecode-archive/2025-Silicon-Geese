@@ -204,11 +204,12 @@ public class Splasher {
         // "close enough": within attacking distance
         // make sure this is after attacking, so we get a chance to attack the ruin if its good.
         if (targetRuin != null) {
-            wanderTarget = null;
-            wanderTargetConfidence = WanderConfidence.NULL;
-            Memory.locationsReachedSinceLastTargetChange.clear();
             if (rc.getLocation().distanceSquaredTo(targetRuin) <= 4) {
                 targetRuin = null;
+            } else {
+                wanderTarget = null;
+                wanderTargetConfidence = WanderConfidence.NULL;
+                Memory.locationsReachedSinceLastTargetChange.clear();
             }
         }
         else if (rc.getRoundNum() < Global.roundsForInitialSplashingRuins){
@@ -513,16 +514,12 @@ public class Splasher {
                         System.out.println("Splasher got REALLY stuck + conf was high :(!! Target was " + wanderTarget);
                 }
 
-                wanderTarget = pickRandomWanderTarget(rc);
-                wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
-                Memory.locationsReachedSinceLastTargetChange.clear();
+                pickRandomWanderTarget(rc);
             }
 
             /* can add back later if we get freezing again
             if (wanderTarget.distanceSquaredTo(rc.getLocation()) < DIST_TO_TARGET_TO_CHANGE_OFF) {
-                wanderTarget = pickRandomWanderTarget(rc);
-                wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
-                Memory.locationsReachedSinceLastTargetChange.clear();
+                pickRandomWanderTarget(rc);
             }
              */
         }
@@ -563,16 +560,12 @@ public class Splasher {
             );
 
             if (!bugNavResult) {
-                wanderTarget = pickRandomWanderTarget(rc);
-                wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
+                pickRandomWanderTarget(rc);
                 Memory.abandonCurrentDuty();
-                Memory.locationsReachedSinceLastTargetChange.clear();
             }
             else if (rc.getLocation().distanceSquaredTo(wanderTarget)<2){
-                wanderTarget = pickRandomWanderTarget(rc);
+                pickRandomWanderTarget(rc);
                 Memory.abandonCurrentDuty();
-                wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
-                Memory.locationsReachedSinceLastTargetChange.clear();
             }
 
         } else {
@@ -588,9 +581,8 @@ public class Splasher {
         if (wanderTarget != null && rc.getLocation().distanceSquaredTo(wanderTarget) < DIST_TO_TARGET_TO_CHANGE_OFF) {
             // System.out.println("reached target(s): " + wanderTarget + " | duty: " + Memory.currentDuty + "... picking new wanderTarget & abandoning duty");
             Memory.abandonCurrentDuty();
-            wanderTarget = pickRandomWanderTarget(rc);
-            wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
-            Memory.locationsReachedSinceLastTargetChange.clear();
+            pickRandomWanderTarget(rc);
+
             // System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
         }
     }
@@ -650,11 +642,10 @@ public class Splasher {
      * - aggressive splashers select from a ring closer to the center
      * - exploratory splashers select from a ring closer to the edge
      */
-    private static MapLocation pickRandomWanderTarget(RobotController rc) throws GameActionException {
-
-        return WanderNodes.numActiveLocations > 0?
-                WanderNodes.getRandomActiveLocation() :
-                Navigation.returnHusseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
+    private static void pickRandomWanderTarget(RobotController rc) throws GameActionException {
+        wanderTarget = Navigation.informedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
+        wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
+        Memory.locationsReachedSinceLastTargetChange.clear();
     }
 
     /**
@@ -693,6 +684,13 @@ public class Splasher {
     }
 
     private static String getIndicatorString(int header, RobotController rc) {
-        return "[" + header + "] bugnavved to " + Debug.targetPassedIntoBugnav + " why: \"" + Debug.bugnavReason + "\" (upd " + Debug.lastUpdated + ") / Dir:" + wanderDirection + " (conf:" + ((wanderDirectionConfidence == null)? "</>": wanderDirectionConfidence.shortName) + ") / Tg:" + wanderTarget + " (conf:" + ((wanderTargetConfidence == null)? "</>" : wanderTargetConfidence.shortName) + ") / Rt:" + retreating + " / Dty:" + (Memory.currentDuty == null? "</>" : Memory.currentDuty) + " / Rfl:" + (Memory.nearbyRefillTower == null? "</>" : Memory.nearbyRefillTower.getLocation()) + "(loc:" + Memory.nearbyRefillTowerLocation + ") / fb:" + (Memory.fallbackPaintRefillTower == null? "</>" : Memory.fallbackPaintRefillTower.getLocation()) + "(loc:" + Memory.fallbackPaintRefillTowerLocation + ") / Ruin:" + targetRuin;
+        return (
+            "[" + header + "] bugnavved to " + Debug.targetPassedIntoBugnav + ", why: \"" + Debug.bugnavReason + "\" (upd "
+            + Debug.lastUpdated + ") / Dir:" + wanderDirection + " (conf:" + ((wanderDirectionConfidence == null)? "x": wanderDirectionConfidence.shortName)
+            + ") / Tg:" + wanderTarget + " (conf:" + ((wanderTargetConfidence == null)? "x" : wanderTargetConfidence.shortName) + ") / Rt:"
+            + retreating + " / Dty:" + Memory.currentDuty + " / Rfl:" + (Memory.nearbyRefillTower == null? "x" : Memory.nearbyRefillTower.getLocation())
+            + "(loc:" + Memory.nearbyRefillTowerLocation+ ") / fb:" + (Memory.fallbackPaintRefillTower == null? "x" : Memory.fallbackPaintRefillTower.getLocation())
+            + "(loc:" + Memory.fallbackPaintRefillTowerLocation + ") / Ruin:" + targetRuin + " / last upd. node: " + Debug.lastUpdatedWanderNode + " (-> " + Debug.wanderNodeUpdatedTo + ")"
+        );
     }
 }

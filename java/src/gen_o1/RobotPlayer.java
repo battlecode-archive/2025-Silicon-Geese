@@ -174,7 +174,7 @@ public class RobotPlayer {
     /**
      * Scans for nearby towers and updates the current designated refill tower if it should. Meant to run last.
      * @param rc robot controller
-     * @throws GameActionException
+     * @throws GameActionException brkoe
      */
     public static void scanRefillTower(RobotController rc) throws GameActionException {
         RobotInfo newTower = null;

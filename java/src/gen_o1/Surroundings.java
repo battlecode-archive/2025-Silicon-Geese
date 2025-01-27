@@ -53,6 +53,10 @@ public class Surroundings {
         locationCachedFrom = rc.getLocation();
     }
 
+    public static void updateRawSensedSurroundingsONLY(RobotController rc) {
+        rawSensedSurroundings = rc.senseNearbyMapInfos();
+    }
+
     public static void updateCachedNearbyRuins(RobotController rc) throws GameActionException {
         cachedNearbyRuins = rc.senseNearbyRuins(-1);
     }
@@ -97,14 +101,22 @@ public class Surroundings {
 
     /** Returns an int array <code>[# enemy tiles, # empty tiles]</code> within <code>rawSensedSurroundings</code> */
     public static int[] getNumEnemyAndEmptyTiles() {
-        int[] ret = new int[2];
+        int numEnemy = 0;
+        int numEmpty = 0;
 
-        for (int i = -1; ++i < rawSensedSurroundings.length;) {
-            PaintType paintType = rawSensedSurroundings[i].getPaint();
-            if (paintType.isEnemy()) ret[0]++;
-            else if (paintType == PaintType.EMPTY) ret[1]++;
+        for (int i = rawSensedSurroundings.length; --i >= 0;) {
+            switch (rawSensedSurroundings[i].getPaint()) {
+                case ENEMY_PRIMARY, ENEMY_SECONDARY:
+                    numEnemy++;
+                    break;
+                case EMPTY:
+                    numEmpty++;
+                    break;
+            }
+            // if (paintType.isEnemy()) ret[0]++;
+            // else if (paintType == PaintType.EMPTY) ret[1]++;
         }
 
-        return ret;
+        return new int[] {numEnemy, numEmpty};
     }
 }

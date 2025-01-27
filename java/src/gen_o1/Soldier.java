@@ -107,6 +107,16 @@ public class Soldier {
     public static void runSoldier(RobotController rc) throws GameActionException {
         RobotPlayer.scanRefillTower(rc);
         Comms.checkMessagesAndUpdateMemory(rc);
+        Surroundings.updateRawSensedSurroundingsONLY(rc);
+
+        if (rc.getRoundNum() % 200 == 0) {
+            int prev = Clock.getBytecodeNum();
+            WanderNodes.updateClosestNode(rc);
+            System.out.println("updateClosestNode uses " + (Clock.getBytecodeNum() - prev));
+        } else {
+            WanderNodes.updateClosestNode(rc);
+        }
+
         // advanced refill that checks if it can complete a tower before moving
         // doesn't work well if the tower type changes mid build
 //        if(soldierRefill(rc)){
@@ -119,7 +129,6 @@ public class Soldier {
         }
 
 
-        MapInfo[] mapInfos = rc.senseNearbyMapInfos();
         RobotInfo[] robotInfos = rc.senseNearbyRobots();
 
         towerTypeRn = Util.getTypeTowerToBuild(rc, assignedRuin);
@@ -145,10 +154,10 @@ public class Soldier {
             }
 
 
-            checkForWorkableRuin(rc, mapInfos);
+            checkForWorkableRuin(rc, Surroundings.rawSensedSurroundings);
 
             countSRPReadyAroundPlayer = 0;
-            understandSurroundings(rc, mapInfos, towerTypeRn);
+            understandSurroundings(rc, Surroundings.rawSensedSurroundings, towerTypeRn);
 
             towerBuilding(rc, robotInfos);
         } else {
@@ -224,10 +233,15 @@ public class Soldier {
 //                Navigation.husseinWander(rc, assignedRuin.getMapLocation(), 5, 5);
             }
             else {
-                if (spreadOutOrCenter == 0){
-                    Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
-                } else {
-                    Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth(), rc.getMapHeight());
+                Navigation.wanderTarget = WanderNodes.getRandomActiveLocation();
+
+                // shouldnt happen but could ig
+                if (Navigation.wanderTarget == null) {
+                    if (spreadOutOrCenter == 0) {
+                        Navigation.wanderTarget = Navigation.informedWander(rc, new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2), rc.getMapWidth() / 3, rc.getMapHeight() / 3);
+                    } else {
+                        Navigation.wanderTarget = Navigation.informedWander(rc, new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2), rc.getMapWidth(), rc.getMapHeight());
+                    }
                 }
             }
         }

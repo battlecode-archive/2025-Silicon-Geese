@@ -58,4 +58,22 @@ public class Comms {
             rc.sendMessage(targetTower, msg);
         }
     }
+
+    /** please dont run this function if <code>WanderNodes.numActiveNodes</code> is 64... */
+    public static int generateInactiveNodesMsg() {
+        int msg = MessageType.generateBlankMessage(MessageType.INACTIVE_NODES);
+
+        int currShift = 0; // offset from right to place the 6 bits encoding the nodeIndex at
+        int lastValidNode = -1;
+
+        for (int i = -1; ++i < 5;) {
+            int curr = WanderNodes.recentlyDiscoveredInactiveNodes[i];
+            if (curr != -1) {
+                lastValidNode = curr;
+            }
+            msg |= (lastValidNode << (currShift++ * 6));
+        }
+
+        return msg;
+    }
 }

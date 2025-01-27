@@ -133,7 +133,7 @@ public class Memory {
 
         int msg = FrontierSnapshot.generate(rc, intendedRetreatTowerLoc);
 
-        if (MessageType.decodeMessageType(msg) == MessageType.NULL_MESSAGE) {
+        if (msg == MessageType.NULL_MESSAGE) {
             return false;
         }
 
