@@ -3,7 +3,7 @@ package gen_o1;
 import battlecode.common.MapLocation;
 
 /** The chunk memory thingy */
-public class MapChunks {
+public class WanderNodes {
 
     /**
      * 64 nodes stored evenly spaced around the map. first bit is topleft, last is botright. <br>
@@ -77,11 +77,10 @@ public class MapChunks {
     }
 
     public static int getClosestNodeIndex(MapLocation ml) {
-        return (8 * (getClosestMod(ml.y + yOffset, yGap) - 1)) + (getClosestMod(ml.x + xOffset, xGap) - 1);
+        return (8 * (Util.getClosestMod(ml.y + yOffset, yGap) - 1))
+                + (Util.getClosestMod(ml.x + xOffset, xGap) - 1);
     }
 
-    public static int getClosestMod(float num, float mod) {
-        return Math.round(num / mod);
-    }
+
 
 }

@@ -22,7 +22,7 @@ public class RobotPlayer {
         // for initializers (they run once only in the beginning)
         if (turnCount < 1){
             Global.initializeGlobalsAndNav(rc);
-            MapChunks.init(rc.getMapWidth(), rc.getMapHeight());
+            WanderNodes.init(rc.getMapWidth(), rc.getMapHeight());
 
             switch (rc.getType()){
                 case SPLASHER:

@@ -342,4 +342,8 @@ public class Util {
             default -> null;
         };
     }
+
+    public static int getClosestMod(float num, float mod) {
+        return Math.round(num / mod);
+    }
 }
