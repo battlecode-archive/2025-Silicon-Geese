@@ -564,10 +564,12 @@ public class Splasher {
 
             if (!bugNavResult){
                 wanderTarget = pickRandomWanderTarget(rc);
+                Memory.abandonCurrentDuty();
                 Memory.locationsReachedSinceLastTargetChange.clear();
             }
             else if (rc.getLocation().distanceSquaredTo(wanderTarget)<2){
                 wanderTarget = pickRandomWanderTarget(rc);
+                Memory.abandonCurrentDuty();
                 Memory.locationsReachedSinceLastTargetChange.clear();
             }
 
