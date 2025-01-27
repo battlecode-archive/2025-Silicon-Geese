@@ -8,7 +8,6 @@ public class Splasher {
 
     public static final Random rng = new Random();
 
-
     public static final int[] SPLASHER_OVERWRITEABLE_IDXS = {
             /*-18,*/
             -10,  -9,  -8,
@@ -155,11 +154,8 @@ public class Splasher {
         // tune these paint values
         retreating = RobotPlayer.attemptRefill(rc, 80, 160, true);
         Surroundings.updateCachedSurroundings(rc);
-        // System.out.println("[0]: rt: " + retreating);
-        // retreating |= (rc.getPaint() <= MAX_PAINT * LOW_PAINT_RETREAT_THRESHOLD);
-        // System.out.println("[1]: rt: " + retreating);
-        // retreating |= (rc.getHealth() <= MAX_HEALTH * LOW_HEALTH_RETREAT_THRESHOLD);
-        // System.out.println("[2]: rt: " + retreating);
+
+        WanderNodes.updateClosestNode(rc);
 
         // TAKING SNAPSHOTS (preparing messages)
         // taking snapshots of the farthest depths of enemy territory we have explored.
@@ -209,6 +205,7 @@ public class Splasher {
         // make sure this is after attacking, so we get a chance to attack the ruin if its good.
         if (targetRuin != null) {
             wanderTarget = null;
+            wanderTargetConfidence = WanderConfidence.NULL;
             Memory.locationsReachedSinceLastTargetChange.clear();
             if (rc.getLocation().distanceSquaredTo(targetRuin) <= 4) {
                 targetRuin = null;
@@ -216,6 +213,7 @@ public class Splasher {
         }
         else if (rc.getRoundNum() < Global.roundsForInitialSplashingRuins){
             wanderTarget = Global.mapCenter;
+            wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
             Memory.locationsReachedSinceLastTargetChange.clear();
         }
 
@@ -488,16 +486,11 @@ public class Splasher {
             }
             */
 
-
-            // this isnt else if, because we can still set wanderTarget if the above
-            // wanderDirection stuff triggered, because by default wanderDir is prioritized
-            // over wanderTarget in the move handler.
-
             // if we have a NEW duty (received msg that we are responding to, try going
             if (Memory.currentDuty != null && !Memory.currentDuty.equals(wanderTarget)) {
                 wanderTarget = Memory.currentDuty;
-                Memory.locationsReachedSinceLastTargetChange.clear();
                 wanderTargetConfidence = WanderConfidence.FROM_COMMS;
+                Memory.locationsReachedSinceLastTargetChange.clear();
                 // System.out.println("[updateWanderTarget]: dir is null, but we have active duty!! responding to " + Memory.currentDuty);
             }
 
@@ -521,8 +514,14 @@ public class Splasher {
                 }
 
                 wanderTarget = pickRandomWanderTarget(rc);
-                Memory.locationsReachedSinceLastTargetChange.clear();
                 wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
+                Memory.locationsReachedSinceLastTargetChange.clear();
+            }
+
+            if (wanderTarget.distanceSquaredTo(rc.getLocation()) < DIST_TO_TARGET_TO_CHANGE_OFF) {
+                wanderTarget = pickRandomWanderTarget(rc);
+                wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
+                Memory.locationsReachedSinceLastTargetChange.clear();
             }
         }
     }
@@ -557,17 +556,18 @@ public class Splasher {
         // System.out.println("DAMPENED: supposed/actual: " + mainDirection + " / " + newDirection);
 
         if (wanderDirection == null){
-
             boolean bugNavResult = Navigation.weightedBugNav_wrapper(
-                    rc, wanderTarget, Global.splasherPathfindParams, true, "wanderDir=null"
+                    rc, wanderTarget, Global.splasherPathfindParams, true, "wanderDir=null, tg = " + wanderTarget
             );
 
-            if (!bugNavResult){
+            if (!bugNavResult) {
                 wanderTarget = pickRandomWanderTarget(rc);
+                wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
                 Memory.locationsReachedSinceLastTargetChange.clear();
             }
             else if (rc.getLocation().distanceSquaredTo(wanderTarget)<2){
                 wanderTarget = pickRandomWanderTarget(rc);
+                wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
                 Memory.locationsReachedSinceLastTargetChange.clear();
             }
 
@@ -585,6 +585,7 @@ public class Splasher {
             // System.out.println("reached target(s): " + wanderTarget + " | duty: " + Memory.currentDuty + "... picking new wanderTarget & abandoning duty");
             Memory.abandonCurrentDuty();
             wanderTarget = pickRandomWanderTarget(rc);
+            wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
             Memory.locationsReachedSinceLastTargetChange.clear();
             // System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
         }
@@ -646,7 +647,10 @@ public class Splasher {
      * - exploratory splashers select from a ring closer to the edge
      */
     private static MapLocation pickRandomWanderTarget(RobotController rc) throws GameActionException {
-        return Navigation.returnHusseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
+
+        return WanderNodes.numActiveLocations > 0?
+                WanderNodes.getRandomActiveLocation() :
+                Navigation.returnHusseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
     }
 
     /**

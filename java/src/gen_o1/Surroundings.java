@@ -94,4 +94,17 @@ public class Surroundings {
     public static MapInfo getCachedTileAt(int dx, int dy) {
         return cachedSurroundings[40 + 9*dy + dx];
     }
+
+    /** Returns an int array <code>[# enemy tiles, # empty tiles]</code> within <code>rawSensedSurroundings</code> */
+    public static int[] getNumEnemyAndEmptyTiles() {
+        int[] ret = new int[2];
+
+        for (int i = -1; ++i < rawSensedSurroundings.length;) {
+            PaintType paintType = rawSensedSurroundings[i].getPaint();
+            if (paintType.isEnemy()) ret[0]++;
+            else if (paintType == PaintType.EMPTY) ret[1]++;
+        }
+
+        return ret;
+    }
 }
