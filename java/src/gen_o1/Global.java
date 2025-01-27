@@ -1,9 +1,7 @@
 package gen_o1;
 
-import battlecode.common.Direction;
-import battlecode.common.GameActionException;
-import battlecode.common.MapLocation;
-import battlecode.common.RobotController;
+import battlecode.common.*;
+import scala.Unit;
 
 import java.util.Random;
 
@@ -46,7 +44,40 @@ public class Global {
     public static PathfindParams mopperWanderPathfindParams = new PathfindParams(-0.1f, 0.2f, 0.3f, 2.0f, 0.1f, 0.1f, 0.05f);
     public static PathfindParams splasherPathfindParams = new PathfindParams(0.0f, 0.0f, 0.0f, 2.0f, 2.0f, 0.2f, 0.05f);
 
-
+    //spawning
+    public static SpawnParams startGameSpawning = new SpawnParams(new UnitType[]{
+       UnitType.SOLDIER, UnitType.SOLDIER, UnitType.MOPPER
+    });
+    public static SpawnParams defaultSpawning = new SpawnParams(new UnitType[]{
+            UnitType.SPLASHER,
+            UnitType.MOPPER,
+            UnitType.SOLDIER,
+            UnitType.MOPPER,
+            UnitType.SOLDIER,
+            UnitType.SOLDIER,
+            UnitType.MOPPER,
+            UnitType.SOLDIER,
+            UnitType.SPLASHER,
+            UnitType.SPLASHER
+    });
+    //choosing tower typpes - this is based on number of towers spawned - if overflows uses last element
+    public static TowerParams towerSpawning = new TowerParams(new GenericTowerType[]{
+            GenericTowerType.MONEY,
+            GenericTowerType.MONEY,
+            GenericTowerType.MONEY,
+            GenericTowerType.MONEY,
+            GenericTowerType.PAINT,
+            GenericTowerType.MONEY,
+            GenericTowerType.MONEY,
+            GenericTowerType.PAINT,
+            GenericTowerType.MONEY,
+            GenericTowerType.MONEY,
+            GenericTowerType.PAINT,
+            GenericTowerType.PAINT,
+            GenericTowerType.PAINT,
+            GenericTowerType.PAINT,
+            GenericTowerType.MONEY
+    });
 
     // mopppers
     public static int robotSwingThreshold = 1; // + 1 of this needed to swing
@@ -69,6 +100,9 @@ public class Global {
         Global.mapSize = rc.getMapHeight()*rc.getMapWidth();
         Navigation.spawnLocation = rc.getLocation();
         Navigation.wanderTarget = Navigation.spawnLocation;
+
+        //defining some ranges to change some parameters based on map size
+
 
         // offset srp creation based on spawn quadrant?
 //            if (Navigation.spawnLocation.x > Global.mapCenter.x){

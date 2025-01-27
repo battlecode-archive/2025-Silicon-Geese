@@ -111,14 +111,12 @@ public class Util {
         // 9 3 6
         // 10 3 7
 
-        if (rc.getNumberTowers() >= 10 && rc.getNumberTowers() <= 13) return PAINT;
+        int numTowers = rc.getNumberTowers();
+        int size = Global.towerSpawning.size;
+        if(numTowers > size-1) numTowers = size-1;
 
-        // ya i know its mod 4 == 0
-        if (rc.getNumberTowers() == 4) return PAINT;
-        if (rc.getNumberTowers() == 7) return PAINT;
+        return Global.towerSpawning.towers[numTowers];
 
-
-        else return MONEY;
     }
 
 

@@ -10,14 +10,6 @@ public class Tower {
      * (top ten misinformation) */
     public static final int COMMS_BLUR_RADIUS = 5;
 
-    static int spawnCounter = 0; // number of times this tower has spawned something
-
-    static Direction nextSpawnDir;
-    static MapLocation nextSpawnLoc;
-    static boolean rightSide = false;
-    static boolean topSide = false;
-
-    static int nextRobotType = 0;
     //make sure splashers spawn as close as possible to the threshold
     static int anotherSpawnCounter = 0;
 
@@ -35,32 +27,7 @@ public class Tower {
 //        if (rc.getRoundNum() > 30){
 //            spawnCounter = Global.rng.nextInt(0, 5);
 //        }
-
-        if (rc.getLocation().x > rc.getMapWidth()/2){
-            rightSide = true;
-        }
-
-        if (rc.getLocation().y > rc.getMapHeight()/2){
-            topSide = true;
-        }
-
-
-        if (Math.abs(rc.getMapWidth()/2-rc.getLocation().x)>Math.abs(rc.getMapHeight()/2-rc.getLocation().y)){
-            if (rightSide){
-                nextSpawnDir = Direction.WEST;
-            } else {
-                nextSpawnDir = Direction.EAST;
-            }
-        }
-        else {
-            if (topSide){
-                nextSpawnDir = Direction.SOUTH;
-            } else {
-                nextSpawnDir = Direction.NORTH;
-            }
-        }
-
-        nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
+        Spawner.initSpawner(rc);
 
 //        spawnCounter = 2;
 
@@ -77,29 +44,7 @@ public class Tower {
 
         rc.setIndicatorString("PtTwr: " + savedNearbyPaintTower + " / actLocs: " + Arrays.toString(Memory.activeLocations));
 
-        // pick open place
-        if (rc.getRoundNum() % 2 == 0){
-            nextSpawnDir = nextSpawnDir.rotateRight().rotateRight();
-            nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
-        }
-
-
-        if (!rc.senseMapInfo(nextSpawnLoc).isPassable() || rc.canSenseRobotAtLocation(nextSpawnLoc)){
-            MapInfo[] mis = rc.senseNearbyMapInfos(2);
-            for (MapInfo mi : mis){
-                if (mi.isPassable() && !rc.canSenseRobotAtLocation(mi.getMapLocation())){
-                    nextSpawnLoc = mi.getMapLocation();
-                    break;
-                }
-            }
-        }
-
-
-        if (nextSpawnLoc == null)
-            System.out.println("No build robot location");
-
-
-       if (rc.getPaint() > 100) attemptBuild(rc);
+        Spawner.runSpawner(rc);
 
 //        disintegrateIfUseless(rc);
         upgradeTower(rc);
@@ -214,73 +159,12 @@ public class Tower {
     }
 
 
-    static void attemptBuild(RobotController rc) throws GameActionException {
-        // Always build soliders in the first 8 rounds
-        if (rc.getRoundNum() < 8 && nextSpawnLoc != null) {
-            if (rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)){
-                rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
-                // System.out.println("BUILT A SOLDIER");
-            }
-        }
 
-        if (rc.getRoundNum() == 60) {
-            // transition spawning cycle
-            spawnCounter = 0;
-        }
-
-        if (rc.getChips() > 1100 && nextSpawnLoc != null) {
-            UnitType robotToBuild = getNextSpawn(rc);
-
-            if (robotToBuild == null) {
-                System.out.println("WTF HAPPENED??? ROBOTTYPETOBUILD == null HOW????");
-            }
-
-            if (rc.canBuildRobot(robotToBuild, nextSpawnLoc)) {
-
-                rc.buildRobot(robotToBuild, nextSpawnLoc);
-                spawnCounter++;
-            }
-        }
-    }
 
     /**
      * Returns the unit type we should currently try to build. doesnt actually build the robot.
      */
-    public static UnitType getNextSpawn(RobotController rc) {
 
-        // if we can see lots of enemy tiles,
-        // or there is a nearby frontier: its splashin time
-        int numEnemyTilesNearby = 0;
-        for (MapInfo mi : rc.senseNearbyMapInfos()) {
-            if (mi.getPaint().isEnemy()) {
-                numEnemyTilesNearby++;
-            }
-        }
-
-        if (8 < rc.getRoundNum() && rc.getRoundNum() < 60) {
-            nextRobotType = spawnCounter % 3;
-            if (nextRobotType == 0 || nextRobotType == 1) {
-                return UnitType.SOLDIER;
-            } else if (nextRobotType == 2) {
-                return UnitType.MOPPER;
-            }
-        } else {
-            nextRobotType = spawnCounter % 10;
-
-            if (numEnemyTilesNearby > 12) {
-                return UnitType.SPLASHER;
-            }
-
-            if (nextRobotType == 2 || nextRobotType == 4 || nextRobotType == 7) {
-                return UnitType.SOLDIER;
-            } else if (nextRobotType == 1 || nextRobotType == 3 || nextRobotType == 6) {
-                return UnitType.MOPPER;
-            } else { // if (nextRobotType == 0 || nextRobotType == 8 || nextRobotType == 9) {
-                return UnitType.SPLASHER;
-            }
-        }
-        return null;
-    }
 
     static void upgradeTower(RobotController rc) throws GameActionException{
 
