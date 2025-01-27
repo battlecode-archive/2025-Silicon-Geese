@@ -2,7 +2,7 @@ package gen_o1;
 
 import battlecode.common.*;
 
-import static gen_o1.Global.GenericTowerType.*;
+import static gen_o1.GenericTowerType.*;
 
 public class Util {
 
@@ -54,7 +54,7 @@ public class Util {
             /* SW */ {36, 45, 46, 54, 55, 56, 64, 65, 66, 74, 75, 76},
     };
 
-    public static boolean getTowerPatternColor (MapInfo ruin, MapInfo tile, Global.GenericTowerType towerType){
+    public static boolean getTowerPatternColor (MapInfo ruin, MapInfo tile, GenericTowerType towerType){
         MapLocation relLoc = tile.getMapLocation().translate(-ruin.getMapLocation().x, -ruin.getMapLocation().y);
 
         return switch (towerType) {
@@ -64,14 +64,14 @@ public class Util {
         };
     }
 
-    public static Global.GenericTowerType getGenericTowerType(RobotController rc){
+    public static GenericTowerType getGenericTowerType(RobotController rc){
         if (rc.getType().isTowerType()){
             if (rc.getType() == UnitType.LEVEL_ONE_MONEY_TOWER || rc.getType() == UnitType.LEVEL_TWO_MONEY_TOWER || rc.getType() == UnitType.LEVEL_THREE_MONEY_TOWER){
-                return Global.GenericTowerType.MONEY;
+                return GenericTowerType.MONEY;
             } else if (rc.getType() == UnitType.LEVEL_ONE_PAINT_TOWER || rc.getType() == UnitType.LEVEL_TWO_PAINT_TOWER || rc.getType() == UnitType.LEVEL_THREE_PAINT_TOWER){
-                return Global.GenericTowerType.PAINT;
+                return GenericTowerType.PAINT;
             } else if (rc.getType() == UnitType.LEVEL_ONE_DEFENSE_TOWER || rc.getType() == UnitType.LEVEL_TWO_DEFENSE_TOWER || rc.getType() == UnitType.LEVEL_THREE_DEFENSE_TOWER){
-                return Global.GenericTowerType.DEFENSE;
+                return GenericTowerType.DEFENSE;
             }
         }
 
@@ -85,7 +85,7 @@ public class Util {
      * @param rc
      * @return
      */
-    public static Global.GenericTowerType getTypeTowerToBuild(RobotController rc, MapInfo mapInfo) {
+    public static GenericTowerType getTypeTowerToBuild(RobotController rc, MapInfo mapInfo) {
         long maxDeltaFromCenterX;
         long maxDeltaFromCenterY;
         if (Global.mapSize < 1000) {
@@ -336,7 +336,7 @@ public class Util {
         return rc.senseRobotAtLocation(ruin) != null || (rc.senseRobotAtLocation(ruin) == null && rc.senseMapInfo(closestTile).getPaint().isAlly());
     }
 
-    public static Global.GenericTowerType specificToGenericTowerType(UnitType type) {
+    public static GenericTowerType specificToGenericTowerType(UnitType type) {
         return switch (type){
             case UnitType.LEVEL_ONE_PAINT_TOWER, UnitType.LEVEL_TWO_PAINT_TOWER, UnitType.LEVEL_THREE_PAINT_TOWER -> PAINT;
             default -> null;

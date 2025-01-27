@@ -2,7 +2,7 @@ package gen_o1;
 
 import battlecode.common.*;
 
-import static gen_o1.Global.GenericTowerType.PAINT;
+import static gen_o1.GenericTowerType.PAINT;
 
 public class RobotPlayer {
 
