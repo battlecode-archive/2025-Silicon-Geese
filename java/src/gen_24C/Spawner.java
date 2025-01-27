@@ -116,15 +116,13 @@ public class Spawner {
                 return UnitType.SPLASHER;
             }
 
-            //look through an array instead
-
-//            if (nextRobotType == 2 || nextRobotType == 4 || nextRobotType == 7) {
-//                return UnitType.SOLDIER;
-//            } else if (nextRobotType == 1 || nextRobotType == 3 || nextRobotType == 6) {
-//                return UnitType.MOPPER;
-//            } else { // if (nextRobotType == 0 || nextRobotType == 8 || nextRobotType == 9) {
-//                return UnitType.SPLASHER;
-//            }
+            if (nextRobotType == 2 || nextRobotType == 4 || nextRobotType == 7) {
+                return UnitType.SOLDIER;
+            } else if (nextRobotType == 1 || nextRobotType == 3 || nextRobotType == 6) {
+                return UnitType.MOPPER;
+            } else { // if (nextRobotType == 0 || nextRobotType == 8 || nextRobotType == 9) {
+                return UnitType.SPLASHER;
+            }
         }
         return null;
     }
