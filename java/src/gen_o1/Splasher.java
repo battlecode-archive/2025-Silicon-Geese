@@ -148,9 +148,6 @@ public class Splasher {
     }
 
     public static void runSplasher(RobotController rc) throws GameActionException {
-
-        MapChunks.test();
-
         Comms.checkMessagesAndUpdateMemory(rc);
         RobotPlayer.scanRefillTower(rc);
         Surroundings.updateCachedNearbyRuins(rc);
