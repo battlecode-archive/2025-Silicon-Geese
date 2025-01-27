@@ -141,7 +141,7 @@ public class Navigation {
                     MapLocation twoTileAhead = newLoc.add(dir);
                     if (rc.onTheMap(twoTileAhead)){
                         MapInfo aheadTile = rc.senseMapInfo(twoTileAhead);
-                        if (!aheadTile.getPaint().isEnemy() && aheadTile.isPassable()){ tileSparsityBuff = pathfindParams.tileSparsityBuff; }
+                        if (aheadTile.getPaint().isAlly() && aheadTile.isPassable()){ tileSparsityBuff = pathfindParams.tileSparsityBuff; }
                     }
                 }
 
