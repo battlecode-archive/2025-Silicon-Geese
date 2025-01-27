@@ -35,7 +35,7 @@ public class Tower {
 
     public static void runTower(RobotController rc) throws GameActionException{
         // if tower itself is a paint, then `savedNearbyPaintTower` should be itself lol
-        if (Util.getGenericTowerType(rc) == Global.GenericTowerType.PAINT) {
+        if (Util.getGenericTowerType(rc) == GenericTowerType.PAINT) {
             savedNearbyPaintTower = rc.getLocation();
         }
 
@@ -107,7 +107,7 @@ public class Tower {
                     case PAINT_TOWER_GOSSIP:
 
                         // idc!!!! i am already a paint tower!!!! dont ignore meeee!!!
-                        if (Util.getGenericTowerType(rc) == Global.GenericTowerType.PAINT) {
+                        if (Util.getGenericTowerType(rc) == GenericTowerType.PAINT) {
                             break;
                         }
 

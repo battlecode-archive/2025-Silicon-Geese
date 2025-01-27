@@ -29,7 +29,7 @@ public class Soldier {
     static int whenFlagged;
 
 
-    static Global.GenericTowerType towerTypeRn;
+    static GenericTowerType towerTypeRn;
 
 
 
@@ -332,7 +332,7 @@ public class Soldier {
         return true;
     }
 
-    static void attemptTowerBuild(RobotController rc, Global.GenericTowerType towerType) throws GameActionException {
+    static void attemptTowerBuild(RobotController rc, GenericTowerType towerType) throws GameActionException {
 
         if (rc.getNumberTowers() < 25) {
             if (rc.getChips() > 750 && rc.getLocation().distanceSquaredTo(assignedRuin.getMapLocation()) >= GameConstants.BUILD_TOWER_RADIUS_SQUARED && rc.senseNearbyRobots(assignedRuin.getMapLocation(), GameConstants.BUILD_TOWER_RADIUS_SQUARED, rc.getTeam()).length < 1){
@@ -378,7 +378,7 @@ public class Soldier {
         if (rc.getNumberTowers() < 25 && assignedRuin != null) {
 //             means no more tower building left to do
             if (farthestRuinTile == null && tooFarRuinTile == null){
-                Global.GenericTowerType toweryType = towerTypeRn;
+                GenericTowerType toweryType = towerTypeRn;
                 attemptTowerBuild(rc, toweryType);
                 return true;
             }
@@ -392,7 +392,7 @@ public class Soldier {
             if (farthestRuinTile == null && tooFarRuinTile != null && Navigation.weightedBugNav(rc, tooFarRuinTile.getMapLocation(), Global.normalPathfindParams, false)){
                 // toofartowertile we can't attack yet so try to move there
                 rc.setIndicatorString("have too far tile! " + tooFarRuinTile.getMapLocation());
-                Global.GenericTowerType toweryType = towerTypeRn;
+                GenericTowerType toweryType = towerTypeRn;
                 boolean useSecondaryColor = Util.getTowerPatternColor(assignedRuin, tooFarRuinTile, toweryType);
 
                 if (RobotPlayer.canAttackSafely(rc, tooFarRuinTile.getMapLocation())) {
@@ -452,7 +452,7 @@ public class Soldier {
 
 
 
-    public static void understandSurroundings(RobotController rc, MapInfo[] mapInfos, Global.GenericTowerType towerTypeRn) throws GameActionException {
+    public static void understandSurroundings(RobotController rc, MapInfo[] mapInfos, GenericTowerType towerTypeRn) throws GameActionException {
         farthestRuinTile = null;
         tooFarRuinTile = null;
 
