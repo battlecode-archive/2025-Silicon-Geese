@@ -12,4 +12,4 @@ public class TowerParams {
         size = _towers.length; //this would prob save some bytecode
     }
 
-} 
+}
