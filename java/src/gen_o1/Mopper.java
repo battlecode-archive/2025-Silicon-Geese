@@ -24,10 +24,12 @@ public class Mopper {
     public static void runMopper(RobotController rc) throws GameActionException {
         Comms.checkMessagesAndUpdateMemory(rc);
         RobotPlayer.scanRefillTower(rc);
+
+        Surroundings.updateRawSensedSurroundingsONLY(rc);
+        WanderNodes.updateClosestNode(rc);
+
         mopAttack(rc);
         tryAttack(rc);
-
-
 
         retreating = RobotPlayer.attemptMopperRefill(rc, rc.getType().paintCapacity/5, (int) (rc.getType().paintCapacity/2.5),  true);
 
@@ -40,7 +42,7 @@ public class Mopper {
 //            }
 //        } this block of code is buggy and throws errors
 
-        handleSendingMessages(rc);
+        // handleSendingMessages(rc);
 
         if (rc.isMovementReady()) {
 
@@ -91,7 +93,7 @@ public class Mopper {
                 if (rc.canSenseRobotAtLocation(assignedNonTowerTile.getMapLocation()) && amountOfTimeAtRuin > 5){
                     assignedNonTowerTile = null;
                     ememyTileToRuin = null;
-                    Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3, false);
+                    Navigation.wanderTarget = Navigation.informedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
                     tryAttack(rc);
                 }
                 else {
@@ -126,7 +128,8 @@ public class Mopper {
                 //Wandering for too long? Pick a different target
                 if (Navigation.wanderTarget == null || numOfTurnsWandered >= Math.max(rc.getMapHeight(), rc.getMapWidth())) {
                     numOfTurnsWandered =0;
-                    Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3, false);
+                    Navigation.wanderTarget = Navigation.informedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
+                    // Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
                 }
                 rc.setIndicatorString("WANDERING " + Navigation.wanderTarget);
 

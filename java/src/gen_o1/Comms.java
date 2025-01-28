@@ -16,12 +16,13 @@ public class Comms {
     public static void checkMessagesAndUpdateMemory(RobotController rc) {
 
         Message[] recentMsgs = rc.readMessages(rc.getRoundNum() - 1);
-        for (Message msg : recentMsgs) {
+        for (int i = recentMsgs.length; --i >= 0;) {
+            Message msg = recentMsgs[i];
 
             switch (MessageType.decodeMessageType(msg.getBytes())) {
 
                 // tower frontier location relays
-                case TOWER_FRONTIER_ASSIGNMENT:
+                case FRONTIER_INFO:
                     // decode location
                     Memory.currentDuty = new MapLocation(
                             (msg.getBytes() >>> 6) & 0b111111,
@@ -34,11 +35,21 @@ public class Comms {
                 case PAINT_TOWER_GOSSIP:
                     // if new tower loc is closer to us than our curr one, switch
                     MapLocation newLocation = PaintTowerGossip.decodePaintTowerLocation(msg.getBytes());
-                    if (
-                            Memory.fallbackPaintRefillTowerLocation == null ||
-                                    (rc.getLocation().distanceSquaredTo(newLocation) < rc.getLocation().distanceSquaredTo(Memory.fallbackPaintRefillTowerLocation))) {
+                    if (Memory.fallbackPaintRefillTowerLocation == null
+                    || (rc.getLocation().distanceSquaredTo(newLocation) < rc.getLocation().distanceSquaredTo(Memory.fallbackPaintRefillTowerLocation))) {
                         Memory.fallbackPaintRefillTowerLocation = newLocation;
                     }
+                    break;
+
+                case INACTIVE_NODES:
+                    // decode the 5 locations
+                    for (int offset = -1; offset++ < 4;) {
+                        WanderNodes.setNodeAtIndexAsInactive((msg.getBytes() >>> (offset * 6)) & 0b111111);
+                    }
+
+                    break;
+
+                case null:
                     break;
             }
         }
@@ -57,5 +68,33 @@ public class Comms {
             int msg = PaintTowerGossip.generate(Memory.fallbackPaintRefillTowerLocation);
             rc.sendMessage(targetTower, msg);
         }
+    }
+
+    public static void sendInactiveNodesToTower(RobotController rc, MapLocation targetTower) throws GameActionException {
+        if (rc.canSendMessage(targetTower)) {
+            if (WanderNodes.numActiveLocations < 64) {
+                int msg = generateInactiveNodesMsg();
+                System.out.println("Sent inactive nodes to tower: " + Integer.toBinaryString(msg));
+                rc.sendMessage(targetTower, msg);
+            }
+        }
+    }
+
+    /** please dont run this function if <code>WanderNodes.numActiveNodes</code> is 64... */
+    public static int generateInactiveNodesMsg() {
+        int msg = MessageType.generateBlankMessage(MessageType.INACTIVE_NODES);
+
+        int currShift = 0; // offset from right to place the 6 bits encoding the nodeIndex at
+        int lastValidNode = -1;
+
+        for (int i = -1; ++i < 5;) {
+            int curr = WanderNodes.recentlyDiscoveredInactiveNodes[i];
+            if (curr != -1) {
+                lastValidNode = curr;
+            }
+            msg |= (lastValidNode << (currShift++ * 6));
+        }
+
+        return msg;
     }
 }

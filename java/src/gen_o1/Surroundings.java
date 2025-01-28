@@ -29,28 +29,28 @@ public class Surroundings {
     public static void updateCachedSurroundings(RobotController rc) throws GameActionException {
         MapLocation currLocation = rc.getLocation();
 
-        // necessary evil waste of bytecode SADGE
-        // if (cachedSurroundings.length < 81)
+        rawSensedSurroundings = rc.senseNearbyMapInfos();
 
-        MapInfo[] mis = rc.senseNearbyMapInfos();
-
-        // if we are near the edge of the map, mis will not have max length 69.
-        if (mis.length < 69) {
+        // if we are near the edge of the map, we wont completely overwrite
+        // an 81 sized array so uhh we have to reset it... sadge
+        if (rawSensedSurroundings.length < 69) {
             cachedSurroundings = new MapInfo[81];
         }
 
-        rawSensedSurroundings = mis;
-
-        for (int i = mis.length; --i >= 0;) {
+        for (int i = rawSensedSurroundings.length; --i >= 0;) {
             cachedSurroundings[
                     40
-                    - 9*(mis[i].getMapLocation().y - currLocation.y)
-                    + mis[i].getMapLocation().x - currLocation.x
-                    ] = mis[i];
+                    - 9*(rawSensedSurroundings[i].getMapLocation().y - currLocation.y)
+                    + rawSensedSurroundings[i].getMapLocation().x - currLocation.x
+            ] = rawSensedSurroundings[i];
         }
 
         lastRoundCached = rc.getRoundNum();
         locationCachedFrom = rc.getLocation();
+    }
+
+    public static void updateRawSensedSurroundingsONLY(RobotController rc) {
+        rawSensedSurroundings = rc.senseNearbyMapInfos();
     }
 
     public static void updateCachedNearbyRuins(RobotController rc) throws GameActionException {
@@ -62,22 +62,6 @@ public class Surroundings {
      */
     public static void updateCachedNearbyRobots(RobotController rc) {
         cachedNearbyRobots = rc.senseNearbyRobots();
-    }
-
-    /**
-     * just calls both updateCachedSurroundings and updateCachedNearbyRobots.
-     * <br>Probably just call this at the beginning of every round, unless
-     * something requires non-updated surroundings info for some reason???
-     */
-    public static void senseStuff(RobotController rc) throws GameActionException {
-        // int i1 = Clock.getBytecodeNum();
-        updateCachedSurroundings(rc);
-
-        // if (rc.getRoundNum() == 200) {
-        //     System.out.println("bytecode for updateCachedSurr: " + (Clock.getBytecodeNum() - i1));
-        // }
-
-        updateCachedNearbyRobots(rc);
     }
 
     /**
@@ -97,14 +81,22 @@ public class Surroundings {
 
     /** Returns an int array <code>[# enemy tiles, # empty tiles]</code> within <code>rawSensedSurroundings</code> */
     public static int[] getNumEnemyAndEmptyTiles() {
-        int[] ret = new int[2];
+        int numEnemy = 0;
+        int numEmpty = 0;
 
-        for (int i = -1; ++i < rawSensedSurroundings.length;) {
-            PaintType paintType = rawSensedSurroundings[i].getPaint();
-            if (paintType.isEnemy()) ret[0]++;
-            else if (paintType == PaintType.EMPTY) ret[1]++;
+        for (int i = rawSensedSurroundings.length; --i >= 0;) {
+            switch (rawSensedSurroundings[i].getPaint()) {
+                case ENEMY_PRIMARY, ENEMY_SECONDARY:
+                    numEnemy++;
+                    break;
+                case EMPTY:
+                    numEmpty++;
+                    break;
+            }
+            // if (paintType.isEnemy()) ret[0]++;
+            // else if (paintType == PaintType.EMPTY) ret[1]++;
         }
 
-        return ret;
+        return new int[] {numEnemy, numEmpty};
     }
 }

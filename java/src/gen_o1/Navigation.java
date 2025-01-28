@@ -34,6 +34,22 @@ public class Navigation {
         }
     }
 
+    public static MapLocation informedWander(RobotController rc, MapLocation target, int xdev, int ydev) throws GameActionException {
+
+        MapLocation wander = returnHusseinWander(rc, target, xdev, ydev);
+
+        // Navigation.wanderTarget = WanderNodes.getRandomActiveLocation();
+
+        // run one iteration of checking
+        if (WanderNodes.isNearestNodeInactive(wander)) {
+            System.out.println("wander was BAD!! was: " + wander);
+            wander = returnHusseinWander(rc, target, xdev, ydev); // gen again
+            System.out.println("^^^ became: " + wander);
+        }
+
+        return wander;
+    }
+
     public static MapLocation returnHusseinWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
         // the american government has prevented me from using gaussians so snad
         int x = Global.rng.nextInt(0, rc.getMapWidth());
