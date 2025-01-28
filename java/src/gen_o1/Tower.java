@@ -19,8 +19,11 @@ public class Tower {
     /** Stores robots we have sent frontier assignments to. Clears every 10th round */
     static FastSet recentRobotsContacted = new FastSet();
 
-    public static MapLocation savedNearbyPaintTower;
+    public static int[] inactiveNodes = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+    public static int inactiveNodesPtr = 0;
+    public static boolean secondHalfOfArrayIsUseful; // gets set once inactiveNodesPtr goes >5 for the first time
 
+    public static MapLocation savedNearbyPaintTower;
 
     public static void initTower(RobotController rc){
 
@@ -94,7 +97,7 @@ public class Tower {
                 recentMessageSenders.addInt(msg.getSenderID());
 
                 switch (MessageType.decodeMessageType(msg.getBytes())) {
-                    case FRONTIER_SNAPSHOT:
+                    case FRONTIER_INFO:
                         FrontierSnapshot wrappedMsg = new FrontierSnapshot(msg, rc.getRoundNum());
                         if (wrappedMsg.getEvalForResponder(rc) > FrontierSnapshot.GOOD_MESSAGE_EVAL_THRESHOLD) {
                             Memory.addLocationAndAgeToTowerMemory(
@@ -105,7 +108,6 @@ public class Tower {
                         break;
 
                     case PAINT_TOWER_GOSSIP:
-
                         // idc!!!! i am already a paint tower!!!! dont ignore meeee!!!
                         if (Util.getGenericTowerType(rc) == GenericTowerType.PAINT) {
                             break;
@@ -122,50 +124,83 @@ public class Tower {
                             savedNearbyPaintTower = newLocation;
                         }
                         break;
+
+                    case INACTIVE_NODES:
+                        // decode the locations (5 chunks of 6-bit node indices)
+                        boolean fillRestOfArray = inactiveNodes[0] == -1; // should only be true one time
+                        if (inactiveNodesPtr > 5) secondHalfOfArrayIsUseful = true;
+
+                        for (int chunkoffset = -1; ++chunkoffset <= 4;) {
+                            inactiveNodes[inactiveNodesPtr++] = (msg.getBytes() >>> (chunkoffset * 6)) & 0b111111;
+                        }
+
+                        // should only happen onc!!!!
+                        if (fillRestOfArray) {
+                            System.out.println("Filling inactiveNode memory starting @ " + inactiveNodesPtr + " w/ " + inactiveNodes[inactiveNodesPtr - 1]);
+                            for (int i = inactiveNodesPtr - 1; ++i < 10;) {
+                                inactiveNodes[i] = inactiveNodes[inactiveNodesPtr - 1];
+                            }
+                        }
+
+                        break;
                 }
             }
+        }
+
+        // BROADCAST paint towers
+        if (savedNearbyPaintTower != null) {
+            int paintTowerGossipMsg = PaintTowerGossip.generate(savedNearbyPaintTower);
+            if (rc.canBroadcastMessage()) {
+                rc.broadcastMessage(paintTowerGossipMsg);
+            }
+        }
+        if (rc.getRoundNum() % 2 == 1 && secondHalfOfArrayIsUseful) {
+            // if odd, send second half of arr
+            // kinda like a sushi bar lmao
+            
         }
 
         // YELL ABOUT FRONTIER. ALL HANDS ON DECK DFJHASDKFHSDLKFHJ
         for (RobotInfo ri : nearbyAllies) {
-            if (rc.canSendMessage(ri.getLocation()) && !recentRobotsContacted.containsInt(ri.getID())) {
-
-                MapLocation assignedLoc = Memory.getRandomActiveLocation();
-                if (assignedLoc == null) break; // meaning not a single non-outdated loc. break out of this shi
-
-                // blur the location to prevent everyone from converging on a few singular locations
-                assignedLoc = Util.blurLocation(rc, assignedLoc, Tower.COMMS_BLUR_RADIUS);
-
-                int baseMsg = MessageType.generateBlankMessage(MessageType.TOWER_FRONTIER_ASSIGNMENT);
-                baseMsg |= (assignedLoc.x << 6 | assignedLoc.y);
-
-                // System.out.println("contacting rbt @ , w/: " + ri.getLocation() + ", " + Integer.toBinaryString(baseMsg));
-                rc.sendMessage(ri.getLocation(), baseMsg);
-                recentRobotsContacted.addInt(ri.getID());
-            }
-        }
-
-        // gossip about paint towers
-        if (savedNearbyPaintTower != null & rc.canBroadcastMessage()) {
-            int paintTowerGossipMsg = PaintTowerGossip.generate(savedNearbyPaintTower);
-            rc.broadcastMessage(paintTowerGossipMsg);
-            for (RobotInfo ri : nearbyAllies) {
+            if (!recentRobotsContacted.containsInt(ri.getID())) {
                 if (rc.canSendMessage(ri.getLocation())) {
-                    // IMPORTANT - DO NOT BLUR THESE LOCATIONS!!!!!!!!!!!!!!!!!!!!!!!!!!
-                    rc.sendMessage(ri.getLocation(), paintTowerGossipMsg);
+                    MapLocation assignedLoc = Memory.getRandomActiveLocation();
+                    if (assignedLoc == null) break; // meaning not a single non-outdated loc. break out of this shi
+
+                    // blur the location to prevent everyone from converging on a few singular locations
+                    assignedLoc = Util.blurLocation(rc, assignedLoc, Tower.COMMS_BLUR_RADIUS);
+
+                    int baseMsg = MessageType.generateBlankMessage(MessageType.FRONTIER_INFO);
+                    baseMsg |= (assignedLoc.x << 6 | assignedLoc.y);
+
+                    // System.out.println("contacting rbt @ , w/: " + ri.getLocation() + ", " + Integer.toBinaryString(baseMsg));
+                    rc.sendMessage(ri.getLocation(), baseMsg);
+                    recentRobotsContacted.addInt(ri.getID());
+                }
+
+                // have to run the check again lol to avoid limit
+                // give inactive locations and stuff
+                if (rc.canSendMessage(ri.getLocation())) {
+
+                }
+
+                // gossip about paint towers
+                if (rc.canSendMessage(ri.getLocation())) {
+                    if (savedNearbyPaintTower != null) {
+                        int paintTowerGossipMsg = PaintTowerGossip.generate(savedNearbyPaintTower);
+                        // IMPORTANT - DO NOT BLUR THESE LOCATIONS!!!!!!!!!!!!!!!!!!!!!!!!!!
+                        rc.sendMessage(ri.getLocation(), paintTowerGossipMsg);
+                    }
                 }
             }
         }
+
+
     }
-
-
-
 
     /**
      * Returns the unit type we should currently try to build. doesnt actually build the robot.
      */
-
-
     static void upgradeTower(RobotController rc) throws GameActionException{
 
         if (rc.getType() == UnitType.LEVEL_ONE_PAINT_TOWER){ // try to favor upgrading paint first

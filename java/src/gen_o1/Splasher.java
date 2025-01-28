@@ -112,11 +112,9 @@ public class Splasher {
     // slightly variable attack eval threshold that changes based on situation
     public static int currAttackEvalThreshold = BASE_ATTACK_EVAL_THRESHOLD;
 
-    /** Stores locations of the towers that have receieved our curr frontier msg */
     public static FastSet towersContactedAboutFrontier = new FastSet();
-
-    /* stores locs of towers that have been gossiped to */
     public static FastSet towersContactedAboutPaintTowers = new FastSet();
+    public static FastSet towersContactedAboutNodes = new FastSet();
 
     public static boolean retreating = false; // = true means we dont care about wanderTarget or Dir, we prioritize going back to retreatTower
 
@@ -172,7 +170,7 @@ public class Splasher {
             }
         }
 
-        handleSendingMessages(rc);
+        handleComms(rc);
 
         if (retreating) {
             rc.setIndicatorString(getIndicatorString(1, rc));
@@ -219,20 +217,23 @@ public class Splasher {
         }
 
         // MOVING N STUFF
-        updateMovementGoals(rc, maxEvalDir, maxEval >= currAttackEvalThreshold - 3);
-//        rc.setIndicatorString("duty " + Memory.currentDuty.getTargetLocation());
+        updateMovementGoals(rc, maxEvalDir, maxEval >= currAttackEvalThreshold - 2);
 
         moveIfPossible(rc);
 
         rc.setIndicatorString(getIndicatorString(2, rc));
     }
 
-    private static void handleSendingMessages(RobotController rc) throws GameActionException {
-        // sending message to towers if any are in reach
-        if (Memory.currentStoredSnapshot != null
-                && Memory.currentStoredSnapshot.isUnexpired(rc.getRoundNum())) {
+    private static void handleComms(RobotController rc) throws GameActionException {
 
+        if (rc.getRoundNum() % 15 == 0) {
+            towersContactedAboutNodes.clear();
+        }
+
+        // sending message to towers if any are in reach
+        if (Memory.currentStoredSnapshot != null && Memory.currentStoredSnapshot.isUnexpired(rc.getRoundNum())) {
             if (Memory.currentSnapshotEval >= FrontierSnapshot.GOOD_MESSAGE_EVAL_THRESHOLD) {
+                // send it
 
                 Memory.currentStoredSnapshot.updateAge(rc.getRoundNum());
                 for (RobotInfo ri : rc.senseNearbyRobots(-1, rc.getTeam())) {
@@ -246,11 +247,16 @@ public class Splasher {
                             towersContactedAboutFrontier.addLocation(ri.getLocation());
                         }
 
-                        // gossip abt paint towres last. kinda unimporatnt,
+                        // gossip abt paint towers
                         // cuz other splashers can do it too and the info barely ever changes.
                         if (!towersContactedAboutPaintTowers.containsLocation(ri.getLocation())) {
                             Comms.suggestPaintTowerLocToTower(rc, ri.getLocation());
                             towersContactedAboutPaintTowers.addLocation(ri.getLocation());
+                        }
+
+                        if (!towersContactedAboutNodes.containsLocation(ri.getLocation())) {
+                            Comms.sendInactiveNodesToTower(rc, ri.getLocation());
+                            towersContactedAboutNodes.addLocation(ri.getLocation());
                         }
                     }
                 }

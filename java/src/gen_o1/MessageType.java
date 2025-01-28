@@ -1,10 +1,9 @@
 package gen_o1;
 
 public enum MessageType {
-    FRONTIER_SNAPSHOT(0b00),
+    FRONTIER_INFO(0b00),
     PAINT_TOWER_GOSSIP(0b01),
-    TOWER_FRONTIER_ASSIGNMENT(0b10),
-    INACTIVE_NODES(0b11);
+    INACTIVE_NODES(0b10);
 
     public static final int NULL_MESSAGE = -1;
 
@@ -30,10 +29,12 @@ public enum MessageType {
         // check first 2 bits
         int msgHeader = (msg & (0b11 << 30)) >>> 30;
 
-        if (msgHeader == FRONTIER_SNAPSHOT.msgHeader) return FRONTIER_SNAPSHOT;
+        if (msgHeader == FRONTIER_INFO.msgHeader) return FRONTIER_INFO;
         else if (msgHeader == PAINT_TOWER_GOSSIP.msgHeader) return PAINT_TOWER_GOSSIP;
-        else if (msgHeader == TOWER_FRONTIER_ASSIGNMENT.msgHeader) return TOWER_FRONTIER_ASSIGNMENT;
+        else if (msgHeader == INACTIVE_NODES.msgHeader) return INACTIVE_NODES;
 
+        // uhhhh
+        System.out.println("yo message type no existe: " + msg);
         return INACTIVE_NODES;
     }
 }

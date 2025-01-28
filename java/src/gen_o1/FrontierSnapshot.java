@@ -34,7 +34,7 @@ public class FrontierSnapshot {
     }
 
     public static int generate(RobotController rc, MapLocation intendedRetreatTowerLoc) throws GameActionException {
-        int msg = MessageType.generateBlankMessage(MessageType.FRONTIER_SNAPSHOT);
+        int msg = MessageType.generateBlankMessage(MessageType.FRONTIER_INFO);
 
         int numEnemyTilesSpotted = 0;
 
