@@ -14,11 +14,6 @@ public enum MessageType {
         this.msgHeader = msgHeader;
     }
 
-    /** OR's the first two bits of <code>msg</code> with the specified msgType's header */
-    public static int encodeMessageType(int msg, MessageType msgType) {
-        return msg | (msgType.msgHeader << 30);
-    }
-
     /** returns a blank message (<code>0</code>) with only the first 2 bits
      *  set to the value that specifies <code>msgType</code> */
     public static int generateBlankMessage(MessageType msgType) {
@@ -35,6 +30,6 @@ public enum MessageType {
 
         // uhhhh
         System.out.println("yo message type no existe: " + msg);
-        return INACTIVE_NODES;
+        return null;
     }
 }

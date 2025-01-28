@@ -92,6 +92,8 @@ public class RobotPlayer {
                     // senseRobot here failed,
                     if (Memory.nearbyRefillTowerLocation != null && rc.canSenseLocation(Memory.nearbyRefillTowerLocation) && !rc.canSenseRobotAtLocation(Memory.nearbyRefillTowerLocation)) {
                         System.out.println("RIP TOWER... " + Memory.nearbyRefillTowerLocation);
+                        Memory.nearbyRefillTower = null;
+                        Memory.nearbyRefillTowerLocation = null;
                     }
 
                     refilling = false;

@@ -55,7 +55,7 @@ public class WanderNodes {
 
         MapLocation closestNode = getMapLocationFromIndex(closestNodeIndex);
 
-        System.out.println("time to update closest node! last updated one was " + lastNodeUpdated + ", this one is " + closestNodeIndex);
+        // System.out.println("time to update closest node! last updated one was " + lastNodeUpdated + ", this one is " + closestNodeIndex);
 
         // update if close enough
         if (closestNode.distanceSquaredTo(rc.getLocation()) <= 5) {

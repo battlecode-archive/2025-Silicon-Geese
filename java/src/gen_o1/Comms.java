@@ -16,7 +16,8 @@ public class Comms {
     public static void checkMessagesAndUpdateMemory(RobotController rc) {
 
         Message[] recentMsgs = rc.readMessages(rc.getRoundNum() - 1);
-        for (Message msg : recentMsgs) {
+        for (int i = recentMsgs.length; --i >= 0;) {
+            Message msg = recentMsgs[i];
 
             switch (MessageType.decodeMessageType(msg.getBytes())) {
 
@@ -38,6 +39,17 @@ public class Comms {
                     || (rc.getLocation().distanceSquaredTo(newLocation) < rc.getLocation().distanceSquaredTo(Memory.fallbackPaintRefillTowerLocation))) {
                         Memory.fallbackPaintRefillTowerLocation = newLocation;
                     }
+                    break;
+
+                case INACTIVE_NODES:
+                    // decode the 5 locations
+                    for (int offset = -1; offset++ < 4;) {
+                        WanderNodes.setNodeAtIndexAsInactive((msg.getBytes() >>> (offset * 6)) & 0b111111);
+                    }
+
+                    break;
+
+                case null:
                     break;
             }
         }
@@ -62,7 +74,7 @@ public class Comms {
         if (rc.canSendMessage(targetTower)) {
             if (WanderNodes.numActiveLocations < 64) {
                 int msg = generateInactiveNodesMsg();
-                System.out.println("Send inactive nodes to tower: " + msg);
+                System.out.println("Sent inactive nodes to tower: " + Integer.toBinaryString(msg));
                 rc.sendMessage(targetTower, msg);
             }
         }

@@ -93,57 +93,59 @@ public class Tower {
         for (Message msg : recentMsgs) {
 
             // ignore ones weve already done
-            if (!recentMessageSenders.containsInt(msg.getSenderID())) {
-                recentMessageSenders.addInt(msg.getSenderID());
+            // recentMessageSenders.addInt(msg.getSenderID());
 
-                switch (MessageType.decodeMessageType(msg.getBytes())) {
-                    case FRONTIER_INFO:
-                        FrontierSnapshot wrappedMsg = new FrontierSnapshot(msg, rc.getRoundNum());
-                        if (wrappedMsg.getEvalForResponder(rc) > FrontierSnapshot.GOOD_MESSAGE_EVAL_THRESHOLD) {
-                            Memory.addLocationAndAgeToTowerMemory(
-                                    wrappedMsg.getTargetLocation(),
-                                    wrappedMsg.snapshotCreationRoundNum
-                            );
-                        }
+            switch (MessageType.decodeMessageType(msg.getBytes())) {
+                case FRONTIER_INFO:
+                    FrontierSnapshot wrappedMsg = new FrontierSnapshot(msg, rc.getRoundNum());
+                    if (wrappedMsg.getEvalForResponder(rc) > FrontierSnapshot.GOOD_MESSAGE_EVAL_THRESHOLD) {
+                        Memory.addLocationAndAgeToTowerMemory(
+                                wrappedMsg.getTargetLocation(),
+                                wrappedMsg.snapshotCreationRoundNum
+                        );
+                    }
+                    break;
+
+                case PAINT_TOWER_GOSSIP:
+                    // idc!!!! i am already a paint tower!!!! dont ignore meeee!!!
+                    if (Util.getGenericTowerType(rc) == GenericTowerType.PAINT) {
                         break;
+                    }
 
-                    case PAINT_TOWER_GOSSIP:
-                        // idc!!!! i am already a paint tower!!!! dont ignore meeee!!!
-                        if (Util.getGenericTowerType(rc) == GenericTowerType.PAINT) {
-                            break;
+                    MapLocation newLocation = PaintTowerGossip.decodePaintTowerLocation(msg.getBytes());
+
+                    // System.out.println("MONEY RECVED PAINT TOWER GOSSIP " + newLocation);
+
+                    // if no saved paint tower, or new one is better:
+                    if (
+                            savedNearbyPaintTower == null ||
+                                    (rc.getLocation().distanceSquaredTo(newLocation) < rc.getLocation().distanceSquaredTo(savedNearbyPaintTower))) {
+                        savedNearbyPaintTower = newLocation;
+                    }
+                    break;
+
+                case INACTIVE_NODES:
+                    // decode the locations (5 chunks of 6-bit node indices)
+                    boolean fillRestOfArray = inactiveNodes[0] == -1; // should only be true one time
+                    if (inactiveNodesPtr > 5) secondHalfOfArrayIsUseful = true;
+
+                    for (int chunkoffset = -1; ++chunkoffset <= 4;) {
+                        inactiveNodes[inactiveNodesPtr] = (msg.getBytes() >>> (chunkoffset * 6)) & 0b111111;
+                        inactiveNodesPtr = (inactiveNodesPtr + 1) % 10;
+                    }
+
+                    // should only happen onc!!!!
+                    if (fillRestOfArray) {
+                        System.out.println("Filling inactiveNode memory starting @ " + inactiveNodesPtr + " w/ " + inactiveNodes[inactiveNodesPtr - 1 == -1? 9 : inactiveNodesPtr - 1]);
+                        for (int i = inactiveNodesPtr - 1; ++i < 10;) {
+                            inactiveNodes[i] = inactiveNodes[inactiveNodesPtr - 1];
                         }
+                    }
 
-                        MapLocation newLocation = PaintTowerGossip.decodePaintTowerLocation(msg.getBytes());
+                    break;
 
-                        // System.out.println("MONEY RECVED PAINT TOWER GOSSIP " + newLocation);
-
-                        // if no saved paint tower, or new one is better:
-                        if (
-                                savedNearbyPaintTower == null ||
-                                        (rc.getLocation().distanceSquaredTo(newLocation) < rc.getLocation().distanceSquaredTo(savedNearbyPaintTower))) {
-                            savedNearbyPaintTower = newLocation;
-                        }
-                        break;
-
-                    case INACTIVE_NODES:
-                        // decode the locations (5 chunks of 6-bit node indices)
-                        boolean fillRestOfArray = inactiveNodes[0] == -1; // should only be true one time
-                        if (inactiveNodesPtr > 5) secondHalfOfArrayIsUseful = true;
-
-                        for (int chunkoffset = -1; ++chunkoffset <= 4;) {
-                            inactiveNodes[inactiveNodesPtr++] = (msg.getBytes() >>> (chunkoffset * 6)) & 0b111111;
-                        }
-
-                        // should only happen onc!!!!
-                        if (fillRestOfArray) {
-                            System.out.println("Filling inactiveNode memory starting @ " + inactiveNodesPtr + " w/ " + inactiveNodes[inactiveNodesPtr - 1]);
-                            for (int i = inactiveNodesPtr - 1; ++i < 10;) {
-                                inactiveNodes[i] = inactiveNodes[inactiveNodesPtr - 1];
-                            }
-                        }
-
-                        break;
-                }
+                case null:
+                    break;
             }
         }
 
@@ -154,10 +156,18 @@ public class Tower {
                 rc.broadcastMessage(paintTowerGossipMsg);
             }
         }
+
+        int inactiveNodesMsg = MessageType.generateBlankMessage(MessageType.INACTIVE_NODES);
         if (rc.getRoundNum() % 2 == 1 && secondHalfOfArrayIsUseful) {
             // if odd, send second half of arr
             // kinda like a sushi bar lmao
-            
+            for (int i = 4; i++ < 9;) { // 5 thru 9
+                inactiveNodesMsg |= inactiveNodes[i] << ((i - 5) * 6);
+            }
+        } else {
+            for (int i = -1; i++ < 4;) { // 0 thru 4
+                inactiveNodesMsg |= inactiveNodes[i] << (i * 6);
+            }
         }
 
         // YELL ABOUT FRONTIER. ALL HANDS ON DECK DFJHASDKFHSDLKFHJ
@@ -180,9 +190,11 @@ public class Tower {
 
                 // have to run the check again lol to avoid limit
                 // give inactive locations and stuff
-                if (rc.canSendMessage(ri.getLocation())) {
-
-                }
+                // the second condition here: if ptr=0 and second half is not zero,
+                // that means we dont have anything stored... so dont even send
+                if (rc.canSendMessage(ri.getLocation()) && !(inactiveNodesPtr == 0 && !secondHalfOfArrayIsUseful)) {
+                    rc.sendMessage(ri.getLocation(), inactiveNodesMsg);
+                } // else break; // cant send any more?
 
                 // gossip about paint towers
                 if (rc.canSendMessage(ri.getLocation())) {
@@ -191,7 +203,7 @@ public class Tower {
                         // IMPORTANT - DO NOT BLUR THESE LOCATIONS!!!!!!!!!!!!!!!!!!!!!!!!!!
                         rc.sendMessage(ri.getLocation(), paintTowerGossipMsg);
                     }
-                }
+                } // else break; // cant send any more?
             }
         }
 
