@@ -30,6 +30,8 @@ public class Global {
             Direction.NORTHWEST,
     };
 
+
+
     // map based parameters
     public static int maxMapSizeForPaintTowerFirst = 700;
     public static double defenseTowerSpawnDistanceFromCenter = .07; // percent of diameter from the center
@@ -45,6 +47,8 @@ public class Global {
     public static PathfindParams mopperPathfindParams = new PathfindParams(-0.1f, 0.0f, 0.3f, 2.0f, 0.1f, 0.1f, 0.05f);
     public static PathfindParams mopperWanderPathfindParams = new PathfindParams(-0.1f, 0.2f, 0.3f, 2.0f, 0.1f, 0.1f, 0.05f);
     public static PathfindParams splasherPathfindParams = new PathfindParams(0.0f, 0.0f, 0.0f, 2.0f, 2.0f, 0.2f, 0.05f);
+
+
 
     //spawning
     public static SpawnParams startGameSpawning = new SpawnParams(new UnitType[]{
@@ -69,6 +73,8 @@ public class Global {
 
 
 
+
+
     //choosing tower typpes - this is based on number of towers spawned - if overflows uses last element
     public static TowerParams towerSpawning = new TowerParams(new GenericTowerType[]{
             GenericTowerType.MONEY,
@@ -87,6 +93,7 @@ public class Global {
             GenericTowerType.PAINT,
             GenericTowerType.MONEY
     });
+
 
     // mopppers
     public static int robotSwingThreshold = 1; // + 1 of this needed to swing

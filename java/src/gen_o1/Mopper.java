@@ -48,7 +48,7 @@ public class Mopper {
 
             RobotInfo[] ris;
             int minDistanceToRuin = 999;
-            int lowestPaintEmemy = 999;
+            int highestPaintEnemy = -999;
             int minDistanceToEmemyPaint = 999;
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
             boolean foundRobot = false;
@@ -64,11 +64,11 @@ public class Mopper {
                         assignedNonTowerTile = mapInfo;
                     }
                     //Find a ememy robot on ally paint (NOT A TOWER)
-                    else if (!isRuin(rc, assignedNonTowerTile) && rc.canSenseRobotAtLocation(mapInfo.getMapLocation()) && distanceToMapInfo < lowestPaintEmemy && mapInfo.getPaint().isAlly()){
+                    else if (!isRuin(rc, assignedNonTowerTile) && rc.canSenseRobotAtLocation(mapInfo.getMapLocation()) && distanceToMapInfo < highestPaintEnemy && mapInfo.getPaint().isAlly()){
                         RobotInfo robot = rc.senseRobotAtLocation(mapInfo.getMapLocation());
                         UnitType type = robot.getType();
-                        if (!type.canUpgradeType() && robot.getPaintAmount() < lowestPaintEmemy && robot.getTeam() != rc.getTeam()) {
-                            lowestPaintEmemy = distanceToMapInfo;
+                        if (!type.canUpgradeType() && robot.getPaintAmount() > highestPaintEnemy && robot.getTeam() != rc.getTeam()) {
+                            highestPaintEnemy = distanceToMapInfo;
                             assignedNonTowerTile = mapInfo;
                             foundRobot = true;
                         }
@@ -80,7 +80,7 @@ public class Mopper {
                     }
                 }
                 //Nothing found or ememy bot is gone
-                if (minDistanceToRuin == 999 && lowestPaintEmemy == 999 & minDistanceToEmemyPaint == 999){
+                if (minDistanceToRuin == 999 && highestPaintEnemy == -999 & minDistanceToEmemyPaint == 999){
                     assignedNonTowerTile = null;
                 }
             }
