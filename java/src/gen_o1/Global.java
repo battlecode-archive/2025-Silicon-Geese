@@ -9,6 +9,15 @@ public class Global {
     public static final Random rng = new Random();
     public static MapLocation mapCenter;
     public static int mapSize;
+    public static int mapWidth;
+    public static int mapHeight;
+    public static int smallMapUpperLimit = 600;
+    public static int mediumMapUpperLimit = 1500;
+
+    //for easy tuning
+    public static MapSize mapSizeCategory;
+    public static int roundNumber = 0;
+    public static int chipCount = 0;
 
     public static final Direction[] directions = {
             Direction.NORTH,
@@ -53,6 +62,13 @@ public class Global {
             UnitType.SPLASHER,
             UnitType.SPLASHER
     });
+
+    public static SpawnParams endGameSpawning = new SpawnParams(new UnitType[]{
+            UnitType.SPLASHER, UnitType.SPLASHER, UnitType.SPLASHER, UnitType.SPLASHER, UnitType.MOPPER
+    });
+
+
+
     //choosing tower typpes - this is based on number of towers spawned - if overflows uses last element
     public static TowerParams towerSpawning = new TowerParams(new GenericTowerType[]{
             GenericTowerType.MONEY,
@@ -91,6 +107,17 @@ public class Global {
     public static void initializeGlobalsAndNav (RobotController rc) throws GameActionException {
         Global.mapCenter = new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2);
         Global.mapSize = rc.getMapHeight()*rc.getMapWidth();
+        Global.mapWidth = rc.getMapWidth();
+        Global.mapHeight = rc.getMapHeight();
+
+        if(Global.mapSize < Global.smallMapUpperLimit){
+            Global.mapSizeCategory = MapSize.SMALL;
+        } else if(Global.mapSize < Global.mediumMapUpperLimit){
+            Global.mapSizeCategory = MapSize.MEDIUM;
+        } else {
+            Global.mapSizeCategory = MapSize.LARGE;
+        }
+
         Navigation.spawnLocation = rc.getLocation();
         Navigation.wanderTarget = Navigation.spawnLocation;
 

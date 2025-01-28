@@ -24,7 +24,7 @@ public class Soldier {
     static int potentialSRPTileCounter;
 
     // other goofy crap
-    static boolean bullyMode = false;
+    static boolean bullyMode = true;
     static boolean foundInitialEnemyTower;
     static int whenFlagged;
 
@@ -59,17 +59,17 @@ public class Soldier {
             int ranInt = Global.rng.nextInt(100);
             if (ranInt < 50){
                 //Negative quadrant? Go to coord 0. Positive? Go to the other side
-                Navigation.wanderTarget = new MapLocation(cartX * -1 / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
+                Navigation.wanderTarget = new MapLocation(cartX * -1 / Math.abs(cartX) == -1 ? 0 : Global.mapWidth-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : Global.mapHeight-1);
                 //Use paint for attacking the tower
             }
             else if (ranInt < 70){
-                Navigation.wanderTarget = new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
+                Navigation.wanderTarget = new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : Global.mapWidth-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : Global.mapHeight-1);
             }
             else if (ranInt < 90){
-                Navigation.wanderTarget = new MapLocation(cartX * -1 / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
+                Navigation.wanderTarget = new MapLocation(cartX * -1 / Math.abs(cartX) == -1 ? 0 : Global.mapWidth-1, cartY / Math.abs(cartY) == -1 ? 0 : Global.mapHeight-1);
             }
             else {
-                Navigation.wanderTarget = new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : rc.getMapWidth()-1, cartY / Math.abs(cartY) == -1 ? 0 : rc.getMapHeight()-1);
+                Navigation.wanderTarget = new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : Global.mapHeight-1, cartY / Math.abs(cartY) == -1 ? 0 : Global.mapHeight-1);
             }
 
 
@@ -126,6 +126,7 @@ public class Soldier {
 
 
         if (rc.getPaint()>5){
+
             if(rc.getPaint() > 50 && rc.getHealth() > 35) {
                 //scan for opponent paint/chip towers to attack
                 RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
@@ -134,6 +135,7 @@ public class Soldier {
                     if (type.isTowerType() && type != UnitType.LEVEL_ONE_DEFENSE_TOWER && type != UnitType.LEVEL_TWO_DEFENSE_TOWER && type != UnitType.LEVEL_THREE_DEFENSE_TOWER) {
                         attackTowerIfPossible(rc, ri.getLocation());
                     }
+
                 }
             }
 
@@ -224,10 +226,10 @@ public class Soldier {
 //                Navigation.husseinWander(rc, assignedRuin.getMapLocation(), 5, 5);
             }
             else {
-                if (spreadOutOrCenter == 0){
-                    Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/3, rc.getMapHeight()/3);
+                if (spreadOutOrCenter == 0 || true){
+                    Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth(), rc.getMapHeight(), true);
                 } else {
-                    Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth(), rc.getMapHeight());
+                    Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth(), rc.getMapHeight(), false);
                 }
             }
         }

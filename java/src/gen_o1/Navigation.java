@@ -17,11 +17,19 @@ public class Navigation {
     static FastSet visited = new FastSet();
     static char[] last8LocVisited = new char[12];
 
-    public static void husseinWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
+    public static void husseinWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation, boolean calculateConstant) throws GameActionException {
+        int constant = 1;
+
+        if(calculateConstant){
+            //epic formula
+            constant = (int) (17.2 * Math.pow(2.71, -0.0016* Global.mapSize) + 1);
+            if(constant > 10) constant = 10;
+            if(constant < 1) constant = 1;
+        }
         // the american government has prevented me from using gaussians so snad
         while (wanderTarget == null || wanderTarget.equals(rc.getLocation())) {
-            int x = Global.rng.nextInt(target.x-xDeviation/2, target.x+xDeviation/2);
-            int y = Global.rng.nextInt(target.y-yDeviation/2, target.y+yDeviation/2);
+            int x = Global.rng.nextInt(target.x-xDeviation/(2*constant), target.x+xDeviation/(2*constant));
+            int y = Global.rng.nextInt(target.y-yDeviation/(2*constant), target.y+yDeviation/(2*constant));
             wanderTarget = new MapLocation(x, y);
         }
     }

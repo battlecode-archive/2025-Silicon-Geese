@@ -111,11 +111,13 @@ public class Util {
         // 9 3 6
         // 10 3 7
 
+        TowerParams towerSpawnDistribution = Tuning.getTowerSpawnDistribution();
+
         int numTowers = rc.getNumberTowers();
-        int size = Global.towerSpawning.size;
+        int size = towerSpawnDistribution.size;
         if(numTowers > size-1) numTowers = size-1;
 
-        return Global.towerSpawning.towers[numTowers];
+        return towerSpawnDistribution.towers[numTowers];
 
     }
 
@@ -323,7 +325,7 @@ public class Util {
     public static boolean isNearEdgeOfMap(RobotController rc, MapLocation tile, int threshold) {
         return
             tile.x < threshold || tile.y < threshold
-            || tile.x >= (rc.getMapWidth() - threshold) || (tile.y >= rc.getMapHeight() - threshold);
+            || tile.x >= (Global.mapWidth - threshold) || (tile.y >= Global.mapHeight - threshold);
     }
 
     /**

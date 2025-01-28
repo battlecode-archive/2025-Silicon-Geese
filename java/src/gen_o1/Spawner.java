@@ -22,7 +22,7 @@ public class Spawner {
             topSide = true;
         }
 
-        if (Math.abs(rc.getMapWidth()/2-rc.getLocation().x)>Math.abs(rc.getMapHeight()/2-rc.getLocation().y)){
+        if (Math.abs(Global.mapWidth/2-rc.getLocation().x)>Math.abs(Global.mapHeight/2-rc.getLocation().y)){
             if (rightSide){
                 nextSpawnDir = Direction.WEST;
             } else {
@@ -102,23 +102,11 @@ public class Spawner {
             }
         }
 
-        if (8 < rc.getRoundNum() && rc.getRoundNum() < 60) {
-            SpawnParams spawnParams = Global.startGameSpawning;
-            nextRobotType = spawnCounter % spawnParams.size;
-            return spawnParams.units[nextRobotType];
-        } else {
+        SpawnParams spawnParams = Tuning.getRobotSpawnDistribution();
 
-            SpawnParams spawnParams = Global.defaultSpawning;
+        nextRobotType = spawnCounter % spawnParams.size;
+        return spawnParams.units[nextRobotType];
 
-            nextRobotType = spawnCounter % spawnParams.size;
-
-            if (numEnemyTilesNearby > 12) {
-                return UnitType.SPLASHER;
-            }
-
-            return spawnParams.units[nextRobotType];
-
-        }
         //return null;
     }
 }
