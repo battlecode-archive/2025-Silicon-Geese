@@ -72,7 +72,7 @@ public class Navigation {
 
 
     static boolean weightedBugNav(RobotController rc, MapLocation target, PathfindParams pathfindParams, boolean avoidTowers) throws GameActionException {
-        rc.setIndicatorString("Called Nav " + target);
+//        rc.setIndicatorString("Called Nav " + target);
         if (!rc.isMovementReady()) return false;
 
         if (target == null) {
@@ -83,7 +83,7 @@ public class Navigation {
 
 
         if (rc.getLocation().equals(target)) {
-            rc.setIndicatorString("Already here cuh " + target);
+//            rc.setIndicatorString("Already here cuh " + target);
             minDistToTarget = 999;
             clearLastLocsVisited();
             return false;
@@ -91,18 +91,18 @@ public class Navigation {
 
 
         if (!target.equals(prevTarget)){
-            minDistToTarget = rc.getLocation().distanceSquaredTo(target);
+            minDistToTarget = distance(rc.getLocation(), target);
             clearLastLocsVisited();
         }
         prevTarget = target;
 
 
-        if (rc.getLocation().distanceSquaredTo(target) <= minDistToTarget){
+        if (distance(rc.getLocation(), target) <= minDistToTarget){
             lastObstacleFound = null;
-            minDistToTarget = rc.getLocation().distanceSquaredTo(target);
+            minDistToTarget = distance(rc.getLocation(), target);
         }
 
-        rc.setIndicatorString("Nav Target " + target);
+//        rc.setIndicatorString("Nav Target " + target);
 
         shiftArrayAdd(encodeTile(rc.getLocation()));
 
@@ -122,7 +122,7 @@ public class Navigation {
         float bestLocValue = 1000f;
         Direction bestDir = null;
 
-        rc.setIndicatorString("nav dir " + dir.toString() + " targ " + target);
+//        rc.setIndicatorString("nav dir " + dir.toString() + " targ " + target);
 
 
         RobotInfo[] nearbyRobots = rc.senseNearbyRobots();
@@ -142,7 +142,7 @@ public class Navigation {
             if (lastObstacleFound != null){
                 if (rc.canMove(dir)){
                     rc.move(dir);
-                    rc.setIndicatorString("avoiding wall? " + tracingDirection.toString() + " " + target);
+//                    rc.setIndicatorString("avoiding wall? " + tracingDirection.toString() + " " + target);
                     if (rotateRight){
                         tracingDirection = dir.rotateLeft().rotateLeft();
                     }
@@ -199,7 +199,7 @@ public class Navigation {
                 thisCost += (12 - charInArray(encodeTile(newLoc))) * pathfindParams.repeatPositionCost; // notice this is a multiplication for repeated position cost - didn't feel like complicating with if statements or smth
 
 
-                if (newLoc.distanceSquaredTo(target) < minDistToTarget){
+                if (distance(newLoc, target) < minDistToTarget){
                     thisCost -= pathfindParams.closerTileBuff; // distance buff
                 }
 

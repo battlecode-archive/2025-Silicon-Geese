@@ -14,9 +14,6 @@ public class RobotPlayer {
     public static boolean overrideRefill;
 
     public static void run(RobotController rc) throws GameActionException {
-        //update globals to make more efficient spaghetti code
-        Global.roundNumber = rc.getRoundNum();
-        Global.chipCount = rc.getMoney();
 
         // for initializers (they run once only in the beginning)
         if (turnCount < 1){
@@ -36,6 +33,9 @@ public class RobotPlayer {
         }
 
         while (true) {
+            //update globals to make more efficient spaghetti code
+            Global.roundNumber = rc.getRoundNum();
+            Global.chipCount = rc.getMoney();
             try {
                 switch (rc.getType()){
                     case SPLASHER:
@@ -64,6 +64,7 @@ public class RobotPlayer {
     }
 
     public static boolean attemptRefill(RobotController rc, int paintRefillTrigger, int paintRefillStopper, boolean tryToSafelyMove) throws GameActionException {
+        rc.setIndicatorString("attempt refill start");
         if (rc.getPaint() >= paintRefillStopper) {
             refilling = false;
             return false;

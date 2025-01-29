@@ -52,17 +52,16 @@ public class Global {
 
     //spawning
     public static SpawnParams startGameSpawning = new SpawnParams(new UnitType[]{
-       UnitType.SOLDIER, UnitType.SOLDIER, UnitType.MOPPER
+       UnitType.SOLDIER, UnitType.SOLDIER, UnitType.SOLDIER
     });
     public static SpawnParams defaultSpawning = new SpawnParams(new UnitType[]{
-            UnitType.SPLASHER,
             UnitType.MOPPER,
             UnitType.SPLASHER,
-            UnitType.SOLDIER,
             UnitType.MOPPER,
             UnitType.SPLASHER,
             UnitType.MOPPER,
             UnitType.SOLDIER,
+
     });
 
     public static SpawnParams endGameSpawning = new SpawnParams(new UnitType[]{

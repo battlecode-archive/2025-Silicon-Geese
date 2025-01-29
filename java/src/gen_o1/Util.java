@@ -128,7 +128,9 @@ public class Util {
         return num >= 0? num % mod : num % mod + mod;
     }
 
-
+    public static int estimateRuinsPerMap(){
+        return (int) (0.0088 * Global.mapSize) + 4;
+    }
 
     /**
      * returns true if a splasher whose attack is centered at `tile` should
