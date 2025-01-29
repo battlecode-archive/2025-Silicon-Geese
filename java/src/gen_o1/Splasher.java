@@ -405,7 +405,8 @@ public class Splasher {
         // however, also increase the ally-painting debuff to prevent it
         // from repainting over ruins that other splashers have already splashed
 
-        if (Surroundings.cachedSurroundings[idxOfAttackCenterInSurroundingsArr].hasRuin()) {
+        MapInfo attackTargetMapInfo = Surroundings.cachedSurroundings[idxOfAttackCenterInSurroundingsArr];
+        if (attackTargetMapInfo.hasRuin() && !rc.canSenseRobotAtLocation(attackTargetMapInfo.getMapLocation())) {
             return /* (EVAL FOR RUIN ATTACK): */
                     + SPLASHING_ON_RUINS_BONUS
                             + 3*numEnemyReplaceable
