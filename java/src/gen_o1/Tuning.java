@@ -11,7 +11,7 @@ public class Tuning {
         u can write presets for spawning and stuff in global then use it here
     */
     public static SpawnParams getRobotSpawnDistribution(){
-        if(8 < Global.roundNumber && Global.roundNumber < 100) return Global.startGameSpawning;
+        if(8 < Global.roundNumber && Global.roundNumber < 60) return Global.startGameSpawning;
         if(Global.roundNumber > 300) return Global.endGameSpawning;
         return Global.defaultSpawning;
     }

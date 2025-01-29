@@ -42,6 +42,11 @@ public class Mopper {
         MapInfo[] mapInfos = rc.senseNearbyMapInfos(-1);
         boolean foundRobot = false;
 
+        // look for enemies to harass
+        // look for enemy tiles
+
+
+
         //Stick with one ruin until its done, priortize ruins over ememy over paint
         //Also make sure that we don't go to the same ruin if we are moving away from one
         if (!isRuin(rc, assignedNonTowerTile)){
@@ -53,11 +58,11 @@ public class Mopper {
                     assignedNonTowerTile = mapInfo;
                 }
                 //Find a enemy robot on ally paint (NOT A TOWER)
-                else if (!isRuin(rc, assignedNonTowerTile) && rc.canSenseRobotAtLocation(mapInfo.getMapLocation()) && distanceToMapInfo < highestPaintEnemy && mapInfo.getPaint().isAlly()){
+                else if (!isRuin(rc, assignedNonTowerTile) && rc.canSenseRobotAtLocation(mapInfo.getMapLocation())){
                     RobotInfo robot = rc.senseRobotAtLocation(mapInfo.getMapLocation());
                     UnitType type = robot.getType();
                     if (!type.canUpgradeType() && robot.getPaintAmount() > highestPaintEnemy && robot.getTeam() != rc.getTeam()) {
-                        highestPaintEnemy = distanceToMapInfo;
+                        highestPaintEnemy = robot.getPaintAmount();
                         assignedNonTowerTile = mapInfo;
                         foundRobot = true;
                     }
@@ -87,10 +92,12 @@ public class Mopper {
             }
             else {
                 updateEnemyTileToRuin(rc);
-                if (enemyTileToRuin == null){
+                if (enemyTileToRuin == null ){
                     rc.setIndicatorString("NAVIGATING TO (no tile)" + assignedNonTowerTile);
                     amountOfTimeAtRuin++;
-                    Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.normalPathfindParams, true);
+                    if (rc.getLocation().distanceSquaredTo(assignedNonTowerTile.getMapLocation())>UnitType.MOPPER.actionRadiusSquared){
+                        Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.normalPathfindParams, true);
+                    }
                 }
                 else if (rc.getLocation().distanceSquaredTo(enemyTileToRuin.getMapLocation())>UnitType.MOPPER.actionRadiusSquared){
                     rc.setIndicatorString("NAVIGATING TO" + enemyTileToRuin);
@@ -103,13 +110,17 @@ public class Mopper {
         //Targeting ememy on ally paint
         else if (assignedNonTowerTile != null && !isRuin(rc, assignedNonTowerTile) && foundRobot){
             rc.setIndicatorString("wander NAVIGATING TO" + assignedNonTowerTile);
-            Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.mopperPathfindParams, true);
+            if (rc.getLocation().distanceSquaredTo(assignedNonTowerTile.getMapLocation())>UnitType.MOPPER.actionRadiusSquared){
+                Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.mopperPathfindParams, true);
+            }
             tryAttack(rc);
         }
         //Targeting ememy tile outside of ruin
         else if (assignedNonTowerTile != null && !isRuin(rc, assignedNonTowerTile) && rc.getLocation().distanceSquaredTo(assignedNonTowerTile.getMapLocation())>UnitType.MOPPER.actionRadiusSquared){
             rc.setIndicatorString("NAVIGATING TO" + assignedNonTowerTile);
-            Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.mopperPathfindParams, true);
+            if (rc.getLocation().distanceSquaredTo(assignedNonTowerTile.getMapLocation())>UnitType.MOPPER.actionRadiusSquared){
+                Navigation.weightedBugNav(rc, assignedNonTowerTile.getMapLocation(), Global.mopperPathfindParams, true);
+            }
             tryAttack(rc);
         }
         //Couldn't find a ruin or ememy paint
@@ -123,7 +134,9 @@ public class Mopper {
             rc.setIndicatorString("WANDERING " + Navigation.wanderTarget);
 
             if (Memory.currentDuty != null){
-                Navigation.weightedBugNav(rc, Memory.currentDuty, Global.mopperPathfindParams, true);
+                if (rc.getLocation().distanceSquaredTo(Memory.currentDuty)>UnitType.MOPPER.actionRadiusSquared){
+                    Navigation.weightedBugNav(rc, Memory.currentDuty, Global.mopperPathfindParams, true);
+                }
                 numOfTurnsWandered++;
                 if (rc.canSenseLocation(Navigation.wanderTarget)) {
                     if (!rc.senseMapInfo(Navigation.wanderTarget).isPassable())  {
@@ -134,7 +147,9 @@ public class Mopper {
                 }
                 tryAttack(rc);
             } else {
-                Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperWanderPathfindParams, true);
+                if (rc.getLocation().distanceSquaredTo(Navigation.wanderTarget)>UnitType.MOPPER.actionRadiusSquared){
+                    Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.mopperWanderPathfindParams, true);
+                }
                 numOfTurnsWandered++;
                 tryAttack(rc);
             }
@@ -149,13 +164,13 @@ public class Mopper {
         ris = rc.senseNearbyRobots(-1, rc.getTeam());
         for (RobotInfo ri : ris){
             if (ri.getType().isRobotType()){
-                if (ri.getType() == UnitType.MOPPER){
-                    int transferAmount = rc.getPaint() - (rc.getPaint() + ri.getPaintAmount()) / 2;
-                    if (rc.getPaint() > ri.getPaintAmount() && rc.canTransferPaint(ri.getLocation(), transferAmount)){
-                        rc.transferPaint(ri.getLocation(), transferAmount);
-                    }
-                }
-                else {
+//                if (ri.getType() == UnitType.MOPPER){
+//                    int transferAmount = rc.getPaint() - (rc.getPaint() + ri.getPaintAmount()) / 2;
+//                    if (rc.getPaint() > ri.getPaintAmount() && rc.canTransferPaint(ri.getLocation(), transferAmount)){
+//                        rc.transferPaint(ri.getLocation(), transferAmount);
+//                    }
+//                }
+                if (ri.getType() != UnitType.MOPPER) {
                     int transferAmount = Math.min(rc.getPaint()-30, ri.getType().paintCapacity-ri.getPaintAmount());
                     if (transferAmount > 20){
                         if (rc.canTransferPaint(ri.getLocation(), transferAmount)){
