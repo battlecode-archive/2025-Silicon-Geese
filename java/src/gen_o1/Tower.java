@@ -49,7 +49,6 @@ public class Tower {
 
         Spawner.runSpawner(rc);
 
-//        disintegrateIfUseless(rc);
         upgradeTower(rc);
 
         // Basic Area of Effect attack each turn

@@ -198,8 +198,8 @@ public class Navigation {
                 thisCost -= tileSparsityBuff;
                 thisCost += (12 - charInArray(encodeTile(newLoc))) * pathfindParams.repeatPositionCost; // notice this is a multiplication for repeated position cost - didn't feel like complicating with if statements or smth
 
-                int thisDistance = distance(target, newLoc);
-                if (thisDistance < minDistToTarget){
+
+                if (newLoc.distanceSquaredTo(target) < minDistToTarget){
                     thisCost -= pathfindParams.closerTileBuff; // distance buff
                 }
 
