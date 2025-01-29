@@ -95,6 +95,9 @@ public class Global {
     });
 
 
+    //robos
+    public static RobotBehavior behavior = RobotBehavior.NORMAL;
+
     // mopppers
     public static int robotSwingThreshold = 1; // + 1 of this needed to swing
 

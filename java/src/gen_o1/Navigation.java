@@ -3,6 +3,7 @@ package gen_o1;
 import battlecode.common.*;
 
 
+
 public class Navigation {
     static MapLocation wanderTarget;
     static MapLocation spawnLocation;
@@ -71,6 +72,7 @@ public class Navigation {
 
 
     static boolean weightedBugNav(RobotController rc, MapLocation target, PathfindParams pathfindParams, boolean avoidTowers) throws GameActionException {
+        rc.setIndicatorString("Called Nav " + target);
         if (!rc.isMovementReady()) return false;
 
         if (target == null) {

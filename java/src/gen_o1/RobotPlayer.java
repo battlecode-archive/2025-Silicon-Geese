@@ -13,8 +13,6 @@ public class RobotPlayer {
     // if soldier builds a tower, why not request a refill immediately?
     public static boolean overrideRefill;
 
-
-
     public static void run(RobotController rc) throws GameActionException {
         //update globals to make more efficient spaghetti code
         Global.roundNumber = rc.getRoundNum();
@@ -24,6 +22,7 @@ public class RobotPlayer {
         if (turnCount < 1){
             Global.initializeGlobalsAndNav(rc);
             WanderNodes.init(rc.getMapWidth(), rc.getMapHeight());
+            Tuning.setBehavior(rc);
 
             switch (rc.getType()){
                 case SPLASHER:
@@ -66,6 +65,7 @@ public class RobotPlayer {
 
     public static boolean attemptRefill(RobotController rc, int paintRefillTrigger, int paintRefillStopper, boolean tryToSafelyMove) throws GameActionException {
         if (rc.getPaint() >= paintRefillStopper) {
+            rc.setIndicatorString("68");
             refilling = false;
             return false;
         }
@@ -75,6 +75,8 @@ public class RobotPlayer {
             Memory.nearbyRefillTower = Memory.fallbackPaintRefillTower;
         } else if (Memory.nearbyRefillTowerLocation == null) {
             refilling = false;
+            rc.setIndicatorString("78");
+
             return false;
         }
 
@@ -109,6 +111,8 @@ public class RobotPlayer {
                     );
 
                     refilling = true;
+                    rc.setIndicatorString("114");
+
                     return true;
                 } else {
 
@@ -121,6 +125,8 @@ public class RobotPlayer {
                         rc.setIndicatorString("Moving to refill!");
                         rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
                         refilling = true;
+                        rc.setIndicatorString("128");
+
                         return true;
                     }
                 }
@@ -128,6 +134,8 @@ public class RobotPlayer {
             }
             else if (!rc.isMovementReady() && distance > 2){
                 refilling = true;
+                rc.setIndicatorString("137");
+
                 return true;
             }
             else {
