@@ -6,16 +6,18 @@ import battlecode.common.*;
 public class Navigation {
     static MapLocation wanderTarget;
     static MapLocation spawnLocation;
-    static MapLocation lastLeftInBugNav; // used to track last positions
-
-    public static final int maxRotations = 3;
 
     static boolean rotateRight = true; // if I should rotate right or left
-    static MapLocation lastObstacleFound = null; // latest obstacle I've found in my way
-    static int minDistToTarget = 99999; // minimum distance I've been to the enemy while going around an obstacle
     static MapLocation prevTarget = null; // previous target
     static FastSet visited = new FastSet();
-    static char[] last8LocVisited = new char[12];
+
+
+    static MapLocation lastObstacleFound = null;
+    static char[] lastLocsVisited = new char[12];
+    static int minDistToTarget = 99999; // minimum distance I've been to the enemy while going around an obstacle
+    static Direction tracingDirection = null;
+
+
 
     public static void husseinWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation, boolean calculateConstant) throws GameActionException {
         int constant = 1;
@@ -31,6 +33,7 @@ public class Navigation {
             int x = Global.rng.nextInt(target.x-xDeviation/(2*constant), target.x+xDeviation/(2*constant));
             int y = Global.rng.nextInt(target.y-yDeviation/(2*constant), target.y+yDeviation/(2*constant));
             wanderTarget = new MapLocation(x, y);
+//            System.out.println(wanderTarget);
         }
     }
 
@@ -65,7 +68,175 @@ public class Navigation {
     }
 
 
-    static boolean weightedBugNav(RobotController rc, MapLocation target, PathfindParams pathfindParams, boolean avoidTowers) throws GameActionException{
+
+
+    static boolean weightedBugNav(RobotController rc, MapLocation target, PathfindParams pathfindParams, boolean avoidTowers) throws GameActionException {
+        if (!rc.isMovementReady()) return false;
+
+        if (target == null) {
+            minDistToTarget = 999;
+            prevTarget = null;
+            return false;
+        }
+
+
+        if (rc.getLocation().equals(target)) {
+            rc.setIndicatorString("Already here cuh " + target);
+            minDistToTarget = 999;
+            clearLastLocsVisited();
+            return false;
+        }
+
+
+        if (!target.equals(prevTarget)){
+            minDistToTarget = rc.getLocation().distanceSquaredTo(target);
+            clearLastLocsVisited();
+        }
+        prevTarget = target;
+
+
+        if (rc.getLocation().distanceSquaredTo(target) <= minDistToTarget){
+            lastObstacleFound = null;
+            minDistToTarget = rc.getLocation().distanceSquaredTo(target);
+        }
+
+        rc.setIndicatorString("Nav Target " + target);
+
+        shiftArrayAdd(encodeTile(rc.getLocation()));
+
+
+        Direction dirToTarget = rc.getLocation().directionTo(target);
+        Direction dir = dirToTarget;
+        MapLocation newLoc = rc.getLocation().add(dirToTarget);
+        if (!rc.senseMapInfo(newLoc).isPassable() && lastObstacleFound == null){
+            lastObstacleFound = newLoc;
+            dir = rc.getLocation().directionTo(lastObstacleFound);
+            tracingDirection = dir;
+        } else if (lastObstacleFound != null){
+            dir = tracingDirection;
+        }
+
+
+        float bestLocValue = 1000f;
+        Direction bestDir = null;
+
+        rc.setIndicatorString("nav dir " + dir.toString() + " targ " + target);
+
+
+        RobotInfo[] nearbyRobots = rc.senseNearbyRobots();
+        int numRobots = nearbyRobots.length;
+        for (int i = 8; i-- > 0;){
+
+            newLoc = rc.getLocation().add(dir);
+            if (!rc.onTheMap(newLoc)) {
+                rotateRight = !rotateRight;
+                if (rotateRight){dir = dir.rotateRight();}
+                else dir = dir.rotateLeft();
+                continue;
+            }
+
+            MapInfo newLocInfo = rc.senseMapInfo(newLoc);
+
+            if (lastObstacleFound != null){
+                if (rc.canMove(dir)){
+                    rc.move(dir);
+                    rc.setIndicatorString("avoiding wall? " + tracingDirection.toString() + " " + target);
+                    if (rotateRight){
+                        tracingDirection = dir.rotateLeft().rotateLeft();
+                    }
+                    else {
+                        tracingDirection = dir.rotateRight().rotateRight();
+                    }
+
+                    return true;
+                }
+                if(rotateRight){
+                    dir = dir.rotateRight();
+                } else {
+                    dir = dir.rotateLeft();
+                }
+
+                continue;
+            }
+
+            if (rc.canMove(dir) && lastObstacleFound == null) {
+                float thisCost = 0;
+
+                // cost calculations; // go to Global class to see what index corresponds to what
+                // these aren't params so that it's easier to tune all function calls
+                // theres probably still a cleaner way
+                for (int j = numRobots; --j >= 0; ) {
+                    if (avoidTowers){
+                        //Check if space is in range of ememy tower
+                        if (nearbyRobots[j].getTeam() != rc.getTeam() && nearbyRobots[j].getType().isTowerType() && newLoc.distanceSquaredTo(nearbyRobots[j].getLocation()) <= nearbyRobots[j].getType().actionRadiusSquared) {
+                            thisCost += 10;
+                        }
+                    }
+
+                    if (nearbyRobots[j].getTeam() == rc.getTeam() &&  nearbyRobots[j].getType().isRobotType()){
+                        if (nearbyRobots[j].getLocation().distanceSquaredTo(newLoc)<=2){
+                            thisCost += pathfindParams.allyRobotCost;
+                        }
+
+                    }
+                }
+
+
+                float tileSparsityBuff = 0f;
+                int costIndex = getNavCostIndex(newLocInfo);
+                if (costIndex == 2) { // enemy or empty tile
+                    MapLocation twoTileAhead = newLoc.add(dir);
+                    if (rc.onTheMap(twoTileAhead)){
+                        MapInfo aheadTile = rc.senseMapInfo(twoTileAhead);
+                        if (aheadTile.getPaint().isAlly() && aheadTile.isPassable()){ tileSparsityBuff = pathfindParams.tileSparsityBuff; }
+                    }
+                }
+
+                thisCost += getTileTypeCost(newLocInfo, pathfindParams);
+                thisCost -= tileSparsityBuff;
+                thisCost += (12 - charInArray(encodeTile(newLoc))) * pathfindParams.repeatPositionCost; // notice this is a multiplication for repeated position cost - didn't feel like complicating with if statements or smth
+
+                int thisDistance = distance(target, newLoc);
+                if (thisDistance < minDistToTarget){
+                    thisCost -= pathfindParams.closerTileBuff; // distance buff
+                }
+
+                // TODO: will find a direction no matter what. what if in some cases we shouldn't move?
+                if (thisCost < bestLocValue){
+                    bestLocValue = thisCost;
+                    bestDir = dir;
+                }
+            }
+
+
+//            dir = dir.rotateRight();
+
+            if (rotateRight) {
+                dir = dir.rotateRight();
+            }
+            else {
+                dir = dir.rotateLeft();
+            }
+        }
+
+        if (bestDir != null && bestLocValue < 100) {
+            if (rc.canMove(bestDir)) {
+                rc.move(bestDir);
+                Memory.locationsReachedSinceLastTargetChange.addLocation(rc.getLocation());
+            } else {
+                return false;
+            }
+        }
+
+        return true;
+
+    }
+
+
+
+
+
+    static boolean weightedBugNav0(RobotController rc, MapLocation target, PathfindParams pathfindParams, boolean avoidTowers) throws GameActionException{
         if (!rc.isMovementReady()) return false;
         if (target == null) return false;
         if(rc.getLocation().equals(target)){
@@ -96,7 +267,7 @@ public class Navigation {
         visited.addInt(code);
 
 
-        shiftArrayAdd(encodeTile(myLoc), last8LocVisited);
+        shiftArrayAdd(encodeTile(myLoc));
 
         // Update data
         prevTarget = target;
@@ -161,7 +332,7 @@ public class Navigation {
 
                 float tileSparsityBuff = 0f;
                 int costIndex = getNavCostIndex(newLocInfo);
-                if (costIndex == 1 || costIndex == 2) { // enemy or empty tile
+                if (costIndex == 2) { // enemy or empty tile
                     MapLocation twoTileAhead = newLoc.add(dir);
                     if (rc.onTheMap(twoTileAhead)){
                         MapInfo aheadTile = rc.senseMapInfo(twoTileAhead);
@@ -171,7 +342,7 @@ public class Navigation {
 
                 thisCost += getTileTypeCost(newLocInfo, pathfindParams);
                 thisCost -= tileSparsityBuff;
-                thisCost += (12 - charInArray(last8LocVisited, encodeTile(newLoc))) * pathfindParams.repeatPositionCost; // notice this is a multiplication for repeated position cost - didn't feel like complicating with if statements or smth
+                thisCost += (12 - charInArray(encodeTile(newLoc))) * pathfindParams.repeatPositionCost; // notice this is a multiplication for repeated position cost - didn't feel like complicating with if statements or smth
 
                 int thisDistance = distance(target, newLoc);
                 if (thisDistance < minDistToTarget){
@@ -249,19 +420,27 @@ public class Navigation {
         int bit = rotateRight ? 1 : 0;
         return (((((x << 6) | y) << 4) | obstacleDir.ordinal()) << 1) | bit;
     }
-    static void shiftArrayAdd(char loc, char[] arr){
+
+    static void shiftArrayAdd(char loc){
         for (int i = 11; i-- > 0;){
-            arr[i+1] = arr[i];
-            arr[i] = loc; // zero means most recent
+            lastLocsVisited[i+1] = lastLocsVisited[i];
+            lastLocsVisited[i] = loc; // zero means most recent
         }
     }
-    static int charInArray(char[] arr, char target){
+
+    static int charInArray(char target){
         for (int i = 12; i-- > 0;){
-            if(arr[i] == target){
+            if(lastLocsVisited[i] == target){
                 return i;
             }
         }
         return 12;
+    }
+
+    static void clearLastLocsVisited(){
+        for (int i = 12; i-- > 0;){
+            lastLocsVisited[i] = 63;
+        }
     }
 
     static char encodeTile(MapLocation tile) {

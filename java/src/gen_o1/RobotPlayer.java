@@ -156,7 +156,7 @@ public class RobotPlayer {
 
                 overrideRefill = false;
 
-                if (rc.getPaint() > paintRefillStopper || Memory.nearbyRefillTower.getPaintAmount() < 20){ // try again later cuh
+                if (rc.getPaint() > paintRefillStopper || (Memory.nearbyRefillTower != null && Memory.nearbyRefillTower.getPaintAmount() < 20)){ // try again later cuh
                     refilling = false;
                 }
 

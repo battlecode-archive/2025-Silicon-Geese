@@ -44,7 +44,7 @@ public class WanderNodes {
 
         int closestNodeIndex = getClosestNodeIndex(rc.getLocation());
 
-        if (closestNodeIndex == lastNodeUpdated && !(rc.getRoundNum() - lastRoundUpdated >= 10)) {
+        if (closestNodeIndex == lastNodeUpdated && !(rc.getRoundNum() - lastRoundUpdated >= 35)) {
             // dont update again if its just the same node
             // UNLESS its been a while (10 rounds)
             return;

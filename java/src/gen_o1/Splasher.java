@@ -217,7 +217,7 @@ public class Splasher {
         }
 
         // MOVING N STUFF
-        updateMovementGoals(rc, maxEvalDir, maxEval >= currAttackEvalThreshold - 2);
+        updateMovementGoals(rc, maxEvalDir, maxEval >= currAttackEvalThreshold);
 
         moveIfPossible(rc);
 
