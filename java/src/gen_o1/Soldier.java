@@ -301,6 +301,10 @@ public class Soldier {
         if (rc.isMovementReady()){
             Navigation.weightedBugNav_wrapper(rc, Navigation.wanderTarget, Global.normalPathfindParams, false, "");
         }
+
+        if(Global.behaviorExpires < Global.roundNumber){
+            Global.behavior = RobotBehavior.NORMAL;
+        }
     }
 
     static void attackTowerIfPossible(RobotController rc, MapLocation towerLoc) throws GameActionException {

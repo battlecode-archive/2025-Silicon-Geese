@@ -31,6 +31,7 @@ public class Tuning {
             if(rand > 0.4 && Global.roundNumber > 200){
                 Global.behavior = RobotBehavior.KAMIKAZE;
             }
+            Global.behaviorExpires = Global.roundNumber + 100;
         }
     }
 }
