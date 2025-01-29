@@ -81,6 +81,7 @@ public class RobotPlayer {
 
         if (refilling || rc.getPaint() < paintRefillTrigger || (overrideRefill && rc.getPaint() < rc.getType().paintCapacity / 2)) {
             rc.setIndicatorString("Trying refill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
+
             if (rc.canSenseLocation(Memory.nearbyRefillTowerLocation)){
                 if (rc.canSenseRobotAtLocation(Memory.nearbyRefillTowerLocation)){
                     Memory.nearbyRefillTower = rc.senseRobotAtLocation(Memory.nearbyRefillTowerLocation);
@@ -100,6 +101,7 @@ public class RobotPlayer {
                     return false;
                 }
             }
+
             if (rc.isMovementReady() && distance > 2) {
                 if (tryToSafelyMove){
                     Navigation.weightedBugNav_wrapper(
@@ -108,8 +110,6 @@ public class RobotPlayer {
                     );
 
                     refilling = true;
-                    rc.setIndicatorString("114");
-
                     return true;
                 } else {
 
@@ -119,22 +119,19 @@ public class RobotPlayer {
                     );
 
                     if (bugNavResult) {
-                        rc.setIndicatorString("Moving to refill!");
                         rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
                         refilling = true;
-                        rc.setIndicatorString("128");
-
                         return true;
                     }
                 }
                 rc.setIndicatorString("REfill " + Memory.nearbyRefillTowerLocation + " " + Memory.fallbackPaintRefillTowerLocation);
             }
+
             else if (!rc.isMovementReady() && distance > 2){
                 refilling = true;
-                rc.setIndicatorString("137");
-
                 return true;
             }
+
             else {
                 Memory.nearbyRefillTower = rc.senseRobotAtLocation(Memory.nearbyRefillTowerLocation);
                 int transferAmount;

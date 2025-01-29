@@ -563,10 +563,12 @@ public class Soldier {
             }
         } else if (assignedRuin != null && rc.getNumberTowers() < 25) {
             if (rc.canSenseRobotAtLocation(assignedRuin.getMapLocation())) {
+                RobotPlayer.overrideRefill = true;
                 lastAssignedRuin = assignedRuin;
                 assignedTowerType = null;
                 assignedRuin = null;
             } else if (!shouldWorkForTowerAtTarget(rc, assignedRuin, nearbyTiles)) {
+                RobotPlayer.overrideRefill = true;
                 lastAssignedRuin = assignedRuin;
                 assignedTowerType = null;
                 assignedRuin = null;
@@ -742,7 +744,9 @@ public class Soldier {
 
 
     public static boolean soldierRefill (RobotController rc) throws GameActionException {
-        if (RobotPlayer.refilling) {
+
+
+        if (RobotPlayer.refilling || RobotPlayer.overrideRefill) {
             return RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity / 7, (int) (rc.getType().paintCapacity / 1.5), true);
         }
 
