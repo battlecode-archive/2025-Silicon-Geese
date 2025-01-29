@@ -2,7 +2,6 @@ package gen_o1;
 
 import battlecode.common.*;
 
-
 public class Soldier {
 
     // important surrounding information
@@ -107,6 +106,7 @@ public class Soldier {
     public static void runSoldier(RobotController rc) throws GameActionException {
         RobotPlayer.scanRefillTower(rc);
         Comms.checkMessagesAndUpdateMemory(rc);
+        Surroundings.updateRawSensedSurroundingsONLY(rc);
         // advanced refill that checks if it can complete a tower before moving
         // doesn't work well if the tower type changes mid build
 //        if(soldierRefill(rc)){
@@ -118,15 +118,13 @@ public class Soldier {
             return;
         }
 
-
-        MapInfo[] mapInfos = rc.senseNearbyMapInfos();
         RobotInfo[] robotInfos = rc.senseNearbyRobots();
 
         towerTypeRn = Util.getTypeTowerToBuild(rc, assignedRuin);
 
         //kamikaze
         if(Global.behavior == RobotBehavior.KAMIKAZE){
-            kamikaze(rc, mapInfos, robotInfos);
+            kamikaze(rc, Surroundings.rawSensedSurroundings, robotInfos);
             return;
         }
 

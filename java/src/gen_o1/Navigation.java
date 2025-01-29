@@ -7,6 +7,8 @@ import battlecode.common.*;
 public class Navigation {
     static MapLocation wanderTarget;
     static MapLocation spawnLocation;
+    public static int xWallOppositeSpawnLocation;
+    public static int yWallOppositeSpawnLocation;
     static MapLocation lastLeftInBugNav; // used to track last positions
 
     public static final int maxRotations = 3;
@@ -33,6 +35,23 @@ public class Navigation {
             int y = Global.rng.nextInt(target.y-yDeviation/(2*constant), target.y+yDeviation/(2*constant));
             wanderTarget = new MapLocation(x, y);
         }
+    }
+
+    public static MapLocation mirrorBiasedWander(RobotController rc) {
+        double propFromOppositeXEdge = 1 - Math.pow(Global.rng.nextFloat(), 1.2f);
+        double propFromOppositeYEdge = 1 - Math.pow(Global.rng.nextFloat(), 1.2f);
+
+        int xDist = xWallOppositeSpawnLocation - Navigation.spawnLocation.x;
+        int yDist = yWallOppositeSpawnLocation - Navigation.spawnLocation.y;
+
+        MapLocation ret = new MapLocation(
+                Navigation.spawnLocation.x + (int) Math.round(xDist * propFromOppositeXEdge),
+                Navigation.spawnLocation.y + (int) Math.round(yDist * propFromOppositeYEdge)
+        );
+
+        System.out.println("mirrorWander: spawn@" + Navigation.spawnLocation + ", yielded " + ret + ", props were " + propFromOppositeXEdge + " " + propFromOppositeYEdge + " / walls" + xWallOppositeSpawnLocation + " " + yWallOppositeSpawnLocation);
+
+        return ret;
     }
 
     public static MapLocation informedWander(RobotController rc, MapLocation target, int xdev, int ydev) throws GameActionException {

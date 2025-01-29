@@ -25,11 +25,12 @@ public class Tuning {
         UnitType type = rc.getType();
 
         if(type == UnitType.SOLDIER){
-            if(rand > 0.7 && Global.roundNumber > 100){
+            if(rand > 0.7 && Global.roundNumber < 100){
                 Global.behavior = RobotBehavior.KAMIKAZE;
-            }
-            if(rand > 0.4 && Global.roundNumber > 200){
+            } else if(rand > 0.4 && Global.roundNumber < 200){
                 Global.behavior = RobotBehavior.KAMIKAZE;
+            } else {
+                Global.behavior = RobotBehavior.NORMAL;
             }
         }
     }

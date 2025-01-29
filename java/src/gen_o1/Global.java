@@ -124,6 +124,13 @@ public class Global {
         Navigation.spawnLocation = rc.getLocation();
         Navigation.wanderTarget = Navigation.spawnLocation;
 
+        Navigation.xWallOppositeSpawnLocation =
+                (Navigation.spawnLocation.x > (rc.getMapWidth() - Navigation.spawnLocation.x))?
+                        0 : rc.getMapWidth();
+        Navigation.yWallOppositeSpawnLocation =
+                (Navigation.spawnLocation.y > (rc.getMapHeight() - Navigation.spawnLocation.y))?
+                        0 : rc.getMapHeight();
+
         //defining some ranges to change some parameters based on map size
 
 
