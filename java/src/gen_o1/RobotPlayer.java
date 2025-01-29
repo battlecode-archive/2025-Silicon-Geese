@@ -13,8 +13,6 @@ public class RobotPlayer {
     // if soldier builds a tower, why not request a refill immediately?
     public static boolean overrideRefill;
 
-
-
     public static void run(RobotController rc) throws GameActionException {
         //update globals to make more efficient spaghetti code
         Global.roundNumber = rc.getRoundNum();
@@ -24,6 +22,7 @@ public class RobotPlayer {
         if (turnCount < 1){
             Global.initializeGlobalsAndNav(rc);
             WanderNodes.init(rc.getMapWidth(), rc.getMapHeight());
+            Tuning.setBehavior(rc);
 
             switch (rc.getType()){
                 case SPLASHER:

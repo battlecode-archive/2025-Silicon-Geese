@@ -124,6 +124,11 @@ public class Soldier {
 
         towerTypeRn = Util.getTypeTowerToBuild(rc, assignedRuin);
 
+        //kamikaze
+        if(Global.behavior == RobotBehavior.KAMIKAZE){
+            kamikaze(rc, mapInfos, robotInfos);
+            return;
+        }
 
         if (rc.getPaint()>5){
 
@@ -226,7 +231,7 @@ public class Soldier {
 //                Navigation.husseinWander(rc, assignedRuin.getMapLocation(), 5, 5);
             }
             else {
-                if (spreadOutOrCenter == 0 || true){
+                if (spreadOutOrCenter == 0){
                     Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth(), rc.getMapHeight(), true);
                 } else {
                     Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth(), rc.getMapHeight(), false);
@@ -268,7 +273,35 @@ public class Soldier {
     }
     // end of run soldier function - just a marker cuz i get lost
 
+    //spaghetti slop
+    static void kamikaze(RobotController rc,  MapInfo[] mapInfos, RobotInfo[] robotInfos) throws GameActionException {
 
+        RobotInfo towerTarget = null;
+        //scan for opponent paint/chip towers to attack
+        RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+        for (RobotInfo ri : ris) {
+            UnitType type = ri.getType();
+            if (type.isTowerType() && type != UnitType.LEVEL_ONE_DEFENSE_TOWER && type != UnitType.LEVEL_TWO_DEFENSE_TOWER && type != UnitType.LEVEL_THREE_DEFENSE_TOWER) {
+                towerTarget = ri;
+            }
+
+        }
+
+//attackTowerIfPossible(rc, ri.getLocation());
+        //WANDER
+        if (Navigation.wanderTarget == null && towerTarget == null) {
+            Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2), rc.getMapWidth(), rc.getMapHeight(), true);
+        }
+        //IF IT FINDS TOWER THEN RUSH IT
+        if(towerTarget != null){
+            Navigation.wanderTarget = towerTarget.getLocation();
+            attackTowerIfPossible(rc, Navigation.wanderTarget);
+        }
+
+        if (rc.isMovementReady()){
+            Navigation.weightedBugNav_wrapper(rc, Navigation.wanderTarget, Global.normalPathfindParams, false, "");
+        }
+    }
 
     static void attackTowerIfPossible(RobotController rc, MapLocation towerLoc) throws GameActionException {
         if(!rc.isMovementReady() || !rc.isActionReady()){

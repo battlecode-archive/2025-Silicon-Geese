@@ -1,6 +1,7 @@
 package gen_o1;
 
 import battlecode.common.*;
+import java.util.Random;
 
 public class Tuning {
 
@@ -17,5 +18,19 @@ public class Tuning {
 
     public static TowerParams getTowerSpawnDistribution(){
         return Global.towerSpawning;
+    }
+
+    public static void setBehavior(RobotController rc){
+        double rand = Math.random();
+        UnitType type = rc.getType();
+
+        if(type == UnitType.SOLDIER){
+            if(rand > 0.7 && Global.roundNumber > 100){
+                Global.behavior = RobotBehavior.KAMIKAZE;
+            }
+            if(rand > 0.4 && Global.roundNumber > 200){
+                Global.behavior = RobotBehavior.KAMIKAZE;
+            }
+        }
     }
 }
