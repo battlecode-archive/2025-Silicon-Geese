@@ -61,7 +61,6 @@ public class Global {
             UnitType.SPLASHER,
             UnitType.MOPPER,
             UnitType.SOLDIER,
-
     });
 
     public static SpawnParams endGameSpawning = new SpawnParams(new UnitType[]{

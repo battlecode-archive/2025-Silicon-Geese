@@ -56,8 +56,8 @@ public class Navigation {
 
     public static MapLocation returnHusseinWander(RobotController rc, MapLocation target, int xDeviation, int yDeviation) throws GameActionException {
         // the american government has prevented me from using gaussians so snad
-        int x = Global.rng.nextInt(0, rc.getMapWidth());
-        int y = Global.rng.nextInt(0, rc.getMapHeight());
+        int x = Global.rng.nextInt(0, Global.mapWidth);
+        int y = Global.rng.nextInt(0, Global.mapHeight);
         return new MapLocation(x, y);
     }
 
