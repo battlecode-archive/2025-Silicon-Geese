@@ -3,6 +3,7 @@ package gen_o1;
 import battlecode.common.*;
 
 
+
 public class Navigation {
     static MapLocation wanderTarget;
     static MapLocation spawnLocation;
