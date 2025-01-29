@@ -32,6 +32,7 @@ public class Tuning {
             } else {
                 Global.behavior = RobotBehavior.NORMAL;
             }
+            Global.behaviorExpires = Global.roundNumber + 100;
         }
     }
 }
