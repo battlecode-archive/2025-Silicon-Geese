@@ -65,7 +65,6 @@ public class RobotPlayer {
 
     public static boolean attemptRefill(RobotController rc, int paintRefillTrigger, int paintRefillStopper, boolean tryToSafelyMove) throws GameActionException {
         if (rc.getPaint() >= paintRefillStopper) {
-            rc.setIndicatorString("68");
             refilling = false;
             return false;
         }
@@ -75,8 +74,6 @@ public class RobotPlayer {
             Memory.nearbyRefillTower = Memory.fallbackPaintRefillTower;
         } else if (Memory.nearbyRefillTowerLocation == null) {
             refilling = false;
-            rc.setIndicatorString("78");
-
             return false;
         }
 

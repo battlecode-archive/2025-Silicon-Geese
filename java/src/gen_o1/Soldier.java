@@ -305,7 +305,7 @@ public class Soldier {
         }
 
 
-        rc.setIndicatorString(assignedTowerType + " " + nextTowerType + " " + towerTypeRn + "  " + Memory.nearbyRefillTower + " " + Memory.fallbackPaintRefillTower + " " + Navigation.wanderTarget);
+//        rc.setIndicatorString(assignedTowerType + " " + nextTowerType + " " + towerTypeRn + "  " + Memory.nearbyRefillTower + " " + Memory.fallbackPaintRefillTower + " " + Navigation.wanderTarget);
 
 
     }
@@ -743,8 +743,6 @@ public class Soldier {
 
     public static boolean soldierRefill (RobotController rc) throws GameActionException {
         if (RobotPlayer.refilling) {
-            rc.setIndicatorString("747");
-
             return RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity / 7, (int) (rc.getType().paintCapacity / 1.5), true);
         }
 
@@ -761,11 +759,9 @@ public class Soldier {
                 // refill if there is enemy tile because can't complete
                 if (mi.getPaint().isEnemy()) {
                     if (RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity / 7, (int) (rc.getType().paintCapacity / 1.5), true)) {                        rc.setIndicatorString("766");
-                        rc.setIndicatorString("763");
                         return true;
                     } else if (rc.getPaint() <= 5) {
                         attemptTowerBuild(rc, assignedTowerType);
-                        rc.setIndicatorString("766");
                         return true;
                     }
                     return false;
@@ -774,12 +770,9 @@ public class Soldier {
 
             if (toBePainted * 5 > rc.getPaint()) {
                 // refill if there are too many empty tiles to complete
-                rc.setIndicatorString("776");
-
                 return RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity / 7, (int) (rc.getType().paintCapacity / 1.5), true);
             }
         } else {
-            rc.setIndicatorString(String.valueOf((int) (rc.getType().paintCapacity / 1.5)));
             return RobotPlayer.attemptRefill(rc, rc.getType().paintCapacity / 7, (int) (rc.getType().paintCapacity / 1.5), true);
         }
         return false;
