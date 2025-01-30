@@ -11,8 +11,8 @@ public class Tuning {
         u can write presets for spawning and stuff in global then use it here
     */
     public static SpawnParams getRobotSpawnDistribution(){
-        if(8 < Global.roundNumber && Global.roundNumber < 60) return Global.startGameSpawning;
-        if(Global.roundNumber > 300) return Global.endGameSpawning;
+        if(8 < Global.startingRoundNumber && Global.startingRoundNumber < 60) return Global.startGameSpawning;
+        if(Global.startingRoundNumber > 300) return Global.endGameSpawning;
         return Global.defaultSpawning;
     }
 
@@ -25,14 +25,13 @@ public class Tuning {
         UnitType type = rc.getType();
 
         if(type == UnitType.SOLDIER){
-            if(rand > 0.7 && Global.roundNumber < 100){
+            if(rand > 0.8 && Global.roundNumber > 100){
                 Global.behavior = RobotBehavior.KAMIKAZE;
-            } else if(rand > 0.4 && Global.roundNumber < 200){
-                Global.behavior = RobotBehavior.KAMIKAZE;
-            } else {
-                Global.behavior = RobotBehavior.NORMAL;
             }
-            Global.behaviorExpires = Global.roundNumber + 100;
+            if(rand > 0.1 && Global.roundNumber > 300){
+                Global.behavior = RobotBehavior.KAMIKAZE;
+            }
+            Global.behaviorExpires = Global.roundNumber + 500;
         }
     }
 }

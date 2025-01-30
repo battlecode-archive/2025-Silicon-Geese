@@ -107,6 +107,7 @@ public class Soldier {
         RobotPlayer.scanRefillTower(rc);
         Comms.checkMessagesAndUpdateMemory(rc);
         Surroundings.updateRawSensedSurroundingsONLY(rc);
+
         // advanced refill that checks if it can complete a tower before moving
         // doesn't work well if the tower type changes mid build
 //        if(soldierRefill(rc)){

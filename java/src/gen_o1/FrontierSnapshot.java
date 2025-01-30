@@ -34,7 +34,7 @@ public class FrontierSnapshot {
     }
 
     public static int generate(RobotController rc, MapLocation intendedRetreatTowerLoc) throws GameActionException {
-        int msg = MessageType.generateBlankMessage(MessageType.FRONTIER_INFO);
+        int msg = MessageType.generateBlankMessage(MessageType.FRONTIER_SNAPSHOT);
 
         int numEnemyTilesSpotted = 0;
 
@@ -64,7 +64,7 @@ public class FrontierSnapshot {
         // if no enemy tiles then this snapshot isnt even worth sending lmao
         // checking farthestTile == null just removes a nullPtrException warning (intelliJ stupod)
         if (numEnemyTilesSpotted == 0 || farthestEnemyTile == null) {
-            return MessageType.NULL_MESSAGE;
+            return MessageType.generateBlankMessage(MessageType.NULL_MESSAGE);
         }
 
         // encoding location (12 bits)

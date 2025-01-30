@@ -112,9 +112,11 @@ public class Splasher {
     // slightly variable attack eval threshold that changes based on situation
     public static int currAttackEvalThreshold = BASE_ATTACK_EVAL_THRESHOLD;
 
+    /** Stores locations of the towers that have receieved our curr frontier msg */
     public static FastSet towersContactedAboutFrontier = new FastSet();
+
+    /* stores locs of towers that have been gossiped to */
     public static FastSet towersContactedAboutPaintTowers = new FastSet();
-    public static FastSet towersContactedAboutNodes = new FastSet();
 
     public static boolean retreating = false; // = true means we dont care about wanderTarget or Dir, we prioritize going back to retreatTower
 
@@ -170,7 +172,7 @@ public class Splasher {
             }
         }
 
-        handleComms(rc);
+        handleSendingMessages(rc);
 
         if (retreating) {
             rc.setIndicatorString(getIndicatorString(1, rc));
@@ -202,12 +204,11 @@ public class Splasher {
         // "close enough": within attacking distance
         // make sure this is after attacking, so we get a chance to attack the ruin if its good.
         if (targetRuin != null) {
+            wanderTarget = null;
+            wanderTargetConfidence = WanderConfidence.NULL;
+            Memory.locationsReachedSinceLastTargetChange.clear();
             if (rc.getLocation().distanceSquaredTo(targetRuin) <= 4) {
                 targetRuin = null;
-            } else {
-                wanderTarget = null;
-                wanderTargetConfidence = WanderConfidence.NULL;
-                Memory.locationsReachedSinceLastTargetChange.clear();
             }
         }
         else if (rc.getRoundNum() < Global.roundsForInitialSplashingRuins){
@@ -217,23 +218,20 @@ public class Splasher {
         }
 
         // MOVING N STUFF
-        updateMovementGoals(rc, maxEvalDir, maxEval >= currAttackEvalThreshold - 2);
+        updateMovementGoals(rc, maxEvalDir, maxEval >= currAttackEvalThreshold - 3);
+//        rc.setIndicatorString("duty " + Memory.currentDuty.getTargetLocation());
 
         moveIfPossible(rc);
 
         rc.setIndicatorString(getIndicatorString(2, rc));
     }
 
-    private static void handleComms(RobotController rc) throws GameActionException {
-
-        if (rc.getRoundNum() % 15 == 0) {
-            towersContactedAboutNodes.clear();
-        }
-
+    private static void handleSendingMessages(RobotController rc) throws GameActionException {
         // sending message to towers if any are in reach
-        if (Memory.currentStoredSnapshot != null && Memory.currentStoredSnapshot.isUnexpired(rc.getRoundNum())) {
+        if (Memory.currentStoredSnapshot != null
+                && Memory.currentStoredSnapshot.isUnexpired(rc.getRoundNum())) {
+
             if (Memory.currentSnapshotEval >= FrontierSnapshot.GOOD_MESSAGE_EVAL_THRESHOLD) {
-                // send it
 
                 Memory.currentStoredSnapshot.updateAge(rc.getRoundNum());
                 for (RobotInfo ri : rc.senseNearbyRobots(-1, rc.getTeam())) {
@@ -247,16 +245,11 @@ public class Splasher {
                             towersContactedAboutFrontier.addLocation(ri.getLocation());
                         }
 
-                        // gossip abt paint towers
+                        // gossip abt paint towres last. kinda unimporatnt,
                         // cuz other splashers can do it too and the info barely ever changes.
                         if (!towersContactedAboutPaintTowers.containsLocation(ri.getLocation())) {
                             Comms.suggestPaintTowerLocToTower(rc, ri.getLocation());
                             towersContactedAboutPaintTowers.addLocation(ri.getLocation());
-                        }
-
-                        if (!towersContactedAboutNodes.containsLocation(ri.getLocation())) {
-                            Comms.sendInactiveNodesToTower(rc, ri.getLocation());
-                            towersContactedAboutNodes.addLocation(ri.getLocation());
                         }
                     }
                 }
@@ -521,12 +514,16 @@ public class Splasher {
                         System.out.println("Splasher got REALLY stuck + conf was high :(!! Target was " + wanderTarget);
                 }
 
-                pickRandomWanderTarget(rc);
+                wanderTarget = pickRandomWanderTarget(rc);
+                wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
+                Memory.locationsReachedSinceLastTargetChange.clear();
             }
 
             /* can add back later if we get freezing again
             if (wanderTarget.distanceSquaredTo(rc.getLocation()) < DIST_TO_TARGET_TO_CHANGE_OFF) {
-                pickRandomWanderTarget(rc);
+                wanderTarget = pickRandomWanderTarget(rc);
+                wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
+                Memory.locationsReachedSinceLastTargetChange.clear();
             }
              */
         }
@@ -567,12 +564,16 @@ public class Splasher {
             );
 
             if (!bugNavResult) {
-                pickRandomWanderTarget(rc);
+                wanderTarget = pickRandomWanderTarget(rc);
+                wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
                 Memory.abandonCurrentDuty();
+                Memory.locationsReachedSinceLastTargetChange.clear();
             }
             else if (rc.getLocation().distanceSquaredTo(wanderTarget)<2){
-                pickRandomWanderTarget(rc);
+                wanderTarget = pickRandomWanderTarget(rc);
                 Memory.abandonCurrentDuty();
+                wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
+                Memory.locationsReachedSinceLastTargetChange.clear();
             }
 
         } else {
@@ -588,8 +589,9 @@ public class Splasher {
         if (wanderTarget != null && rc.getLocation().distanceSquaredTo(wanderTarget) < DIST_TO_TARGET_TO_CHANGE_OFF) {
             // System.out.println("reached target(s): " + wanderTarget + " | duty: " + Memory.currentDuty + "... picking new wanderTarget & abandoning duty");
             Memory.abandonCurrentDuty();
-            pickRandomWanderTarget(rc);
-
+            wanderTarget = pickRandomWanderTarget(rc);
+            wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
+            Memory.locationsReachedSinceLastTargetChange.clear();
             // System.out.println("NEW WANDER TARGET CUZ REACHED!!! >>> " + wanderTarget);
         }
     }
@@ -649,10 +651,11 @@ public class Splasher {
      * - aggressive splashers select from a ring closer to the center
      * - exploratory splashers select from a ring closer to the edge
      */
-    private static void pickRandomWanderTarget(RobotController rc) throws GameActionException {
-        wanderTarget = Navigation.informedWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
-        wanderTargetConfidence = WanderConfidence.RANDOMLY_GENERATED;
-        Memory.locationsReachedSinceLastTargetChange.clear();
+    private static MapLocation pickRandomWanderTarget(RobotController rc) throws GameActionException {
+
+        return WanderNodes.numActiveLocations > 0?
+                WanderNodes.getRandomActiveLocation() :
+                Navigation.returnHusseinWander(rc, new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2), rc.getMapWidth()/6, rc.getMapHeight()/6);
     }
 
     /**
@@ -691,13 +694,6 @@ public class Splasher {
     }
 
     private static String getIndicatorString(int header, RobotController rc) {
-        return (
-            "[" + header + "] bugnavved to " + Debug.targetPassedIntoBugnav + ", why: \"" + Debug.bugnavReason + "\" (upd "
-            + Debug.lastUpdated + ") / Dir:" + wanderDirection + " (conf:" + ((wanderDirectionConfidence == null)? "x": wanderDirectionConfidence.shortName)
-            + ") / Tg:" + wanderTarget + " (conf:" + ((wanderTargetConfidence == null)? "x" : wanderTargetConfidence.shortName) + ") / Rt:"
-            + retreating + " / Dty:" + Memory.currentDuty + " / Rfl:" + (Memory.nearbyRefillTower == null? "x" : Memory.nearbyRefillTower.getLocation())
-            + "(loc:" + Memory.nearbyRefillTowerLocation+ ") / fb:" + (Memory.fallbackPaintRefillTower == null? "x" : Memory.fallbackPaintRefillTower.getLocation())
-            + "(loc:" + Memory.fallbackPaintRefillTowerLocation + ") / Ruin:" + targetRuin + " / last upd. node: " + Debug.lastUpdatedWanderNode + " (-> " + Debug.wanderNodeUpdatedTo + ")"
-        );
+        return "[" + header + "] bugnavved to " + Debug.targetPassedIntoBugnav + " why: \"" + Debug.bugnavReason + "\" (upd " + Debug.lastUpdated + ") / Dir:" + wanderDirection + " (conf:" + ((wanderDirectionConfidence == null)? "</>": wanderDirectionConfidence.shortName) + ") / Tg:" + wanderTarget + " (conf:" + ((wanderTargetConfidence == null)? "</>" : wanderTargetConfidence.shortName) + ") / Rt:" + retreating + " / Dty:" + (Memory.currentDuty == null? "</>" : Memory.currentDuty) + " / Rfl:" + (Memory.nearbyRefillTower == null? "</>" : Memory.nearbyRefillTower.getLocation()) + "(loc:" + Memory.nearbyRefillTowerLocation + ") / fb:" + (Memory.fallbackPaintRefillTower == null? "</>" : Memory.fallbackPaintRefillTower.getLocation()) + "(loc:" + Memory.fallbackPaintRefillTowerLocation + ") / Ruin:" + targetRuin;
     }
 }

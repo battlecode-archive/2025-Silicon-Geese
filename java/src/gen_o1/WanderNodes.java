@@ -1,5 +1,6 @@
 package gen_o1;
 
+import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 
@@ -15,12 +16,6 @@ public class WanderNodes {
      */
     public static long nodeMemory = 0xffff_ffff_ffff_ffffL;
     public static int numActiveLocations = 64;
-
-    public static int lastNodeUpdated;
-    public static int lastRoundUpdated;
-
-    public static int[] recentlyDiscoveredInactiveNodes = {-1, -1, -1, -1, -1};
-    public static int recentlyDiscoveredArrPtr = 0;
 
     /** SET IN init() BASED ON MAP SIZE */
     public static float xOffset; // first node x-position
@@ -41,34 +36,18 @@ public class WanderNodes {
      * <code>sqrt(8)</code> tiles (the 5x5 centered on us)
      */
     public static void updateClosestNode(RobotController rc) {
-
         int closestNodeIndex = getClosestNodeIndex(rc.getLocation());
-
-        if (closestNodeIndex == lastNodeUpdated && !(rc.getRoundNum() - lastRoundUpdated >= 10)) {
-            // dont update again if its just the same node
-            // UNLESS its been a while (10 rounds)
-            return;
-        }
-
         MapLocation closestNode = getMapLocationFromIndex(closestNodeIndex);
 
-        // System.out.println("time to update closest node! last updated one was " + lastNodeUpdated + ", this one is " + closestNodeIndex);
-
         // update if close enough
-        if (closestNode.distanceSquaredTo(rc.getLocation()) <= 5) {
-
-            lastNodeUpdated = closestNodeIndex;
-            lastRoundUpdated = rc.getRoundNum();
-            Debug.lastUpdatedWanderNode = closestNode;
-
-            if (decideIfLocationIsActive()) { // decide() is the expensive func as of now (1.4k bytecode)
+        if (closestNode.distanceSquaredTo(rc.getLocation()) <= 8) {
+            boolean isLocActive = decideIfLocationIsActive();
+            if (isLocActive) {
                 setNodeAtIndexAsActive(closestNodeIndex);
-                Debug.wanderNodeUpdatedTo = 1;
-                //System.out.println("Set node " + closestNode + "(" + closestNodeIndex + ") to active!");
+                System.out.println("Set node " + closestNode + "(" + closestNodeIndex + ") to active!");
             } else {
                 setNodeAtIndexAsInactive(closestNodeIndex);
-                Debug.wanderNodeUpdatedTo = 0;
-                //System.out.println("Set node " + closestNode + "(" + closestNodeIndex + ") to inactive...");
+                System.out.println("Set node " + closestNode + "(" + closestNodeIndex + ") to inactive...");
             }
         }
     }
@@ -81,7 +60,7 @@ public class WanderNodes {
         int[] numEnemyAndEmptyTiles = Surroundings.getNumEnemyAndEmptyTiles();
 
         // eval func
-        return (numEnemyAndEmptyTiles[0] + numEnemyAndEmptyTiles[1] / 2) > 8;
+        return numEnemyAndEmptyTiles[0] + numEnemyAndEmptyTiles[1] / 2 > 14;
     }
 
     /**
@@ -135,18 +114,6 @@ public class WanderNodes {
         if (!wasAlreadyInactive) {
             numActiveLocations--;
         }
-
-        // update recents
-        recentlyDiscoveredInactiveNodes[recentlyDiscoveredArrPtr] = index;
-        recentlyDiscoveredArrPtr = (recentlyDiscoveredArrPtr + 1) % 5;
-    }
-
-    public static boolean isNearestNodeActive(MapLocation ml) {
-        return (nodeMemory & (1L << (63 - getClosestNodeIndex(ml)))) != 0;
-    }
-
-    public static boolean isNearestNodeInactive(MapLocation ml) {
-        return (nodeMemory & (1L << (63 - getClosestNodeIndex(ml)))) == 0;
     }
 
     public static int getClosestNodeIndex(MapLocation ml) {
@@ -154,9 +121,6 @@ public class WanderNodes {
                 + (Util.getClosestMod(ml.x + xOffset, xGap) - 1);
     }
 
-    /** Get a random location that we either have no info about, or know is active.
-     * <br>
-     * <b>WILL RETURN NULL IF SOMEHOW THERE ARE NO ACTIVE LOCS (shouldnt happen)!!!!!!!!!!!!</b>*/
     public static MapLocation getRandomActiveLocation() {
         int randIdx = Global.rng.nextInt(0, numActiveLocations);
 

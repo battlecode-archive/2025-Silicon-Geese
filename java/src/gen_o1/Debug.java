@@ -8,8 +8,5 @@ public class Debug {
     public static String bugnavReason;
     public static int lastUpdated;
 
-    public static MapLocation lastUpdatedWanderNode;
-    public static int wanderNodeUpdatedTo;
-
 }
 

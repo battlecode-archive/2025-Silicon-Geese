@@ -14,9 +14,7 @@ public class RobotPlayer {
     public static boolean overrideRefill;
 
     public static void run(RobotController rc) throws GameActionException {
-        //update globals to make more efficient spaghetti code
-        Global.roundNumber = rc.getRoundNum();
-        Global.chipCount = rc.getMoney();
+
 
         // for initializers (they run once only in the beginning)
         if (turnCount < 1){
@@ -36,7 +34,12 @@ public class RobotPlayer {
         }
 
         while (true) {
+
             try {
+                //update globals to make more efficient spaghetti code
+                Global.roundNumber = rc.getRoundNum();
+                Global.chipCount = rc.getMoney();
+
                 switch (rc.getType()){
                     case SPLASHER:
                         Splasher.runSplasher(rc); break;
@@ -92,8 +95,6 @@ public class RobotPlayer {
                     // senseRobot here failed,
                     if (Memory.nearbyRefillTowerLocation != null && rc.canSenseLocation(Memory.nearbyRefillTowerLocation) && !rc.canSenseRobotAtLocation(Memory.nearbyRefillTowerLocation)) {
                         System.out.println("RIP TOWER... " + Memory.nearbyRefillTowerLocation);
-                        Memory.nearbyRefillTower = null;
-                        Memory.nearbyRefillTowerLocation = null;
                     }
 
                     refilling = false;
@@ -176,7 +177,7 @@ public class RobotPlayer {
     /**
      * Scans for nearby towers and updates the current designated refill tower if it should. Meant to run last.
      * @param rc robot controller
-     * @throws GameActionException brkoe
+     * @throws GameActionException
      */
     public static void scanRefillTower(RobotController rc) throws GameActionException {
         RobotInfo newTower = null;

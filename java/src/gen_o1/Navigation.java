@@ -77,13 +77,9 @@ public class Navigation {
         return new MapLocation(x, y);
     }
 
-
-
-
     static int distance(MapLocation A, MapLocation B) {
         return Math.max(Math.abs(A.x - B.x), Math.abs(A.y - B.y));
     }
-
 
     static boolean weightedBugNav(RobotController rc, MapLocation target, PathfindParams pathfindParams, boolean avoidTowers) throws GameActionException{
         if (!rc.isMovementReady()) return false;

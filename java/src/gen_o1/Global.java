@@ -64,7 +64,7 @@ public class Global {
     });
 
     public static SpawnParams endGameSpawning = new SpawnParams(new UnitType[]{
-            UnitType.SPLASHER, UnitType.SPLASHER, UnitType.SPLASHER, UnitType.SPLASHER, UnitType.MOPPER
+            UnitType.SOLDIER, UnitType.SPLASHER, UnitType.SOLDIER, UnitType.SPLASHER, UnitType.MOPPER, UnitType.MOPPER
     });
 
 
@@ -106,13 +106,14 @@ public class Global {
     public static int srpYOffset = 2;
     public static int spawnMoppersRound;
     public static int spawnSplashersRound;
-
+    public static int startingRoundNumber = 0;
 
     public static void initializeGlobalsAndNav (RobotController rc) throws GameActionException {
         Global.mapCenter = new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2);
         Global.mapSize = rc.getMapHeight()*rc.getMapWidth();
         Global.mapWidth = rc.getMapWidth();
         Global.mapHeight = rc.getMapHeight();
+        Global.startingRoundNumber = rc.getRoundNum();
 
         if(Global.mapSize < Global.smallMapUpperLimit){
             Global.mapSizeCategory = MapSize.SMALL;
