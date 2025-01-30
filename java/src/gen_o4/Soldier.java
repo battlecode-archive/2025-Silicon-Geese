@@ -1,8 +1,8 @@
-package gen_o3;
+package gen_o4;
 
 import battlecode.common.*;
 
-import static gen_o3.GenericTowerType.*;
+import static gen_o4.GenericTowerType.*;
 
 
 public class Soldier {
@@ -268,10 +268,10 @@ public class Soldier {
         // check if wanderTarget is still valid
         if (Navigation.wanderTarget != null && rc.canSenseLocation(Navigation.wanderTarget)) {
             if (!rc.senseMapInfo(Navigation.wanderTarget).isPassable()) {
-                System.out.println("nulling wander targ 285");
+                //System.out.println("nulling wander targ 285");
                 Navigation.wanderTarget = null;
             } else if (rc.getLocation().equals(Navigation.wanderTarget)) {
-                System.out.println("nulling wander targ 287");
+                //System.out.println("nulling wander targ 287");
                 Navigation.wanderTarget = null;
             }
         }
@@ -281,10 +281,17 @@ public class Soldier {
         MapInfo currentTile = rc.senseMapInfo(rc.getLocation());
         if (currentTile.getPaint() == PaintType.EMPTY && RobotPlayer.canAttackSafely(rc, rc.getLocation()) && flaggedRuin != null
                 && currentTile.getMapLocation().isWithinDistanceSquared(flaggedRuin.getMapLocation(), 4)) {
-            rc.attack(rc.getLocation());
+            rc.attack(rc.getLocation(), Util.shouldTileBeSecondaryColor(rc.getLocation()));
         }
 
-
+        // if can still attack: try painting pathway underneath if paint is high
+        if (rc.isActionReady()) {
+            if (rc.getPaint() > 130) {
+                if (!currentTile.getPaint().isAlly() && rc.canAttack(rc.getLocation())) {
+                    rc.attack(rc.getLocation(), Util.shouldTileBeSecondaryColor(rc.getLocation()));
+                }
+            }
+        }
 //        rc.setIndicatorString(assignedTowerType + " " + nextTowerType + " " + towerTypeRn + "  " + Memory.nearbyRefillTower + " " + Memory.fallbackPaintRefillTower + " " + Navigation.wanderTarget);
 
 
@@ -368,7 +375,9 @@ public class Soldier {
 
 
         // TODO: gotta try to optimize this
-        for (MapInfo mi : nearbyTiles) {
+        for (int i = nearbyTiles.length; --i >= 0;) {
+            MapInfo mi = nearbyTiles[i];
+
             if (mi.getMapLocation().distanceSquaredTo(tile.getMapLocation()) > 8) continue;
             if (mi.getPaint().isEnemy()) {
                 // if there are enemy tiles don't work here. save it so that you don't try to work here for a bit
@@ -446,8 +455,10 @@ public class Soldier {
                     towerTypeToBuild = towerTypeRn;
                 }
 
-                attemptTowerBuild(rc, towerTypeToBuild);
-                return;
+                if (currentTowerMarkLocation != null) {
+                    attemptTowerBuild(rc, towerTypeToBuild);
+                    return;
+                }
             }
 
             if (rc.isMovementReady() && tooFarRuinTile == null) {

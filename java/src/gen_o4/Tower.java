@@ -1,10 +1,10 @@
-package gen_o3;
+package gen_o4;
 
 import battlecode.common.*;
 
 import java.util.Arrays;
 
-import static gen_o3.GenericTowerType.PAINT;
+import static gen_o4.GenericTowerType.PAINT;
 
 public class Tower {
 

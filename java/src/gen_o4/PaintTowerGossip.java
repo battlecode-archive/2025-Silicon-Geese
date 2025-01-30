@@ -1,4 +1,4 @@
-package gen_o3;
+package gen_o4;
 
 import battlecode.common.MapLocation;
 

@@ -1,4 +1,4 @@
-package gen_o3;
+package gen_o4;
 
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
@@ -57,7 +57,7 @@ public class WanderNodes {
 
         // update if close enough
         if (closestNode.distanceSquaredTo(rc.getLocation()) <= 5) {
-            System.out.println("IM CLOSE");
+            // System.out.println("IM CLOSE");
 
             lastNodeUpdated = closestNodeIndex;
             lastRoundUpdated = rc.getRoundNum();
@@ -65,13 +65,13 @@ public class WanderNodes {
 
             if (decideIfLocationIsActive()) { // decide() is the expensive func as of now (1.4k bytecode)
                 setNodeAtIndexAsActive(closestNodeIndex);
-                System.out.println("setting active!");
+                //System.out.println("setting active!");
                 Debug.wanderNodeUpdatedTo = 1;
                 //System.out.println("Set node " + closestNode + "(" + closestNodeIndex + ") to active!");
             } else {
                 setNodeAtIndexAsInactive(closestNodeIndex);
                 Debug.wanderNodeUpdatedTo = 0;
-                System.out.println("setting inactive!");
+                //System.out.println("setting inactive!");
                 //System.out.println("Set node " + closestNode + "(" + closestNodeIndex + ") to inactive...");
             }
         }
@@ -170,7 +170,7 @@ public class WanderNodes {
         for (int i = -1; ++i <= 63;) {
             if ((nodeMemory >>> i) % 2 == 1) {
                 if (--randIdx < 0) {
-                    System.out.println(Long.toBinaryString(nodeMemory) + "->" + (63 - i) + "(" + getMapLocationFromIndex(63 - i) + ") (numset: " + numActiveLocations + ")");
+                    // System.out.println(Long.toBinaryString(nodeMemory) + "->" + (63 - i) + "(" + getMapLocationFromIndex(63 - i) + ") (numset: " + numActiveLocations + ")");
                     return getMapLocationFromIndex(63 - i);
                 }
             }

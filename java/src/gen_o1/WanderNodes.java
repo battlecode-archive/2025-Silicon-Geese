@@ -44,10 +44,10 @@ public class WanderNodes {
             boolean isLocActive = decideIfLocationIsActive();
             if (isLocActive) {
                 setNodeAtIndexAsActive(closestNodeIndex);
-                System.out.println("Set node " + closestNode + "(" + closestNodeIndex + ") to active!");
+                //System.out.println("Set node " + closestNode + "(" + closestNodeIndex + ") to active!");
             } else {
                 setNodeAtIndexAsInactive(closestNodeIndex);
-                System.out.println("Set node " + closestNode + "(" + closestNodeIndex + ") to inactive...");
+                //System.out.println("Set node " + closestNode + "(" + closestNodeIndex + ") to inactive...");
             }
         }
     }
@@ -130,7 +130,7 @@ public class WanderNodes {
         for (int i = -1; ++i <= 63;) {
             if ((nodeMemory >>> i) % 2 == 1) {
                 if (--randIdx < 0) {
-                    System.out.println(Long.toBinaryString(nodeMemory) + "->" + (63 - i) + "(" + getMapLocationFromIndex(63 - i) + ") (numset: " + numActiveLocations + ")");
+                    // System.out.println(Long.toBinaryString(nodeMemory) + "->" + (63 - i) + "(" + getMapLocationFromIndex(63 - i) + ") (numset: " + numActiveLocations + ")");
                     return getMapLocationFromIndex(63 - i);
                 }
             }

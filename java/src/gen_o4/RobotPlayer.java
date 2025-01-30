@@ -1,8 +1,8 @@
-package gen_o3;
+package gen_o4;
 
 import battlecode.common.*;
 
-import static gen_o3.GenericTowerType.PAINT;
+import static gen_o4.GenericTowerType.PAINT;
 
 public class RobotPlayer {
 
@@ -93,7 +93,7 @@ public class RobotPlayer {
 
                     // senseRobot here failed,
                     if (Memory.nearbyRefillTowerLocation != null && rc.canSenseLocation(Memory.nearbyRefillTowerLocation) && !rc.canSenseRobotAtLocation(Memory.nearbyRefillTowerLocation)) {
-                        System.out.println("RIP TOWER... " + Memory.nearbyRefillTowerLocation);
+                        // System.out.println("RIP TOWER... " + Memory.nearbyRefillTowerLocation);
                         Memory.nearbyRefillTower = null;
                         Memory.nearbyRefillTowerLocation = null;
                     }

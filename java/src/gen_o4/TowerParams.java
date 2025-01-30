@@ -1,4 +1,4 @@
-package gen_o3;
+package gen_o4;
 
 //creates an interface for a list of towers so you can pull from it easy and stuff
 public class TowerParams {

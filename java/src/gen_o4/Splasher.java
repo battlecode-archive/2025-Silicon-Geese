@@ -1,4 +1,4 @@
-package gen_o3;
+package gen_o4;
 
 import battlecode.common.*;
 
@@ -125,6 +125,8 @@ public class Splasher {
     public static WanderConfidence wanderDirectionConfidence;
 
     public static int numGoodAttackZones = 0;
+    public static MapLocation interestingTile; // go back here once we can attack again
+    public static MapLocation safeTile; // stay here until action cooldown is gone
 
     /** If we see a fk ton of paint just dont even bother wandering.s
      * Instead, look for ally tiles to stand on while we troll the opponent */
@@ -218,8 +220,12 @@ public class Splasher {
 
         // MOVING N STUFF
         updateMovementGoals(rc, maxEvalDir, maxEval >= currAttackEvalThreshold);
-
         moveIfPossible(rc);
+
+        // update safetile
+        if (rc.senseMapInfo(rc.getLocation()).getPaint().isAlly()) {
+            safeTile = rc.getLocation();
+        }
 
         rc.setIndicatorString(getIndicatorString(2, rc));
     }
@@ -286,6 +292,7 @@ public class Splasher {
 
                 if (newEval >= currAttackEvalThreshold) {
                     numGoodAttackZones++;
+                    interestingTile = getCenterOfAttackAtIndex(rc, SPLASHER_ATTACK_INFORMATION[i][0][0]);
                 }
             }
         }
@@ -297,27 +304,7 @@ public class Splasher {
 
                 if (rc.canAttack(attackCenter)) {
                     rc.attack(attackCenter);
-
-                    boolean isGoodSRPCenter = true;
-
-                    // sense if placing srp here would be good
-                    // if we see a single enemy tile, BAD!!!
-                    for (MapInfo mi : Surroundings.rawSensedSurroundings) {
-                        if (mi.getPaint().isEnemy()) {
-                            isGoodSRPCenter = false;
-                            break;
-                        }
-                        // HMMMM... we only need to check 5x5 tho...
-                        if (mi.hasRuin()) {
-                            isGoodSRPCenter = false;
-                            break;
-                        }
-                    }
-
-                    if (isGoodSRPCenter) {
-                        if (rc.canMark(attackCenter))
-                            rc.mark(attackCenter, false);
-                    }
+                    safeTile = attackCenter;
                 }
             }
         }
@@ -333,7 +320,7 @@ public class Splasher {
      * <br>
      * If the attack center is not in bounds, then returns Integer.MIN_VALUE
      */
-    private static int evaluateAttack(RobotController rc, int idxInAttackInfoArr, TileType[] cachedSurroundingTypes) {
+    private static int evaluateAttack(RobotController rc, int idxInAttackInfoArr, TileType[] cachedSurroundingTypes) throws GameActionException {
         int idxOfAttackCenterInSurroundingsArr = 40 + SPLASHER_ATTACK_INFORMATION[idxInAttackInfoArr][0][0];
 
         // if cached is null, were probably on the map border
@@ -405,21 +392,24 @@ public class Splasher {
         // however, also increase the ally-painting debuff to prevent it
         // from repainting over ruins that other splashers have already splashed
 
-        if (Surroundings.cachedSurroundings[idxOfAttackCenterInSurroundingsArr].hasRuin()) {
+        MapInfo atkCenterInfo = Surroundings.cachedSurroundings[idxOfAttackCenterInSurroundingsArr];
+        if (atkCenterInfo.hasRuin() && !(
+        rc.canSenseRobotAtLocation(atkCenterInfo.getMapLocation())
+        && rc.senseRobotAtLocation(atkCenterInfo.getMapLocation()).getTeam().equals(rc.getTeam()))) {
             return /* (EVAL FOR RUIN ATTACK): */
                     + SPLASHING_ON_RUINS_BONUS
-                            + 3*numEnemyReplaceable
-                            + numEmpty
-                            - 2*numAlly
-                            - numNonPaintableInMid // these should always be 0 lol
-                            - numNonPaintableOnEdge; // these should always be 0 lol
+                    + 2*numEnemyReplaceable
+                    + 2*numEmpty
+                    - 2*numAlly
+                    - numNonPaintableInMid // these should always be 0 lol
+                    - numNonPaintableOnEdge; // these should always be 0 lol
         } else {
             return /* (EVAL FOR NON-RUIN ATTACK): */
                     + 3*numEnemyReplaceable
-                            + numEmpty
-                            - numAlly
-                            - numNonPaintableInMid
-                            - numNonPaintableOnEdge;
+                    + numEmpty
+                    - numAlly
+                    - numNonPaintableInMid
+                    - numNonPaintableOnEdge;
         }
     }
 
@@ -467,8 +457,7 @@ public class Splasher {
             // this even overrides comms, which might be a tradeoff, but might be worth it with a bit of tuning
             // look for best (or better than curr) direction
 
-            /* TODO: THIS IS APPARENTLY BAD FOR NOW.
-            IM GONNA ATTTEMPT TO FIX TOMORROW!!!
+            /* why is this so bad
             int highestNumEnemyTilesSpotted = Integer.MIN_VALUE;
             Direction bestSurveyedDirection = null;
 
@@ -491,7 +480,7 @@ public class Splasher {
                 wanderDirectionConfidence = WanderConfidence.SAW_WITH_MY_OWN_EYES;
                 System.out.println("SPLASHER @ " + rc.getLocation() + " saw enemy tiles " + wanderDirection + " (count: " + highestNumEnemyTilesSpotted + ")");
             }
-            */
+             */
 
             // if we have a NEW duty (received msg that we are responding to, try going
             if (Memory.currentDuty != null && !Memory.currentDuty.equals(wanderTarget)) {
@@ -541,8 +530,18 @@ public class Splasher {
         }
 
         // theres good attacks nearby, dont even move
-        if (numGoodAttackZones > 3) {
-            return;
+        if (interestingTile != null) {
+
+            if (rc.getLocation().distanceSquaredTo(interestingTile) < 2) {
+                interestingTile = null;
+            } else if (rc.getActionCooldownTurns() < 20) {
+                // start heading back to activeLoc
+                wanderDirection = rc.getLocation().directionTo(interestingTile);
+            } else {
+                if (safeTile != null) {
+                    wanderDirection = rc.getLocation().directionTo(safeTile);
+                }
+            }
         }
 
         // check if its possible to reach it
@@ -555,8 +554,8 @@ public class Splasher {
         Direction mainDirection = wanderDirection != null? wanderDirection : rc.getLocation().directionTo(wanderTarget);
 
         // chance to go in diff direction (UNLESS RETREATING - BEELINE IF THIS IS THE CASE)
-        Direction newDirection = randomizeMovement(mainDirection);
-        MapLocation target = rc.getLocation().add(newDirection);
+        // Direction newDirection = randomizeMovement(mainDirection);
+        MapLocation target = rc.getLocation().add(mainDirection);
 
         // System.out.println("DAMPENED: supposed/actual: " + mainDirection + " / " + newDirection);
 
@@ -691,12 +690,13 @@ public class Splasher {
 
     private static String getIndicatorString(int header, RobotController rc) {
         return (
-            "[" + header + "] bugnavved to " + Debug.targetPassedIntoBugnav + ", why: \"" + Debug.bugnavReason + "\" (upd "
+            "[" + header + "] bugnav: " + Debug.targetPassedIntoBugnav + ", why: \"" + Debug.bugnavReason + "\" (upd "
             + Debug.lastUpdated + ") / Dir:" + wanderDirection + " (conf:" + ((wanderDirectionConfidence == null)? "x": wanderDirectionConfidence.shortName)
             + ") / Tg:" + wanderTarget + " (conf:" + ((wanderTargetConfidence == null)? "x" : wanderTargetConfidence.shortName) + ") / Rt:"
-            + retreating + " / Dty:" + Memory.currentDuty + " / Rfl:" + (Memory.nearbyRefillTower == null? "x" : Memory.nearbyRefillTower.getLocation())
-            + "(loc:" + Memory.nearbyRefillTowerLocation+ ") / fb:" + (Memory.fallbackPaintRefillTower == null? "x" : Memory.fallbackPaintRefillTower.getLocation())
-            + "(loc:" + Memory.fallbackPaintRefillTowerLocation + ") / Ruin:" + targetRuin + " / last upd. node: " + Debug.lastUpdatedWanderNode + " (-> " + Debug.wanderNodeUpdatedTo + ")"
+            + retreating + " / Dty:" + Memory.currentDuty + " / Rfl:" + Memory.nearbyRefillTowerLocation
+            + " / fb:" + Memory.fallbackPaintRefillTowerLocation
+            + " / last upd. node: " + Debug.lastUpdatedWanderNode + " (-> "
+            + Debug.wanderNodeUpdatedTo + ") / interest/safe tiles: " + interestingTile + "/" + safeTile + "!"
         );
     }
 }

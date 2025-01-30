@@ -1,6 +1,6 @@
-package gen_o3;
+package gen_o4;
 
-import battlecode.common.*;
+import battlecode.common.UnitType;
 
 //creates an interface for a list of units so you can pull from it easy and stuff
 public class SpawnParams {

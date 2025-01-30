@@ -1,4 +1,4 @@
-package gen_o3;
+package gen_o4;
 
 import battlecode.common.*;
 
@@ -48,8 +48,6 @@ public class Global {
     public static PathfindParams mopperWanderPathfindParams = new PathfindParams(-0.1f, 0.2f, 0.3f, 2.0f, 0.1f, 0.1f, 0.01f);
     public static PathfindParams splasherPathfindParams = new PathfindParams(0.0f, 0.0f, 0.0f, 2.0f, 2.0f, 0.0f, 0.01f);
 
-
-
     //spawning
     public static SpawnParams startGameSpawning = new SpawnParams(new UnitType[]{
        UnitType.SOLDIER, UnitType.SOLDIER, UnitType.SPLASHER, UnitType.SOLDIER, UnitType.MOPPER
@@ -64,7 +62,7 @@ public class Global {
     });
 
     public static SpawnParams endGameSpawning = new SpawnParams(new UnitType[]{
-            UnitType.SPLASHER, UnitType.SPLASHER, UnitType.SPLASHER, UnitType.SPLASHER, UnitType.MOPPER
+            UnitType.SPLASHER, UnitType.SPLASHER, UnitType.SOLDIER, UnitType.SPLASHER, UnitType.MOPPER
     });
 
 
@@ -125,10 +123,21 @@ public class Global {
         }
 
         Navigation.spawnLocation = rc.getLocation();
-        Navigation.wanderTarget = Navigation.spawnLocation;
+
+        Navigation.xWallOppositeSpawnLocation =
+                (Navigation.spawnLocation.x > (rc.getMapWidth() - Navigation.spawnLocation.x))?
+                        0 : rc.getMapWidth();
+        Navigation.yWallOppositeSpawnLocation =
+                (Navigation.spawnLocation.y > (rc.getMapHeight() - Navigation.spawnLocation.y))?
+                        0 : rc.getMapHeight();
+
+        Navigation.xWallNearSpawnLocation = Navigation.xWallOppositeSpawnLocation == 0? rc.getMapWidth() : 0;
+        Navigation.yWallNearSpawnLocation = Navigation.yWallOppositeSpawnLocation == 0? rc.getMapHeight() : 0;
+
+        Navigation.wanderTarget = Navigation.mirrorBiasedWander(rc);
+        // Navigation.wanderTarget = Navigation.spawnLocation;
 
         //defining some ranges to change some parameters based on map size
-
 
         // offset srp creation based on spawn quadrant?
 //            if (Navigation.spawnLocation.x > Global.mapCenter.x){

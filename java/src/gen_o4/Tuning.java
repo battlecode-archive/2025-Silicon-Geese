@@ -1,6 +1,7 @@
-package gen_o3;
+package gen_o4;
 
-import battlecode.common.*;
+import battlecode.common.RobotController;
+import battlecode.common.UnitType;
 
 public class Tuning {
 

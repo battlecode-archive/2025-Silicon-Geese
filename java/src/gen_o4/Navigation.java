@@ -1,12 +1,16 @@
-package gen_o3;
+package gen_o4;
 
 import battlecode.common.*;
-
 
 
 public class Navigation {
     static MapLocation wanderTarget;
     static MapLocation spawnLocation;
+
+    public static int xWallOppositeSpawnLocation;
+    public static int xWallNearSpawnLocation;
+    public static int yWallOppositeSpawnLocation;
+    public static int yWallNearSpawnLocation;
 
     static boolean rotateRight = true; // if I should rotate right or left
     static MapLocation prevTarget = null; // previous target
@@ -61,8 +65,30 @@ public class Navigation {
         return new MapLocation(x, y);
     }
 
+    /**
+     * Returns a maplocation thats more likely to be on the opposite side of the map
+     * from our spawnpoint. maybe use this in earlygame?<br>
+     * Also, can adjust the exponent (higher makes it even more biased)
+     */
+    public static MapLocation mirrorBiasedWander(RobotController rc) {
 
+        // exponentiating biases these proportions closer to 1 (higher values more likely)
+        double propToOppositeXEdge = 1 - Math.pow(gen_o2c.Global.rng.nextFloat(), 1.2f);
+        double propToOppositeYEdge = 1 - Math.pow(gen_o2c.Global.rng.nextFloat(), 1.2f);
 
+        // these should be either positive or negative of the map size
+        int xDist = xWallOppositeSpawnLocation - xWallNearSpawnLocation;
+        int yDist = yWallOppositeSpawnLocation - yWallNearSpawnLocation;
+
+        MapLocation ret = new MapLocation(
+                xWallNearSpawnLocation + (int) Math.round(xDist * propToOppositeXEdge),
+                yWallNearSpawnLocation + (int) Math.round(yDist * propToOppositeYEdge)
+        );
+
+        // System.out.println("mirrorWander: spawn@" + Navigation.spawnLocation + ", yielded " + ret + ", props were " + propToOppositeXEdge + " " + propToOppositeYEdge + " / walls" + xWallOppositeSpawnLocation + " " + yWallOppositeSpawnLocation);
+
+        return ret;
+    }
 
     static int distance(MapLocation A, MapLocation B) {
         return Math.max(Math.abs(A.x - B.x), Math.abs(A.y - B.y));

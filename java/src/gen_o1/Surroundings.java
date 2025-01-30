@@ -53,6 +53,10 @@ public class Surroundings {
         locationCachedFrom = rc.getLocation();
     }
 
+    public static void updateRawSensedSurroundingsONLY(RobotController rc) {
+        rawSensedSurroundings = rc.senseNearbyMapInfos();
+    }
+
     public static void updateCachedNearbyRuins(RobotController rc) throws GameActionException {
         cachedNearbyRuins = rc.senseNearbyRuins(-1);
     }

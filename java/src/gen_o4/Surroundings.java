@@ -1,4 +1,4 @@
-package gen_o3;
+package gen_o4;
 
 import battlecode.common.*;
 
@@ -96,7 +96,7 @@ public class Surroundings {
             // if (paintType.isEnemy()) ret[0]++;
             // else if (paintType == PaintType.EMPTY) ret[1]++;
         }
-        System.out.println(numEmpty + " " + numEmpty);
+        // System.out.println(numEmpty + " " + numEmpty);
         return new int[] {numEnemy, numEmpty};
     }
 }

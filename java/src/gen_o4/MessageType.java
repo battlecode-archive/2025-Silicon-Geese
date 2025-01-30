@@ -1,4 +1,4 @@
-package gen_o3;
+package gen_o4;
 
 public enum MessageType {
     FRONTIER_INFO(0b00),

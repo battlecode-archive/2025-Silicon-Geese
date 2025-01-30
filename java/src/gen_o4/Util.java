@@ -1,8 +1,8 @@
-package gen_o3;
+package gen_o4;
 
 import battlecode.common.*;
 
-import static gen_o3.GenericTowerType.*;
+import static gen_o4.GenericTowerType.*;
 
 public class Util {
 
