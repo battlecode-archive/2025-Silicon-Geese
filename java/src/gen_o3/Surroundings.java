@@ -96,7 +96,7 @@ public class Surroundings {
             // if (paintType.isEnemy()) ret[0]++;
             // else if (paintType == PaintType.EMPTY) ret[1]++;
         }
-
+        System.out.println(numEmpty + " " + numEmpty);
         return new int[] {numEnemy, numEmpty};
     }
 }

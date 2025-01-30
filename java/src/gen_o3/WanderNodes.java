@@ -14,10 +14,11 @@ public class WanderNodes {
      * Upon initialization, every bit is set to 1 (aka unexplored)
      */
     public static long nodeMemory = 0xffff_ffff_ffff_ffffL;
+//    public static long nodeMemory = 0x0000_0000_0000_0000L;
     public static int numActiveLocations = 64;
 
     public static int lastNodeUpdated;
-    public static int lastRoundUpdated;
+    public static int lastRoundUpdated = 0;
 
     public static int[] recentlyDiscoveredInactiveNodes = {-1, -1, -1, -1, -1};
     public static int recentlyDiscoveredArrPtr = 0;
@@ -52,10 +53,11 @@ public class WanderNodes {
 
         MapLocation closestNode = getMapLocationFromIndex(closestNodeIndex);
 
-        // System.out.println("time to update closest node! last updated one was " + lastNodeUpdated + ", this one is " + closestNodeIndex);
+//        System.out.println("time to update closest node! last updated one was " + lastNodeUpdated + ", this one is " + closestNodeIndex);
 
         // update if close enough
         if (closestNode.distanceSquaredTo(rc.getLocation()) <= 5) {
+            System.out.println("IM CLOSE");
 
             lastNodeUpdated = closestNodeIndex;
             lastRoundUpdated = rc.getRoundNum();
@@ -63,11 +65,13 @@ public class WanderNodes {
 
             if (decideIfLocationIsActive()) { // decide() is the expensive func as of now (1.4k bytecode)
                 setNodeAtIndexAsActive(closestNodeIndex);
+                System.out.println("setting active!");
                 Debug.wanderNodeUpdatedTo = 1;
                 //System.out.println("Set node " + closestNode + "(" + closestNodeIndex + ") to active!");
             } else {
                 setNodeAtIndexAsInactive(closestNodeIndex);
                 Debug.wanderNodeUpdatedTo = 0;
+                System.out.println("setting inactive!");
                 //System.out.println("Set node " + closestNode + "(" + closestNodeIndex + ") to inactive...");
             }
         }
@@ -81,7 +85,7 @@ public class WanderNodes {
         int[] numEnemyAndEmptyTiles = Surroundings.getNumEnemyAndEmptyTiles();
 
         // eval func
-        return (numEnemyAndEmptyTiles[0] + numEnemyAndEmptyTiles[1] / 2) > 8;
+        return (numEnemyAndEmptyTiles[0] + numEnemyAndEmptyTiles[1] / 2) > 30;
     }
 
     /**

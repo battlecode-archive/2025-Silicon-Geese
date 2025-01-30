@@ -37,6 +37,8 @@ public class Soldier {
     static GenericTowerType towerTypeRn;
     static GenericTowerType nextTowerType;
 
+    static boolean isAttacking = false;
+    static boolean prevIsAttacking = false;
 
 
     /** Stores locations of the towers that have receieved our curr frontier msg */
@@ -78,12 +80,20 @@ public class Soldier {
         return 0;
     }
 
+    static boolean estimateMovementReadyNextTurn(RobotController rc) throws GameActionException {
+        // what am i doing anymore
+        if (rc.isMovementReady() && ((float) rc.getPaint() / rc.getType().paintCapacity < .5f && (10.0f * (1.0f - 2 * (float)rc.getPaint() / rc.getType().paintCapacity) + 10f) > 14f)){
+            return false;
+        }
+        return true;
+    }
+
     public static void runSoldier(RobotController rc) throws GameActionException {
         RobotPlayer.scanRefillTower(rc);
         Comms.checkMessagesAndUpdateMemory(rc);
         Surroundings.updateRawSensedSurroundingsONLY(rc);
 
-        if (rc.getRoundNum() % 200 == 0) {
+        if (rc.getRoundNum() % 50 == 0) {
             int prev = Clock.getBytecodeNum();
             WanderNodes.updateClosestNode(rc);
             System.out.println("updateClosestNode uses " + (Clock.getBytecodeNum() - prev));
@@ -117,16 +127,19 @@ public class Soldier {
 //        }
 
         if (rc.getPaint() > 5) {
-            if (rc.getPaint() > 50 && rc.getHealth() > 35) {
-                //scan for opponent paint/chip towers to attack
-                RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-                for (RobotInfo ri : ris) {
-                    UnitType type = ri.getType();
-                    if (type.isTowerType() && type != UnitType.LEVEL_ONE_DEFENSE_TOWER && type != UnitType.LEVEL_TWO_DEFENSE_TOWER && type != UnitType.LEVEL_THREE_DEFENSE_TOWER) {
-                        attackTowerIfPossible(rc, ri.getLocation());
+            if (estimateMovementReadyNextTurn(rc)){
+                if (rc.getPaint() > 50 && rc.getHealth() > 35) {
+                    //scan for opponent paint/chip towers to attack
+                    RobotInfo[] ris = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+                    for (RobotInfo ri : ris) {
+                        UnitType type = ri.getType();
+                        if (type.isTowerType() && type != UnitType.LEVEL_ONE_DEFENSE_TOWER && type != UnitType.LEVEL_TWO_DEFENSE_TOWER && type != UnitType.LEVEL_THREE_DEFENSE_TOWER) {
+                            attackTowerIfPossible(rc, ri.getLocation());
+                        }
                     }
                 }
             }
+
 
 
             // what a great way to fix this problem... courtesy of yours truly
@@ -215,20 +228,20 @@ public class Soldier {
                 //OR
                 //
 
-                Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2), rc.getMapWidth(), rc.getMapHeight(), true);
+                Navigation.husseinWander(rc, Global.mapCenter, rc.getMapWidth(), rc.getMapHeight(), true);
 
 
                 // shouldnt happen but could ig
                 if (Navigation.wanderTarget == null) {
                     if (spreadOutOrCenter == 0) {
-                        Navigation.wanderTarget = Navigation.informedWander(rc, new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2), rc.getMapWidth() / 3, rc.getMapHeight() / 3);
+                        Navigation.wanderTarget = Navigation.informedWander(rc, Global.mapCenter, rc.getMapWidth() / 3, rc.getMapHeight() / 3);
                     } else {
-                        Navigation.wanderTarget = Navigation.informedWander(rc, new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2), rc.getMapWidth(), rc.getMapHeight());
+                        Navigation.wanderTarget = Navigation.informedWander(rc, Global.mapCenter, rc.getMapWidth(), rc.getMapHeight());
                     }
                     if (spreadOutOrCenter == 0) {
-                        Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2), rc.getMapWidth(), rc.getMapHeight(), true);
+                        Navigation.husseinWander(rc, Global.mapCenter, rc.getMapWidth(), rc.getMapHeight(), true);
                     } else {
-                        Navigation.husseinWander(rc, new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2), rc.getMapWidth(), rc.getMapHeight(), false);
+                        Navigation.husseinWander(rc, Global.mapCenter, rc.getMapWidth(), rc.getMapHeight(), false);
                     }
                 }
             }
@@ -236,7 +249,7 @@ public class Soldier {
 
         // Wandering - dont do it if there is an assigned tile
         if (rc.isMovementReady() && assignedRuin == null) {
-            rc.setIndicatorString("Wander Target " + Navigation.wanderTarget + " ");
+            rc.setIndicatorString("Wander Target " + Navigation.wanderTarget + " " + Long.toBinaryString(WanderNodes.nodeMemory));
             if (false && rc.getNumberTowers() >= Util.estimateRuinsPerMap()/2-2){
                 Navigation.wanderTarget = possibleEnemySpawnLocations[0];
                 Navigation.weightedBugNav(rc, Navigation.wanderTarget, Global.attackPathfindParams, false);
