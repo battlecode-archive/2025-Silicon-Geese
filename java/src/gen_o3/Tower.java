@@ -4,6 +4,8 @@ import battlecode.common.*;
 
 import java.util.Arrays;
 
+import static gen_o3.GenericTowerType.PAINT;
+
 public class Tower {
 
     /** The amount by which frontier locations are "blurred" (spread out randomly) in comms to robots
@@ -42,7 +44,7 @@ public class Tower {
 
     public static void runTower(RobotController rc) throws GameActionException{
         // if tower itself is a paint, then `savedNearbyPaintTower` should be itself lol
-        if (Util.getGenericTowerType(rc) == GenericTowerType.PAINT) {
+        if (Util.getGenericTowerType(rc) == PAINT) {
             savedNearbyPaintTower = rc.getLocation();
         }
 
@@ -113,7 +115,7 @@ public class Tower {
 
                 case PAINT_TOWER_GOSSIP:
                     // idc!!!! i am already a paint tower!!!! dont ignore meeee!!!
-                    if (Util.getGenericTowerType(rc) == GenericTowerType.PAINT) {
+                    if (Util.getGenericTowerType(rc) == PAINT) {
                         break;
                     }
 
@@ -220,6 +222,14 @@ public class Tower {
      * Returns the unit type we should currently try to build. doesnt actually build the robot.
      */
     static void upgradeTower(RobotController rc) throws GameActionException{
+
+
+        // if there are a lot of people trying to refill try to upgrade quickly?
+        RobotInfo[] allies = rc.senseNearbyRobots(9, rc.getTeam());
+        if (allies.length > 4 && Util.getGenericTowerType(rc) == PAINT && rc.canUpgradeTower(rc.getLocation())) {
+            rc.upgradeTower(rc.getLocation());
+        }
+
 
         if (rc.getType() == UnitType.LEVEL_ONE_PAINT_TOWER){ // try to favor upgrading paint first
             if (rc.getChips() > 3500 && rc.canUpgradeTower(rc.getLocation())){

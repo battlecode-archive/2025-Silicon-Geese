@@ -139,7 +139,7 @@ public class RobotPlayer {
                 if (!overrideRefill){
                     transferAmount = Math.min(rc.getType().paintCapacity - rc.getPaint(), Memory.nearbyRefillTower.getPaintAmount());
                 } else {
-                    transferAmount = Math.min(50, Memory.nearbyRefillTower.getPaintAmount());
+                    transferAmount = Math.min(75, Memory.nearbyRefillTower.getPaintAmount());
                 }
 
                 if (rc.canTransferPaint(Memory.nearbyRefillTowerLocation, -transferAmount)) {

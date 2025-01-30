@@ -13,6 +13,8 @@ public class Spawner {
 
     static int nextRobotType = 0;
 
+    static boolean rotateRight = false;
+
     public static void initSpawner(RobotController rc) {
         if (rc.getLocation().x > rc.getMapWidth()/2){
             rightSide = true;
@@ -25,20 +27,26 @@ public class Spawner {
         if (Math.abs(Global.mapWidth/2-rc.getLocation().x)>Math.abs(Global.mapHeight/2-rc.getLocation().y)){
             if (rightSide){
                 nextSpawnDir = Direction.WEST;
+                rotateRight = !topSide;
             } else {
                 nextSpawnDir = Direction.EAST;
+                rotateRight = topSide;
             }
+
         }
         else {
             if (topSide){
                 nextSpawnDir = Direction.SOUTH;
+                rotateRight = !rightSide;
             } else {
                 nextSpawnDir = Direction.NORTH;
+                rotateRight = rightSide;
             }
         }
 
         nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
     }
+
     public static void runSpawner(RobotController rc, int previousHealth) throws GameActionException {
 
         // desperate measures
@@ -46,16 +54,21 @@ public class Spawner {
         // i will die fighting
         if (rc.getHealth() < previousHealth){
             if (rc.canBuildRobot(UnitType.SPLASHER, nextSpawnLoc)){
+                System.out.println("emergency spawn splasher");
                 rc.buildRobot(UnitType.SPLASHER, nextSpawnLoc);
             }
             if (rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc) && rc.getPaint() <= 150){
+                System.out.println("emergency spawn mopper");
                 rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
             }
         }
 
         // pick open place
         if (rc.getRoundNum() % 2 == 0){
-//            nextSpawnDir = nextSpawnDir.rotateRight().rotateRight();
+            if (rotateRight)
+                nextSpawnDir = nextSpawnDir.rotateRight().rotateRight();
+            else
+                nextSpawnDir = nextSpawnDir.rotateLeft().rotateLeft();
             nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
         }
 
@@ -78,12 +91,12 @@ public class Spawner {
     }
     static void attemptBuild(RobotController rc) throws GameActionException {
         // Always build soliders in the first 8 rounds
-        if (rc.getRoundNum() < 8 && nextSpawnLoc != null) {
-            if (rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)){
-                rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
-                // System.out.println("BUILT A SOLDIER");
-            }
-        }
+//        if (rc.getRoundNum() < 8 && nextSpawnLoc != null) {
+//            if (rc.canBuildRobot(UnitType.SOLDIER, nextSpawnLoc)){
+//                rc.buildRobot(UnitType.SOLDIER, nextSpawnLoc);
+//                // System.out.println("BUILT A SOLDIER");
+//            }
+//        }
 
         if (rc.getRoundNum() == 60) {
             // transition spawning cycle

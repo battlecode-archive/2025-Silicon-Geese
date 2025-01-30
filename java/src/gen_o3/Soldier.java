@@ -52,76 +52,19 @@ public class Soldier {
 
     public static void initSoldier(RobotController rc) throws GameActionException {
 
-        if (Global.rng.nextInt(Global.mapSize/300)==0){
-            nextTowerType = PAINT;
-        }
-
-        //Start going to corners to attack/check blind spots early game solders didn't check
-        boolean goToCorners = rc.getRoundNum() > (Global.mapSize < 1000 ? 100 : 160);
-
-
-        if (goToCorners){
-            //Divide the map into 4 quadrants
-            MapLocation mapLoc = rc.getLocation();
-            int cartX = mapLoc.x - Global.mapCenter.x;
-            int cartY = mapLoc.y - Global.mapCenter.y;
-
-            cartX = cartX == 0 ? -1 : cartX;
-            cartY = cartY == 0 ? -1 : cartY;
-
-            //60% to go to opposite quadrant (most likely ememy towers)
-            int ranInt = Global.rng.nextInt(100);
-            if (ranInt < 50){
-                //Negative quadrant? Go to coord 0. Positive? Go to the other side
-                Navigation.wanderTarget = new MapLocation(cartX * -1 / Math.abs(cartX) == -1 ? 0 : Global.mapWidth-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : Global.mapHeight-1);
-                //Use paint for attacking the tower
-            }
-            else if (ranInt < 70){
-                Navigation.wanderTarget = new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : Global.mapWidth-1, cartY * -1 / Math.abs(cartY) == -1 ? 0 : Global.mapHeight-1);
-            }
-            else if (ranInt < 90){
-                Navigation.wanderTarget = new MapLocation(cartX * -1 / Math.abs(cartX) == -1 ? 0 : Global.mapWidth-1, cartY / Math.abs(cartY) == -1 ? 0 : Global.mapHeight-1);
-            }
-            else {
-                Navigation.wanderTarget = new MapLocation(cartX / Math.abs(cartX) == -1 ? 0 : Global.mapHeight-1, cartY / Math.abs(cartY) == -1 ? 0 : Global.mapHeight-1);
-            }
-
-
-        }
-        else {
-            //North, NorthEast, East...
-            MapLocation[] possibleSpawnLoc = new MapLocation[]{ Global.mapCenter.translate(0, rc.getMapHeight() / 4),
-                    new MapLocation(rc.getMapWidth()-1, rc.getMapHeight()-1),
-                    Global.mapCenter.translate(rc.getMapWidth() / 4, 0),
-                    new MapLocation(rc.getMapWidth()-1, 0),
-                    Global.mapCenter.translate(0, rc.getMapHeight() / 4 * -1),
-                    new MapLocation(0, 0),
-                    Global.mapCenter.translate(rc.getMapHeight() / 4 * -1, 0),
-                    new MapLocation(0, rc.getMapHeight()-1)
-                    };
-            int offset = (searchDirArray(rc.getLocation().directionTo(Global.mapCenter)) + rc.getRoundNum() -1) % 8;
-            //Don't set as target if the target location is too close to our current location
-            while (possibleSpawnLoc[offset % 8].isWithinDistanceSquared(rc.getLocation(), (int) Math.pow(Math.min(rc.getMapHeight() * .25, rc.getMapWidth() * .25), 2.0))) {
-                offset++;
-            }
-            Navigation.wanderTarget = possibleSpawnLoc[offset % 8];
-        }
-
-        possibleEnemySpawnLocations[0] = new MapLocation(Global.mapWidth - Navigation.spawnLocation.x, Global.mapHeight - Navigation.spawnLocation.y);
-        possibleEnemySpawnLocations[1] = new MapLocation(Navigation.spawnLocation.x, Global.mapHeight - Navigation.spawnLocation.y);
-        possibleEnemySpawnLocations[2] = new MapLocation(Global.mapWidth - Navigation.spawnLocation.x, Navigation.spawnLocation.y);
-
-//        Navigation.wanderTarget = possibleEnemySpawnLocations[0];
-
         RobotInfo[] ris = rc.senseNearbyRobots(9, rc.getTeam());
+        Direction dir = Direction.EAST;
         for (RobotInfo ri : ris){
             if (ri.getType().isTowerType()){
-                Direction toRobot = ri.getLocation().directionTo(rc.getLocation());
-                Navigation.wanderTarget = rc.getLocation().translate(toRobot.dx*25, toRobot.dy*25);
+                dir = ri.getLocation().directionTo(rc.getLocation());
+                break;
             }
         }
-        Navigation.wanderTarget = new MapLocation(Math.clamp(Navigation.wanderTarget.x, 0, Global.mapWidth-1), Math.clamp(Navigation.wanderTarget.y, 0, Global.mapHeight-1));
 
+        Navigation.wanderTarget = rc.getLocation();
+        while (Navigation.wanderTarget.x < Global.mapWidth-1 && Navigation.wanderTarget.x > 0 && Navigation.wanderTarget.y < Global.mapHeight-1 && Navigation.wanderTarget.y > 0){
+            Navigation.wanderTarget = Navigation.wanderTarget.add(dir);
+        }
 
     }
 
@@ -660,7 +603,7 @@ public class Soldier {
 
 
             // detect srps by counting valid squares around potential spot
-            if (!failedSRPCheck && rc.getRoundNum() > Global.roundsBeforeSRP && rc.getLocation().distanceSquaredTo(Global.mapCenter)>(Global.mapSize/300)) {
+            if (!failedSRPCheck && rc.getRoundNum() > Global.towersBeforeSRPs && rc.getLocation().distanceSquaredTo(Global.mapCenter)>(Global.mapSize/300)) {
                 int distanceToPotentialCenter = patternTile.getMapLocation().distanceSquaredTo(potentialSRPCenter);
                 if (distanceToPotentialCenter <= 8) {
                     boolean color = Util.getSRPPaintColor(patternTileLocation, potentialSRPCenter);
@@ -710,7 +653,7 @@ public class Soldier {
             }
 
 
-            if (rc.getRoundNum() > Global.roundsBeforeSRP) {
+            if (rc.getNumberTowers() > Global.towersBeforeSRPs) {
                 if (assignedSRPCenter != null) {
                     boolean otherCheck = patternTileLocation.distanceSquaredTo(assignedSRPCenter.getMapLocation()) <= 8;
                     if (otherCheck) {

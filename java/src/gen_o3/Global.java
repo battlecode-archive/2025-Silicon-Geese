@@ -52,7 +52,7 @@ public class Global {
 
     //spawning
     public static SpawnParams startGameSpawning = new SpawnParams(new UnitType[]{
-       UnitType.SOLDIER, UnitType.SOLDIER, UnitType.MOPPER
+       UnitType.SOLDIER, UnitType.SOLDIER, UnitType.SPLASHER, UnitType.MOPPER
     });
     public static SpawnParams defaultSpawning = new SpawnParams(new UnitType[]{
             UnitType.MOPPER,
@@ -101,7 +101,7 @@ public class Global {
     public static int roundsForInitialSplashingRuins = 50; // set to zero if you don't want to do this
 
     // soldiers
-    public static int roundsBeforeSRP = 0;
+    public static int towersBeforeSRPs = 5;
     public static int attackPaintThreshold = 25;
     public static int roundsBeforeAttackingRandomEmpties = 50;
     public static int srpXOffset = 2;
