@@ -113,6 +113,15 @@ public class Soldier {
 
 //        Navigation.wanderTarget = possibleEnemySpawnLocations[0];
 
+        RobotInfo[] ris = rc.senseNearbyRobots(9, rc.getTeam());
+        for (RobotInfo ri : ris){
+            if (ri.getType().isTowerType()){
+                Direction toRobot = ri.getLocation().directionTo(rc.getLocation());
+                Navigation.wanderTarget = rc.getLocation().translate(toRobot.dx*25, toRobot.dy*25);
+            }
+        }
+        Navigation.wanderTarget = new MapLocation(Math.clamp(Navigation.wanderTarget.x, 0, Global.mapWidth-1), Math.clamp(Navigation.wanderTarget.y, 0, Global.mapHeight-1));
+
 
     }
 

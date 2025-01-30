@@ -39,10 +39,23 @@ public class Spawner {
 
         nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
     }
-    public static void runSpawner(RobotController rc) throws GameActionException {
+    public static void runSpawner(RobotController rc, int previousHealth) throws GameActionException {
+
+        // desperate measures
+        // if im dying
+        // i will die fighting
+        if (rc.getHealth() < previousHealth){
+            if (rc.canBuildRobot(UnitType.SPLASHER, nextSpawnLoc)){
+                rc.buildRobot(UnitType.SPLASHER, nextSpawnLoc);
+            }
+            if (rc.canBuildRobot(UnitType.MOPPER, nextSpawnLoc) && rc.getPaint() <= 150){
+                rc.buildRobot(UnitType.MOPPER, nextSpawnLoc);
+            }
+        }
+
         // pick open place
         if (rc.getRoundNum() % 2 == 0){
-            nextSpawnDir = nextSpawnDir.rotateRight().rotateRight();
+//            nextSpawnDir = nextSpawnDir.rotateRight().rotateRight();
             nextSpawnLoc = rc.getLocation().add(nextSpawnDir).add(nextSpawnDir);
         }
 

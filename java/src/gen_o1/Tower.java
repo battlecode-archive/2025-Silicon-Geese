@@ -25,12 +25,16 @@ public class Tower {
 
     public static MapLocation savedNearbyPaintTower;
 
+
+    static int previousHealth = 0;
+
     public static void initTower(RobotController rc){
 
 //        if (rc.getRoundNum() > 30){
 //            spawnCounter = Global.rng.nextInt(0, 5);
 //        }
         Spawner.initSpawner(rc);
+        previousHealth = rc.getHealth();
 
 //        spawnCounter = 2;
 
@@ -47,7 +51,9 @@ public class Tower {
 
         rc.setIndicatorString("PtTwr: " + savedNearbyPaintTower + " / actLocs: " + Arrays.toString(Memory.activeLocations));
 
-        Spawner.runSpawner(rc);
+        Spawner.runSpawner(rc, previousHealth);
+        previousHealth = rc.getHealth();
+
 
         upgradeTower(rc);
 
@@ -208,6 +214,7 @@ public class Tower {
 
 
     }
+
 
     /**
      * Returns the unit type we should currently try to build. doesnt actually build the robot.

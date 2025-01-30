@@ -106,7 +106,7 @@ public class RobotPlayer {
             if (rc.isMovementReady() && distance > 2) {
                 if (tryToSafelyMove){
                     Navigation.weightedBugNav_wrapper(
-                            rc, Memory.nearbyRefillTowerLocation, Global.normalPathfindParams,
+                            rc, Memory.nearbyRefillTowerLocation, Global.normalRefillPathfindParams,
                             true, "attRfl: can move + dist>2 + YES safeMove"
                     );
 
@@ -115,7 +115,7 @@ public class RobotPlayer {
                 } else {
 
                     boolean bugNavResult = Navigation.weightedBugNav_wrapper(
-                            rc, Memory.nearbyRefillTowerLocation, Global.normalPathfindParams,
+                            rc, Memory.nearbyRefillTowerLocation, Global.normalRefillPathfindParams,
                             false, "attRfl: can move + dist>2 + NO SafeMove"
                     );
 

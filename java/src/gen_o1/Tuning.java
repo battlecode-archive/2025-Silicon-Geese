@@ -12,7 +12,7 @@ public class Tuning {
     */
     public static SpawnParams getRobotSpawnDistribution(){
         if(8 < Global.roundNumber && Global.roundNumber < 60) return Global.startGameSpawning;
-        if(Global.roundNumber > 300) return Global.endGameSpawning;
+        if(Global.roundNumber > 3000) return Global.endGameSpawning;
         return Global.defaultSpawning;
     }
 

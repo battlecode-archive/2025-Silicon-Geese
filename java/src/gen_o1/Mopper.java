@@ -32,9 +32,9 @@ public class Mopper {
         WanderNodes.updateClosestNode(rc);
 
         mopAttack(rc);
-        tryAttack(rc);
+//        tryAttack(rc);
 
-        retreating = RobotPlayer.attemptMopperRefill(rc, rc.getType().paintCapacity/2, (int) 50,  true);
+        retreating = RobotPlayer.attemptMopperRefill(rc, rc.getType().paintCapacity/4, (int) 50,  true);
 
         MapInfo[] mapInfos = rc.senseNearbyMapInfos();
         RobotInfo[] robotInfos;
@@ -50,9 +50,9 @@ public class Mopper {
         for (MapInfo mi : mapInfos){
             if (!mi.hasRuin() && rc.canSenseRobotAtLocation(mi.getMapLocation())){
                 RobotInfo ri = rc.senseRobotAtLocation(mi.getMapLocation());
-                if (enemyRobotToHarass != null && ri.getType().isRobotType() && ri.getTeam() != rc.getTeam() && rc.canSenseRobotAtLocation(mi.getMapLocation()) && currentLocation.distanceSquaredTo(mi.getMapLocation()) < currentLocation.distanceSquaredTo(enemyRobotToHarass.getLocation())){
+                if (enemyRobotToHarass != null && ri.getType().isRobotType() && ri.getTeam() != rc.getTeam() && ri.getPaintAmount() > 0 && rc.canSenseRobotAtLocation(mi.getMapLocation()) && currentLocation.distanceSquaredTo(mi.getMapLocation()) < currentLocation.distanceSquaredTo(enemyRobotToHarass.getLocation())){
                     enemyRobotToHarass = ri;
-                } else if (enemyRobotToHarass == null && ri.getTeam() != rc.getTeam() && ri.getType().isRobotType()){
+                } else if (enemyRobotToHarass == null && ri.getTeam() != rc.getTeam() && ri.getType().isRobotType() && ri.getPaintAmount() > 0){
                     enemyRobotToHarass = ri;
                 }
             }
@@ -69,14 +69,24 @@ public class Mopper {
             } else if (assignedRuin != null && enemyTileNearRuin == null && mi.getPaint().isEnemy()){
                 enemyTileNearRuin = mi;
             }
+
+
+            if (generalEnemyTile != null && mi.getPaint().isEnemy() && currentLocation.distanceSquaredTo(mi.getMapLocation())<currentLocation.distanceSquaredTo(generalEnemyTile.getMapLocation())){
+                generalEnemyTile = mi;
+            } else if (generalEnemyTile == null){
+                generalEnemyTile = mi;
+            }
+
         }
 
         if (enemyRobotToHarass != null){
+//            rc.setIndicatorString();
             if (currentLocation.distanceSquaredTo(enemyRobotToHarass.getLocation())>UnitType.MOPPER.actionRadiusSquared){
                 rc.setIndicatorString("to enemy robot " + enemyRobotToHarass.getLocation());
                 Navigation.weightedBugNav(rc, enemyRobotToHarass.getLocation(), Global.mopperPathfindParams, true);
             }
             if (rc.canAttack(enemyRobotToHarass.getLocation())){
+                rc.setIndicatorString("attacked enemy robot " + enemyRobotToHarass.getLocation());
                 rc.attack(enemyRobotToHarass.getLocation());
             }
         }
@@ -84,9 +94,10 @@ public class Mopper {
         else if (enemyTileNearRuin != null && assignedRuin != null){
             if (currentLocation.distanceSquaredTo(enemyTileNearRuin.getMapLocation())>UnitType.MOPPER.actionRadiusSquared){
                 rc.setIndicatorString("to enemy tile " + enemyTileNearRuin.getMapLocation());
-                Navigation.weightedBugNav(rc, enemyTileNearRuin.getMapLocation(), Global.mopperPathfindParams, true);
+                Navigation.weightedBugNav(rc, enemyTileNearRuin.getMapLocation(), Global.mopperWanderPathfindParams, true);
             }
             if (rc.canAttack(enemyTileNearRuin.getMapLocation())){
+                rc.setIndicatorString("attacked enemy tile " + enemyTileNearRuin.getMapLocation());
                 rc.attack(enemyTileNearRuin.getMapLocation());
                 enemyTileNearRuin = null;
             }
@@ -133,7 +144,7 @@ public class Mopper {
             }
         }
 
-
+        mopAttack(rc);
         tryAttack(rc);
     }
     //hasRuin returns true even with a tower

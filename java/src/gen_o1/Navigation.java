@@ -110,7 +110,7 @@ public class Navigation {
         Direction dirToTarget = rc.getLocation().directionTo(target);
         Direction dir = dirToTarget;
         MapLocation newLoc = rc.getLocation().add(dirToTarget);
-        if (!rc.senseMapInfo(newLoc).isPassable() && lastObstacleFound == null){
+        if (rc.senseMapInfo(newLoc).isWall() && lastObstacleFound == null){
             lastObstacleFound = newLoc;
             dir = rc.getLocation().directionTo(lastObstacleFound);
             tracingDirection = dir;
