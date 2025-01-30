@@ -51,8 +51,10 @@ public class Mopper {
             if (!mi.hasRuin() && rc.canSenseRobotAtLocation(mi.getMapLocation())){
                 RobotInfo ri = rc.senseRobotAtLocation(mi.getMapLocation());
                 if (enemyRobotToHarass != null && ri.getType().isRobotType() && ri.getTeam() != rc.getTeam() && ri.getPaintAmount() > 0 && rc.canSenseRobotAtLocation(mi.getMapLocation()) && currentLocation.distanceSquaredTo(mi.getMapLocation()) < currentLocation.distanceSquaredTo(enemyRobotToHarass.getLocation())){
+                    if (ri.getType() == UnitType.MOPPER && ri.getPaintAmount() >= rc.getPaint()){continue;}
                     enemyRobotToHarass = ri;
                 } else if (enemyRobotToHarass == null && ri.getTeam() != rc.getTeam() && ri.getType().isRobotType() && ri.getPaintAmount() > 0){
+                    if (ri.getType() == UnitType.MOPPER && ri.getPaintAmount() >= rc.getPaint()){continue;}
                     enemyRobotToHarass = ri;
                 }
             }
