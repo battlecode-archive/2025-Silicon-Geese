@@ -304,6 +304,7 @@ public class Splasher {
 
                 if (rc.canAttack(attackCenter)) {
                     rc.attack(attackCenter);
+                    interestingTile = null;
                     safeTile = attackCenter;
                 }
             }

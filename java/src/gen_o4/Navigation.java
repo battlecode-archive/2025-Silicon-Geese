@@ -73,8 +73,8 @@ public class Navigation {
     public static MapLocation mirrorBiasedWander(RobotController rc) {
 
         // exponentiating biases these proportions closer to 1 (higher values more likely)
-        double propToOppositeXEdge = 1 - Math.pow(gen_o2c.Global.rng.nextFloat(), 1.2f);
-        double propToOppositeYEdge = 1 - Math.pow(gen_o2c.Global.rng.nextFloat(), 1.2f);
+        double propToOppositeXEdge = 1 - Math.pow(Global.rng.nextFloat(), 1.2f);
+        double propToOppositeYEdge = 1 - Math.pow(Global.rng.nextFloat(), 1.2f);
 
         // these should be either positive or negative of the map size
         int xDist = xWallOppositeSpawnLocation - xWallNearSpawnLocation;
@@ -98,7 +98,7 @@ public class Navigation {
 
 
     static boolean weightedBugNav(RobotController rc, MapLocation target, PathfindParams pathfindParams, boolean avoidTowers) throws GameActionException {
-//        rc.setIndicatorString("Called Nav " + target);
+        rc.setIndicatorString("Called Nav " + target);
         if (!rc.isMovementReady()) return false;
 
         if (target == null) {
@@ -109,7 +109,7 @@ public class Navigation {
 
 
         if (rc.getLocation().equals(target)) {
-//            rc.setIndicatorString("Already here cuh " + target);
+            rc.setIndicatorString("Already here cuh " + target);
             minDistToTarget = 999;
             clearLastLocsVisited();
             return false;
@@ -128,7 +128,7 @@ public class Navigation {
             minDistToTarget = distance(rc.getLocation(), target);
         }
 
-//        rc.setIndicatorString("Nav Target " + target);
+        rc.setIndicatorString("Nav Target " + target);
 
         shiftArrayAdd(encodeTile(rc.getLocation()));
 
@@ -140,6 +140,14 @@ public class Navigation {
             lastObstacleFound = newLoc;
             dir = rc.getLocation().directionTo(lastObstacleFound);
             tracingDirection = dir;
+
+            int centerXDelta = Global.mapCenter.x - rc.getLocation().x;
+            int centerYDelta = Global.mapCenter.y - rc.getLocation().y;
+
+
+            double angleToCenter = Math.atan2(centerYDelta, centerXDelta) - Math.atan2(dir.dy, dir.dx);
+            rotateRight = angleToCenter < 0;
+
         } else if (lastObstacleFound != null){
             dir = tracingDirection;
         }
@@ -148,7 +156,7 @@ public class Navigation {
         float bestLocValue = 1000f;
         Direction bestDir = null;
 
-//        rc.setIndicatorString("nav dir " + dir.toString() + " targ " + target);
+        rc.setIndicatorString("nav dir " + dir.toString() + " targ " + target);
 
 
         RobotInfo[] nearbyRobots = rc.senseNearbyRobots();
@@ -168,7 +176,7 @@ public class Navigation {
             if (lastObstacleFound != null){
                 if (rc.canMove(dir)){
                     rc.move(dir);
-//                    rc.setIndicatorString("avoiding wall? " + tracingDirection.toString() + " " + target);
+                    rc.setIndicatorString("avoiding wall? " + tracingDirection.toString() + " " + target);
                     if (rotateRight){
                         tracingDirection = dir.rotateLeft().rotateLeft();
                     }
