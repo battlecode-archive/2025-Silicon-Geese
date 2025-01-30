@@ -1,7 +1,6 @@
-package gen_o1;
+package gen_o3;
 
 import battlecode.common.*;
-import scala.Unit;
 
 import java.util.Random;
 

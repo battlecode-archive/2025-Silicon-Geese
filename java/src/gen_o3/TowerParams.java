@@ -1,6 +1,4 @@
-package gen_o1;
-
-import battlecode.common.*;
+package gen_o3;
 
 //creates an interface for a list of towers so you can pull from it easy and stuff
 public class TowerParams {

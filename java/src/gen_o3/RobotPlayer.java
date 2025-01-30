@@ -1,8 +1,8 @@
-package gen_o1;
+package gen_o3;
 
 import battlecode.common.*;
 
-import static gen_o1.GenericTowerType.PAINT;
+import static gen_o3.GenericTowerType.PAINT;
 
 public class RobotPlayer {
 

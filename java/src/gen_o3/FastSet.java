@@ -1,46 +1,56 @@
-package gen_o1;
+package gen_o3;
 
 import battlecode.common.MapLocation;
 
-// stringbuilder-based hashset but it keeps count of how many times each key is added
-public class FastList {
-    public StringBuilder set;
+public class FastSet {
+    private StringBuilder set;
 
-    public FastList() {
-        // large initcapacity cuz this is intended for long nav trajectories
-        this.set = new StringBuilder(40);
+    public FastSet() {
+        this.set = new StringBuilder();
     }
-    public FastList(int initialCapacity) {
+    public FastSet(int initialCapacity) {
         this.set = new StringBuilder(initialCapacity);
     }
 
-    public void addLocation(MapLocation tile) {
-        _add(encodeTile(tile));
+    public boolean addLocation(MapLocation tile) {
+        return _add(encodeTile(tile));
     }
     public boolean containsLocation(MapLocation tile) {
         return _contains(encodeTile(tile));
     }
-    /**
-     * @return true if the location was removed, false if it wasnt in the list
-     */
     public boolean removeLocation(MapLocation tile) {
         return _remove(encodeTile(tile));
     }
     public MapLocation getLocationAtIndex(int index){
         return new MapLocation(set.charAt(index)>>6, set.charAt(index)&0b111111);
     }
-    public MapLocation popLastLocation() {
+    public MapLocation popLastLocation(MapLocation tile) {
         MapLocation last = getLocationAtIndex(set.length() - 1);
         set.deleteCharAt(set.length() - 1);
         return last;
     }
+
+
+    public boolean addInt(int num) {
+        return _add((char) num);
+    }
+    public boolean containsInt(int num) {
+        return _contains((char) num);
+    }
+    public boolean removeInt(int num) {
+        return _remove((char) num);
+    }
+
     public void clear() {
         this.set = new StringBuilder();
     }
-
-    private void _add(char encoded) {
+    private boolean _add(char encoded) {
         String asStr = String.valueOf(encoded);
-        set.append(asStr);
+        if (set.indexOf(asStr) == -1) {
+            set.append(asStr);
+            return true;
+        }
+        return false;
     }
     private boolean _contains(char encoded) {
         return set.indexOf(String.valueOf(encoded)) != -1;
@@ -53,6 +63,10 @@ public class FastList {
     }
 
     public char encodeTile(MapLocation tile) {
-        return (char) ((tile.x << 6) | tile.y);
+        int encoded = 0;
+        encoded |= (tile.x << 6); // board size max 60
+        encoded |= tile.y;
+
+        return ((char) (encoded));
     }
 }

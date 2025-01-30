@@ -1,7 +1,6 @@
-package gen_o1;
+package gen_o3;
 
 import battlecode.common.*;
-import java.util.Random;
 
 public class Tuning {
 
