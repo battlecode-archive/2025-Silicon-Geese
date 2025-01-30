@@ -1,0 +1,36 @@
+package gen_o4c;
+
+import battlecode.common.RobotController;
+import battlecode.common.UnitType;
+
+public class Tuning {
+
+    /* write based on:
+        MapSize Global.mapSizeCategory, int Global.numTowers, int Global.roundNumber, int Global.chipCount
+
+        u can write presets for spawning and stuff in global then use it here
+    */
+    public static SpawnParams getRobotSpawnDistribution(){
+        if(Global.roundNumber < 80) return Global.startGameSpawning;
+        if(Global.roundNumber > 3000) return Global.endGameSpawning;
+        return Global.defaultSpawning;
+    }
+
+    public static TowerParams getTowerSpawnDistribution(){
+        return Global.towerSpawning;
+    }
+
+    public static void setBehavior(RobotController rc){
+        double rand = Math.random();
+        UnitType type = rc.getType();
+
+        if(type == UnitType.SOLDIER){
+            if(rand > 0.7 && Global.roundNumber > 100){
+                Global.behavior = RobotBehavior.KAMIKAZE;
+            }
+            if(rand > 0.4 && Global.roundNumber > 200){
+                Global.behavior = RobotBehavior.KAMIKAZE;
+            }
+        }
+    }
+}

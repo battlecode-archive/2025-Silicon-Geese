@@ -268,10 +268,10 @@ public class Soldier {
         // check if wanderTarget is still valid
         if (Navigation.wanderTarget != null && rc.canSenseLocation(Navigation.wanderTarget)) {
             if (!rc.senseMapInfo(Navigation.wanderTarget).isPassable()) {
-                System.out.println("nulling wander targ 285");
+                //System.out.println("nulling wander targ 285");
                 Navigation.wanderTarget = null;
             } else if (rc.getLocation().equals(Navigation.wanderTarget)) {
-                System.out.println("nulling wander targ 287");
+                //System.out.println("nulling wander targ 287");
                 Navigation.wanderTarget = null;
             }
         }
