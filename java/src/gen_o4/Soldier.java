@@ -287,11 +287,12 @@ public class Soldier {
         // if can still attack: try painting pathway underneath if paint is high
         if (rc.isActionReady()) {
             if (rc.getPaint() > 130) {
-                if (!currentTile.getPaint().isAlly() && rc.canAttack(rc.getLocation())) {
+                if (currentTile.getPaint() == PaintType.EMPTY && currentTile.isPassable() && rc.canAttack(rc.getLocation())) {
                     rc.attack(rc.getLocation(), Util.shouldTileBeSecondaryColor(rc.getLocation()));
                 }
             }
         }
+        
 //        rc.setIndicatorString(assignedTowerType + " " + nextTowerType + " " + towerTypeRn + "  " + Memory.nearbyRefillTower + " " + Memory.fallbackPaintRefillTower + " " + Navigation.wanderTarget);
 
 
